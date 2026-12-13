@@ -35,6 +35,7 @@ export default function Penjualan({
     nama_pelanggan: 'Umum',
     uang_customer: '',
     diskon: '0',
+    metode_pembayaran: 'Tunai',
     items: [{ barang_id: '', jumlah_barang: 1 }],
   });
 
@@ -77,6 +78,7 @@ export default function Penjualan({
       nama_pelanggan: 'Umum',
       uang_customer: '',
       diskon: '0',
+      metode_pembayaran: 'Tunai',
       items: [{ barang_id: '', jumlah_barang: 1 }],
     });
     form.clearErrors();
@@ -242,6 +244,7 @@ export default function Penjualan({
                 <th className="p-4 text-left">Barang</th>
                 <th className="p-4 text-left">Toko</th>
                 <th className="p-4 text-right">Qty</th>
+                <th className="p-4 text-left">Pembayaran</th>
                 <th className="p-4 text-right">Total</th>
                 <th className="p-4 text-left">Tanggal</th>
                 <th className="p-4 text-right">Aksi</th>
@@ -250,7 +253,7 @@ export default function Penjualan({
             <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-[#5C554C]">
+                  <td colSpan={10} className="p-8 text-center text-[#5C554C]">
                     Tidak ada data penjualan ditemukan.
                   </td>
                 </tr>
@@ -280,6 +283,17 @@ export default function Penjualan({
                     </td>
                     <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
                     <td className="p-4 text-right">{formatNumber(item.jumlah_barang)}</td>
+                    <td className="p-4">
+                      <span
+                        className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          (item.metode_pembayaran ?? 'Tunai') === 'QRIS'
+                            ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                            : 'bg-[#E8F1ED] text-[#173D32] border border-[#173D32]/15'
+                        }`}
+                      >
+                        {item.metode_pembayaran ?? 'Tunai'}
+                      </span>
+                    </td>
                     <td className="p-4 text-right font-bold text-[#1E1B18]">
                       {formatRupiah(item.total_harga)}
                     </td>
@@ -354,6 +368,20 @@ export default function Penjualan({
                 onChange={(e) => form.setData('nama_pelanggan', e.target.value)}
                 className="w-full px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm form-input"
                 required
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-sm font-medium text-[#5C554C] mb-1">
+                Metode Pembayaran
+              </label>
+              <CustomSelect
+                value={form.data.metode_pembayaran}
+                onChange={(val) => form.setData('metode_pembayaran', val)}
+                options={[
+                  { value: 'Tunai', label: 'Tunai' },
+                  { value: 'QRIS', label: 'QRIS' },
+                ]}
               />
             </div>
           </div>
@@ -475,7 +503,8 @@ export default function Penjualan({
               </p>
               <p className="text-[#5C554C]">{formatDateTime(notaItem.created_at)}</p>
               <p className="text-[#1E1B18] mt-1">
-                Pelanggan: <span className="font-semibold">{notaItem.nama_pelanggan}</span>
+                Pelanggan: <span className="font-semibold">{notaItem.nama_pelanggan}</span> •{' '}
+                <span className="font-semibold">{notaItem.metode_pembayaran ?? 'Tunai'}</span>
               </p>
             </div>
 

@@ -123,6 +123,7 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
             <th className="p-4 text-left">Barang</th>
             <th className="p-4 text-left">Pelanggan</th>
             <th className="p-4 text-left">Toko</th>
+            <th className="p-4 text-left">Pembayaran</th>
             <th className="p-4 text-right">Qty</th>
             <th className="p-4 text-right">Total</th>
             <th className="p-4 text-left">Tanggal</th>
@@ -131,7 +132,7 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
         <tbody className="divide-y divide-[#E5DFD3]">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={7} className="p-8 text-center text-[#5C554C]">
+              <td colSpan={8} className="p-8 text-center text-[#5C554C]">
                 Tidak ada data penjualan pada periode ini.
               </td>
             </tr>
@@ -142,6 +143,17 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
                 <td className="p-4 font-semibold text-[#1E1B18]">{item.barang?.nama_barang ?? '-'}</td>
                 <td className="p-4 text-[#5C554C]">{item.nama_pelanggan}</td>
                 <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
+                <td className="p-4">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                      (item.metode_pembayaran ?? 'Tunai') === 'QRIS'
+                        ? 'bg-sky-50 text-sky-700 border border-sky-200'
+                        : 'bg-[#E8F1ED] text-[#173D32] border border-[#173D32]/15'
+                    }`}
+                  >
+                    {item.metode_pembayaran ?? 'Tunai'}
+                  </span>
+                </td>
                 <td className="p-4 text-right">{formatNumber(item.jumlah_barang)}</td>
                 <td className="p-4 text-right font-bold text-[#1E1B18]">{formatRupiah(item.total_harga)}</td>
                 <td className="p-4 text-xs text-[#5C554C]">{formatDateTime(item.created_at)}</td>

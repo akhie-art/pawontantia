@@ -147,6 +147,7 @@ class KasirController extends Controller
                         'uang_customer' => (string) $uangCustomer,
                         'kembalian_diberikan' => (string) $kembalian,
                         'diskon' => $idx === 0 ? (string) $diskon : '0',
+                        'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Tunai',
                         'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon) : $item['lineTotal']),
                     ]);
 

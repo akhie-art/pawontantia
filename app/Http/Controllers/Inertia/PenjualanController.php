@@ -85,6 +85,7 @@ class PenjualanController extends Controller
             'nama_pelanggan' => 'required|string|max:255',
             'uang_customer' => 'required|numeric|min:0',
             'diskon' => 'nullable|numeric|min:0',
+            'metode_pembayaran' => 'nullable|string|in:Tunai,QRIS',
             'items' => 'required|array|min:1',
             'items.*.barang_id' => 'required|exists:barangs,id',
             'items.*.jumlah_barang' => 'required|integer|min:1',
@@ -143,6 +144,7 @@ class PenjualanController extends Controller
                         'uang_customer' => (string) $uangCustomer,
                         'kembalian_diberikan' => (string) $kembalian,
                         'diskon' => $idx === 0 ? (string) $diskon : '0',
+                        'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Tunai',
                         'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon) : $item['lineTotal']),
                     ]);
 
