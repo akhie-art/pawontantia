@@ -352,7 +352,7 @@
             <tr>
                 <th width="5%">NO.</th>
                 {{-- Kolom Tgl. Transaksi dihilangkan karena data digabung --}}
-                <th width="25%">NAMA BARANG</th>
+                <th width="25%">NAMA MENU</th>
                 <th width="15%">TOKO</th>
                 <th width="10%">TOTAL QTY</th>
                 {{-- Kolom Hrg Satuan dihilangkan karena total_harga_jual sudah ada --}}

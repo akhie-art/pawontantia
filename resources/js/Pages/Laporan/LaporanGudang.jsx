@@ -25,7 +25,7 @@ export default function LaporanGudang({ rows, summary, listToko, isKasir, filter
         <thead className="bg-[#F2EDE4] text-xs font-semibold text-[#5C554C] uppercase">
           <tr>
             <th className="p-4 text-left">Kode Barang</th>
-            <th className="p-4 text-left">Nama Barang</th>
+            <th className="p-4 text-left">Nama Menu</th>
             <th className="p-4 text-left">Toko</th>
             <th className="p-4 text-right">Harga Beli</th>
             <th className="p-4 text-right">Harga Jual</th>

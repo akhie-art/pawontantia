@@ -73,6 +73,6 @@ class LaporanGudangController extends Controller
             'printTime' => now()->format('d/m/Y H:i'),
         ]);
 
-        return $pdf->stream('laporan-gudang.pdf');
+        return $pdf->download('laporan-gudang.pdf');
     }
 }

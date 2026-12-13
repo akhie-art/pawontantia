@@ -350,7 +350,7 @@
                 <th width="4%">NO.</th>
                 <th width="14%">TOKO</th>
                 <th width="12%">KODE</th>
-                <th width="26%">NAMA BARANG</th>
+                <th width="26%">NAMA MENU</th>
                 <th width="10%">STOK</th>
                 <th width="14%">HRG BELI</th>
                 <th width="20%">TOTAL MODAL</th>

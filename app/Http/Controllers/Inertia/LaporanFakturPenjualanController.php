@@ -135,6 +135,6 @@ class LaporanFakturPenjualanController extends Controller
             'printTime' => now()->format('d/m/Y H:i'),
         ]);
 
-        return $pdf->stream('laporan-faktur-penjualan.pdf');
+        return $pdf->download('laporan-faktur-penjualan.pdf');
     }
 }

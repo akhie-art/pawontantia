@@ -65,12 +65,11 @@ export default function ReportLayout({
         actions={
           <a
             href={buildPdfUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
+            download
             className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#B85C38] hover:bg-[#9E4C2C] rounded-xl transition-colors shadow-xs"
           >
             <FileDown className="w-4 h-4" />
-            Ekspor PDF
+            Download PDF
           </a>
         }
       />

@@ -431,7 +431,7 @@
                     <tr>
                         <th width="4%">NO.</th>
                         <th width="10%">KODE</th>
-                        <th width="20%">NAMA BARANG</th>
+                        <th width="20%">NAMA MENU</th>
                         <th width="8%">QTY</th>
                         <th width="15%">HARGA SATUAN</th>
                         <th width="10%">DISC.</th>

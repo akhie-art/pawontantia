@@ -70,11 +70,28 @@ class LaporanPenjualanController extends Controller
     public function exportPdf(Request $request)
     {
         $ctx = $this->resolveReportFilters($request);
-        $penjualanList = $this->buildQuery($ctx)->get();
+        $rawList = $this->buildQuery($ctx)->get();
 
-        $totalPendapatan = $penjualanList->sum(fn ($x) => (int) $x->total_harga);
-        $totalBarangTerjual = $penjualanList->sum(fn ($x) => (int) $x->jumlah_barang);
-        $totalModalTerjual = $penjualanList->sum(fn ($x) => (int) ($x->barang?->harga_beli ?? 0) * (int) $x->jumlah_barang);
+        $totalPendapatan = $rawList->sum(fn ($x) => (int) $x->total_harga);
+        $totalBarangTerjual = $rawList->sum(fn ($x) => (int) $x->jumlah_barang);
+        $totalModalTerjual = $rawList->sum(fn ($x) => (int) ($x->barang?->harga_beli ?? 0) * (int) $x->jumlah_barang);
+
+        $penjualanList = $rawList
+            ->groupBy(fn ($x) => ($x->barang_id ?? '0') . '-' . ($x->toko_id ?? '0'))
+            ->map(function ($group) {
+                $first = $group->first();
+                $qty = $group->sum(fn ($x) => (int) $x->jumlah_barang);
+                $hargaBeli = (int) ($first->barang?->harga_beli ?? 0);
+
+                return (object) [
+                    'nama_barang' => $first->barang?->nama_barang ?? 'Menu Dihapus',
+                    'nama_toko' => $first->toko?->nama_toko ?? '-',
+                    'total_qty_terjual' => $qty,
+                    'total_modal_terjual' => $hargaBeli * $qty,
+                    'total_harga_jual' => $group->sum(fn ($x) => (int) $x->total_harga),
+                ];
+            })
+            ->values();
 
         $pdf = Pdf::loadView('pdf.laporan-penjualan-pdf', [
             'penjualanList' => $penjualanList,
@@ -89,6 +106,6 @@ class LaporanPenjualanController extends Controller
             'printTime' => now()->format('d/m/Y H:i'),
         ]);
 
-        return $pdf->stream('laporan-penjualan.pdf');
+        return $pdf->download('laporan-penjualan.pdf');
     }
 }
