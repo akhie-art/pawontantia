@@ -285,7 +285,7 @@
 
         // Data Default Perusahaan
         $defaultName = 'PAWON TANTIA';
-        $defaultAddress = 'Jl. Nusa Indah RT 03 / RW 02, Kunden Timur, Wirosari, Jawa Tengah, Indonesia';
+        $defaultAddress = 'Jl. Keliling RT 07 / RW 03, Kel. Kunden, Kec. Wirosari, Kab. Grobogan';
         $defaultContact = '087833206312';
 
         // Tentukan Data Header Berdasarkan Toko yang Dipilih (selectedTokoDetail)

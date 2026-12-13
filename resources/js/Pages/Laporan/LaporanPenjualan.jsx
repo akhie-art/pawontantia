@@ -1,8 +1,29 @@
+import { MessageCircle } from 'lucide-react';
 import ReportLayout from '../../Components/ReportLayout';
 import { formatDateTime, formatNumber, formatRupiah } from '../../Utils/format';
 
 export default function LaporanPenjualan({ rows, summary, listToko, isKasir, filters }) {
   const data = rows?.data ?? [];
+
+  const selectedToko = listToko?.find((t) => String(t.id) === String(filters?.toko_id));
+  const periodeLabel =
+    filters?.date_from || filters?.date_to
+      ? `${filters?.date_from || '-'} s/d ${filters?.date_to || '-'}`
+      : 'Semua Periode';
+
+  const waMessage = [
+    '*LAPORAN PENJUALAN PAWON TANTIA*',
+    `Periode: ${periodeLabel}`,
+    `Cabang: ${selectedToko?.nama_toko ?? 'Semua Cabang'}`,
+    '',
+    `Total Transaksi: ${formatNumber(summary?.totalTransaksi ?? 0)}`,
+    `Total Item Terjual: ${formatNumber(summary?.totalBarangTerjual ?? 0)} porsi`,
+    `Total Pendapatan: ${formatRupiah(summary?.totalPendapatan ?? 0)}`,
+    `Total Modal: ${formatRupiah(summary?.totalModal ?? 0)}`,
+    `Keuntungan Bersih: ${formatRupiah(summary?.totalKeuntungan ?? 0)}`,
+  ].join('\n');
+
+  const waUrl = `https://wa.me/6287833206312?text=${encodeURIComponent(waMessage)}`;
 
   return (
     <ReportLayout
@@ -14,6 +35,17 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
       isKasir={isKasir}
       filters={filters}
       paginationMeta={rows}
+      extraActions={
+        <a
+          href={waUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] rounded-xl transition-colors shadow-xs"
+        >
+          <MessageCircle className="w-4 h-4" />
+          Kirim WA
+        </a>
+      }
       summaryCards={[
         { label: 'Total Item Terjual', value: formatNumber(summary?.totalBarangTerjual) },
         { label: 'Total Pendapatan', value: formatRupiah(summary?.totalPendapatan), color: 'text-[#173D32]' },

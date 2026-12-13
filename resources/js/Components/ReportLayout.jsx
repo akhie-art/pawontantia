@@ -23,6 +23,7 @@ export default function ReportLayout({
   filters,
   showDateRange = true,
   paginationMeta = null,
+  extraActions = null,
   children,
 }) {
   const [search, setSearch] = useState(filters.search ?? '');
@@ -63,14 +64,17 @@ export default function ReportLayout({
         title={title}
         subtitle={subtitle}
         actions={
-          <a
-            href={buildPdfUrl()}
-            download
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#B85C38] hover:bg-[#9E4C2C] rounded-xl transition-colors shadow-xs"
-          >
-            <FileDown className="w-4 h-4" />
-            Download PDF
-          </a>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {extraActions}
+            <a
+              href={buildPdfUrl()}
+              download
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#B85C38] hover:bg-[#9E4C2C] rounded-xl transition-colors shadow-xs"
+            >
+              <FileDown className="w-4 h-4" />
+              Download PDF
+            </a>
+          </div>
         }
       />
 

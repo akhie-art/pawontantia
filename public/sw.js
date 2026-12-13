@@ -1,7 +1,8 @@
-const CACHE_NAME = 'pawon-tantia-v2';
+const CACHE_NAME = 'pawon-tantia-v3';
 const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/offline.html',
+  '/icons/logo.jpeg',
   '/icons/icon-192x192.png',
   '/icons/icon-512x512.png',
 ];

@@ -881,7 +881,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                     <div className="flex flex-col gap-0.5">
                       <span className="text-sm font-semibold text-on-surface">Alamat</span>
                       <span className="text-sm text-on-surface-variant">
-                        Jl. Nusa Indah RT 03 / RW 02, Kunden Timur, Wirosari, Kabupaten Grobogan, Jawa Tengah 58192
+                        Jl. Keliling RT 07 / RW 03, Kel. Kunden, Kec. Wirosari, Kab. Grobogan
                       </span>
                     </div>
                   </div>
@@ -892,7 +892,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                     <div className="flex flex-col gap-0.5">
                       <span className="text-sm font-semibold text-on-surface">Jam Buka</span>
                       <span className="text-sm text-on-surface-variant">
-                        Setiap Hari: 11.00 – 22.00 WIB
+                        Setiap Hari : 06.00 – 22.00 WIB
                       </span>
                     </div>
                   </div>
@@ -968,10 +968,10 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                 Alamat &amp; Jam Buka
               </h3>
               <p className="text-sm text-on-surface-variant">
-                Jl. Nusa Indah RT 03 / RW 02, Kunden Timur, Wirosari, Jawa Tengah, Indonesia
+                Jl. Keliling RT 07 / RW 03, Kel. Kunden, Kec. Wirosari, Kab. Grobogan
               </p>
               <p className="text-sm text-on-surface-variant">
-                Setiap Hari: 11.00 – 22.00 WIB
+                Setiap Hari: 06.00 – 20.00 WIB
               </p>
             </div>
 
