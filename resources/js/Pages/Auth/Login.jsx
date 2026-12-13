@@ -21,7 +21,7 @@ export default function Login() {
 
   return (
     <div className="portal-root min-h-screen bg-[#F7F4EE] flex">
-      <Head title="Masuk — Pawon Tantia" />
+      <Head title="Masuk — Warung Pawon Tantia" />
 
       {/* Left Editorial Brand Showcase */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#173D32] text-[#F7F4EE] p-12 flex-col justify-between">
@@ -41,7 +41,7 @@ export default function Login() {
               className="text-xl font-bold text-white leading-none"
               style={{ fontFamily: "'Playfair', Georgia, serif" }}
             >
-              Pawon Tantia
+              Warung Pawon Tantia
             </p>
             <p className="text-xs text-[#C8943A] font-medium mt-1">
               Culinary Studio &amp; Warung Portal
@@ -65,7 +65,7 @@ export default function Login() {
         </div>
 
         <p className="relative z-10 text-xs text-[#88A99B]">
-          © 2026 Pawon Tantia • Wirosari, Jawa Tengah
+          © 2026 Warung Pawon Tantia • Wirosari, Jawa Tengah
         </p>
       </div>
 
@@ -81,7 +81,7 @@ export default function Login() {
                 className="text-2xl font-bold text-[#1E1B18] leading-none"
                 style={{ fontFamily: "'Playfair', Georgia, serif" }}
               >
-                Pawon Tantia
+                Warung Pawon Tantia
               </h2>
               <p className="text-xs text-[#B85C38] font-medium mt-0.5">
                 Warung &amp; POS Portal

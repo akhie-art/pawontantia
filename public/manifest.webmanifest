@@ -1,7 +1,7 @@
 {
-  "name": "Pawon Tantia — Warung & POS Portal",
-  "short_name": "Pawon Tantia",
-  "description": "Sistem manajemen warung, pesanan, dan kasir POS Pawon Tantia",
+  "name": "Warung Pawon Tantia — POS & Portal",
+  "short_name": "Warung Pawon Tantia",
+  "description": "Sistem manajemen warung, pesanan, dan kasir POS Warung Pawon Tantia",
   "start_url": "/login",
   "scope": "/",
   "display": "standalone",

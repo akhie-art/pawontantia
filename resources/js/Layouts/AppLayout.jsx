@@ -344,7 +344,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
             <Link
               href="/dashboard"
               onMouseEnter={(e) =>
-                collapsed && showTip('Pawon Tantia', e.currentTarget)
+                collapsed && showTip('Warung Pawon Tantia', e.currentTarget)
               }
               onMouseLeave={hideTip}
               className="flex items-center gap-3 min-w-0"
@@ -357,7 +357,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
                   className="text-lg font-bold text-white leading-tight truncate tracking-tight"
                   style={{ fontFamily: "'Playfair', Georgia, serif" }}
                 >
-                  Pawon Tantia
+                  Warung Pawon Tantia
                 </span>
                 <span className="text-xs font-medium text-[#C8943A] leading-tight truncate">
                   {tokoName || 'Culinary Studio'}

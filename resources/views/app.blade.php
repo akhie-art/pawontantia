@@ -7,11 +7,11 @@
   <meta name="theme-color" content="#173D32">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Pawon Tantia">
+  <meta name="apple-mobile-web-app-title" content="Warung Pawon Tantia">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" type="image/jpeg" href="/icons/logo.jpeg">
   <link rel="apple-touch-icon" href="/icons/icon-192x192.png">
-  <title>Pawon Tantia — Warung &amp; POS Portal</title>
+  <title>Warung Pawon Tantia — Warung &amp; POS Portal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Playfair:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Red+Hat+Text:wght@500;600;700&family=Source+Code+Pro:wght@500&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">

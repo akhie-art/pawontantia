@@ -295,7 +295,7 @@
             return 'Rp ' . number_format($amount, 0, ',', '.');
         }
 
-        $defaultName = 'PAWON TANTIA';
+        $defaultName = 'WARUNG PAWON TANTIA';
         $defaultAddress = 'Jl. Keliling RT 07 / RW 03, Kel. Kunden, Kec. Wirosari, Kab. Grobogan';
         $defaultContact = '087833206312';
 

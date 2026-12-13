@@ -208,7 +208,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
       }
 
       const waUrl =
-        'https://wa.me/6287833206312?text=' + encodeURIComponent(lines.join('\n'));
+        'https://wa.me/6288290085663?text=' + encodeURIComponent(lines.join('\n'));
       window.open(waUrl, '_blank', 'noopener,noreferrer');
 
       setOrderSuccess(createdPesanan);
@@ -246,7 +246,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
       className="min-h-screen flex flex-col relative overflow-x-hidden bg-surface text-on-surface antialiased selection:bg-primary selection:text-on-primary"
       style={{ fontFamily: "'Poppins', sans-serif" }}
     >
-      <Head title="Pawon Tantia — Warisan Rasa, Cerita Nusantara" />
+      <Head title="Warung Pawon Tantia — Warisan Rasa, Cerita Nusantara" />
 
       {/* Indonesian Batik Kawung Background Pattern */}
       <svg
@@ -290,7 +290,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
             </span>
             <div className="flex flex-col">
               <span className="font-headline text-lg lg:text-xl font-semibold text-on-surface tracking-tight leading-none">
-                PAWON TANTIA
+                WARUNG PAWON TANTIA
               </span>
               <span className="hidden sm:block text-[11px] font-medium text-secondary">
                 Warisan Rasa, Cerita Nusantara
@@ -841,7 +841,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                   Reservasi Sekarang
                 </button>
                 <a
-                  href="https://wa.me/6287833206312"
+                  href="https://wa.me/6288290085663"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full border border-primary-container text-on-primary text-sm font-semibold hover:bg-primary-container hover:text-on-primary-container transition-colors"
@@ -938,7 +938,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                   PT
                 </span>
                 <span className="font-headline text-lg font-semibold text-on-surface">
-                  PAWON TANTIA
+                  WARUNG PAWON TANTIA
                 </span>
               </div>
               <p className="text-sm text-on-surface-variant text-pretty">
@@ -980,12 +980,12 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                 Kontak &amp; Media Sosial
               </h3>
               <a
-                href="https://wa.me/6287833206312"
+                href="https://wa.me/6288290085663"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm text-on-surface-variant hover:text-secondary tabular-nums"
               >
-                WhatsApp: +62 878-3320-6312
+                WhatsApp: +62 882-9008-5663
               </a>
               <a
                 href="https://www.instagram.com/pawon_tantia?lqvp=ZjFwcnRicTByeHl1"
@@ -1007,7 +1007,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
           </div>
 
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-on-surface-variant text-xs">
-            <span>© 2026 Pawon Tantia. Seluruh hak cipta dilindungi.</span>
+            <span>© 2026 Warung Pawon Tantia. Seluruh hak cipta dilindungi.</span>
             <span>Warisan Rasa, Cerita Nusantara.</span>
           </div>
         </div>
@@ -1015,7 +1015,7 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
 
       {/* Mobile Floating WhatsApp Button */}
       <a
-        href="https://wa.me/6287833206312"
+        href="https://wa.me/6288290085663"
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Hubungi WhatsApp Pawon Tantia"
