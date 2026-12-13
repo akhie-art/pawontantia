@@ -513,7 +513,7 @@ export default function Pesanan({
 
                               {/* Customer & Compact Meta */}
                               <div className="space-y-1.5">
-                                <h4 className="text-[15px] font-bold text-[#1E1B18] leading-snug truncate">
+                                <h4 className="text-base font-bold text-[#1E1B18] leading-snug truncate">
                                   {item.nama_pelanggan}
                                 </h4>
 

@@ -320,7 +320,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                               ? 'warning'
                               : 'destructive'
                           }
-                          className="shadow-xs text-[9px] sm:text-xs px-1.5 py-0.5 sm:px-2.5"
+                          className="shadow-xs text-xs px-2 py-0.5 sm:px-2.5"
                         >
                           {formatNumber(item.stok_barang)} porsi
                         </Badge>

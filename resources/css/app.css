@@ -82,6 +82,18 @@
     background-color: #F7F4EE;
     color: #1E1B18;
   }
+
+  .portal-root {
+    --text-xs: 0.9375rem;
+    --text-sm: 1.0625rem;
+    --text-base: 1.1875rem;
+    --text-lg: 1.3125rem;
+    --text-xl: 1.5rem;
+    --text-2xl: 1.75rem;
+    --text-3xl: 2.125rem;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+  }
 }
 
 .material-symbols-outlined {

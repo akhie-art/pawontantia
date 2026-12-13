@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import { ArrowRight, Loader2, Lock, Mail, Sparkles } from 'lucide-react';
 
@@ -13,8 +14,13 @@ export default function Login() {
     post('/login');
   };
 
+  useEffect(() => {
+    document.documentElement.classList.add('portal-root');
+    return () => document.documentElement.classList.remove('portal-root');
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#F7F4EE] flex">
+    <div className="portal-root min-h-screen bg-[#F7F4EE] flex">
       <Head title="Masuk — Pawon Tantia" />
 
       {/* Left Editorial Brand Showcase */}

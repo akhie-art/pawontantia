@@ -84,7 +84,7 @@ function SidebarItem({ item, isActive, collapsed, onShowTip, onHideTip, onMobile
           active ? 'text-[#B85C38]' : 'text-[#A8C4B9] group-hover:text-white'
         }`}
       />
-      <span className={`text-[15px] ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
+      <span className={`text-base ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
         {item.name}
       </span>
     </Link>
@@ -138,7 +138,7 @@ function SidebarGroup({
               groupActive ? 'text-[#C8943A]' : 'text-[#A8C4B9] group-hover:text-white'
             }`}
           />
-          <span className={`text-[15px] ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
+          <span className={`text-base ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
             {group.name}
           </span>
         </span>
@@ -311,8 +311,13 @@ export default function AppLayout({ children, title, breadcrumb }) {
 
   const hideTip = () => setTooltip(null);
 
+  useEffect(() => {
+    document.documentElement.classList.add('portal-root');
+    return () => document.documentElement.classList.remove('portal-root');
+  }, []);
+
   return (
-    <div className="min-h-screen bg-[#F7F4EE] text-[#1E1B18]">
+    <div className="portal-root min-h-screen bg-[#F7F4EE] text-[#1E1B18]">
       {mobileOpen && (
         <div
           className="fixed inset-0 bg-[#1E1B18]/45 backdrop-blur-[1px] z-40 lg:hidden"
