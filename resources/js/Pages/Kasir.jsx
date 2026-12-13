@@ -573,13 +573,22 @@ export default function Kasir({
                 return (
                   <article
                     key={barang.id}
+                    role="button"
+                    tabIndex={maxStok > 0 ? 0 : -1}
+                    aria-disabled={maxStok === 0}
                     onClick={() => maxStok > qty && addToCart(barang)}
+                    onKeyDown={(e) => {
+                      if ((e.key === 'Enter' || e.key === ' ') && maxStok > qty) {
+                        e.preventDefault();
+                        addToCart(barang);
+                      }
+                    }}
                     className={`group relative rounded-2xl border overflow-hidden flex flex-col justify-between transition-all duration-150 select-none ${
                       maxStok === 0
                         ? 'opacity-50 cursor-not-allowed bg-white border-[#E5DFD3]'
                         : qty > 0
-                        ? 'bg-white border-[#173D32] ring-1 ring-[#173D32] shadow-sm cursor-pointer'
-                        : 'bg-white border-[#E5DFD3] hover:border-[#173D32]/40 hover:shadow-sm cursor-pointer'
+                        ? 'bg-white border-[#173D32] ring-1 ring-[#173D32] shadow-sm cursor-pointer active:scale-[0.98]'
+                        : 'bg-white border-[#E5DFD3] hover:border-[#173D32]/50 hover:shadow-sm cursor-pointer active:scale-[0.98]'
                     }`}
                   >
                     {/* Thumbnail */}
@@ -620,10 +629,7 @@ export default function Kasir({
                         {barang.nama_barang}
                       </h3>
 
-                      <div
-                        className="flex items-center justify-between gap-2 pt-1"
-                        onClick={(e) => e.stopPropagation()}
-                      >
+                      <div className="flex items-center justify-between gap-2 pt-1">
                         <span className="text-sm font-bold text-[#173D32] tabular-nums whitespace-nowrap">
                           {formatRupiah(barang.harga_jual)}
                         </span>
@@ -631,25 +637,31 @@ export default function Kasir({
                         {qty === 0 ? (
                           <button
                             type="button"
-                            onClick={() => addToCart(barang)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              addToCart(barang);
+                            }}
                             disabled={maxStok < 1}
                             aria-label={`Tambah ${barang.nama_barang}`}
-                            className="w-7 h-7 rounded-lg bg-[#F2EDE4] text-[#173D32] hover:bg-[#173D32] hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+                            className="w-8 h-8 rounded-lg bg-[#F2EDE4] text-[#173D32] hover:bg-[#173D32] hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
                           >
                             <Plus className="w-4 h-4" />
                           </button>
                         ) : (
-                          <div className="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-0.5">
+                          <div
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-0.5"
+                          >
                             <button
                               type="button"
                               onClick={() => updateCartQty(barang.id, -1)}
                               aria-label={`Kurangi ${barang.nama_barang}`}
-                              className="w-6 h-6 rounded-md bg-white hover:bg-[#F2EDE4] text-[#1E1B18] flex items-center justify-center transition-colors cursor-pointer"
+                              className="w-7 h-7 rounded-md bg-white hover:bg-[#F2EDE4] text-[#1E1B18] flex items-center justify-center transition-colors cursor-pointer"
                             >
-                              <Minus className="w-3 h-3" />
+                              <Minus className="w-3.5 h-3.5" />
                             </button>
                             <span
-                              className="text-xs font-bold text-[#1E1B18] tabular-nums min-w-[18px] text-center"
+                              className="text-xs font-bold text-[#1E1B18] tabular-nums min-w-[20px] text-center"
                               style={{ fontFamily: "'Spline Sans Mono', monospace" }}
                             >
                               {qty}
@@ -659,9 +671,9 @@ export default function Kasir({
                               onClick={() => addToCart(barang)}
                               disabled={qty >= maxStok}
                               aria-label={`Tambah ${barang.nama_barang}`}
-                              className="w-6 h-6 rounded-md bg-[#173D32] text-white hover:bg-[#1F5143] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+                              className="w-7 h-7 rounded-md bg-[#173D32] text-white hover:bg-[#1F5143] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
                             >
-                              <Plus className="w-3 h-3" />
+                              <Plus className="w-3.5 h-3.5" />
                             </button>
                           </div>
                         )}
