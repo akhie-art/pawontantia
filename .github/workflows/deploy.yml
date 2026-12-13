@@ -66,7 +66,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT || 4422 }}
           script: |
-            cd ${{ secrets.DEPLOY_PATH }}
+            set -e
+            cd "${{ secrets.DEPLOY_PATH }}"
             git pull origin main
             composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
 
@@ -89,7 +90,8 @@ jobs:
           key: ${{ secrets.SSH_PRIVATE_KEY }}
           port: ${{ secrets.SSH_PORT || 4422 }}
           script: |
-            cd ${{ secrets.DEPLOY_PATH }}
+            set -e
+            cd "${{ secrets.DEPLOY_PATH }}"
             php artisan migrate --force
             php artisan optimize:clear
             php artisan optimize
