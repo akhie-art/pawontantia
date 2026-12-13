@@ -1,9 +1,11 @@
-import { MessageCircle } from 'lucide-react';
+import { useState } from 'react';
+import { Loader2, MessageCircle } from 'lucide-react';
 import ReportLayout from '../../Components/ReportLayout';
 import { formatDateTime, formatNumber, formatRupiah } from '../../Utils/format';
 
 export default function LaporanPenjualan({ rows, summary, listToko, isKasir, filters }) {
   const data = rows?.data ?? [];
+  const [sendingWa, setSendingWa] = useState(false);
 
   const selectedToko = listToko?.find((t) => String(t.id) === String(filters?.toko_id));
   const periodeLabel =
@@ -23,7 +25,64 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
     `Keuntungan Bersih: ${formatRupiah(summary?.totalKeuntungan ?? 0)}`,
   ].join('\n');
 
-  const waUrl = `https://wa.me/6287833206312?text=${encodeURIComponent(waMessage)}`;
+  const buildPdfUrl = () => {
+    const qs = new URLSearchParams();
+    if (filters?.search) qs.set('search', filters.search);
+    if (filters?.toko_id) qs.set('toko_id', filters.toko_id);
+    if (filters?.date_from) qs.set('date_from', filters.date_from);
+    if (filters?.date_to) qs.set('date_to', filters.date_to);
+    const str = qs.toString();
+    return str ? `/laporan-penjualan/pdf?${str}` : '/laporan-penjualan/pdf';
+  };
+
+  const handleKirimWaDenganPdf = async () => {
+    if (sendingWa) return;
+    setSendingWa(true);
+
+    const waUrl = `https://wa.me/6287833206312?text=${encodeURIComponent(waMessage)}`;
+    const fileName = `laporan-penjualan-${filters?.date_from || 'terbaru'}.pdf`;
+
+    try {
+      const response = await fetch(buildPdfUrl(), { credentials: 'same-origin' });
+      if (!response.ok) throw new Error('Gagal membuat PDF');
+
+      const blob = await response.blob();
+      const pdfFile = new File([blob], fileName, { type: 'application/pdf' });
+
+      if (
+        typeof navigator !== 'undefined' &&
+        navigator.canShare &&
+        navigator.canShare({ files: [pdfFile] })
+      ) {
+        try {
+          await navigator.share({
+            title: 'Laporan Penjualan Pawon Tantia',
+            text: waMessage,
+            files: [pdfFile],
+          });
+          return;
+        } catch (err) {
+          if (err?.name === 'AbortError') return;
+        }
+      }
+
+      // Fallback desktop: download PDF otomatis lalu buka chat WA tujuan
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch {
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } finally {
+      setSendingWa(false);
+    }
+  };
 
   return (
     <ReportLayout
@@ -36,15 +95,19 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
       filters={filters}
       paginationMeta={rows}
       extraActions={
-        <a
-          href={waUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] rounded-xl transition-colors shadow-xs"
+        <button
+          type="button"
+          onClick={handleKirimWaDenganPdf}
+          disabled={sendingWa}
+          className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] disabled:opacity-60 rounded-xl transition-colors shadow-xs cursor-pointer"
         >
-          <MessageCircle className="w-4 h-4" />
-          Kirim WA
-        </a>
+          {sendingWa ? (
+            <Loader2 className="w-4 h-4 animate-spin" />
+          ) : (
+            <MessageCircle className="w-4 h-4" />
+          )}
+          {sendingWa ? 'Menyiapkan PDF...' : 'Kirim WA + PDF'}
+        </button>
       }
       summaryCards={[
         { label: 'Total Item Terjual', value: formatNumber(summary?.totalBarangTerjual) },
