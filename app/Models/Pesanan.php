@@ -9,6 +9,10 @@ class Pesanan extends Model
 {
     protected $guarded = ['id'];
 
+    protected $casts = [
+        'menu_items' => 'array',
+    ];
+
     public function toko(): BelongsTo
     {
         return $this->belongsTo(Toko::class);

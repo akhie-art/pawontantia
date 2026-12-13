@@ -100,7 +100,7 @@ class PesananController extends Controller
 
         Pesanan::create($validated);
 
-        return redirect()->back()->with('success', 'Pesanan catering berhasil ditambahkan.');
+        return redirect()->back()->with('success', 'Pesanan warung berhasil ditambahkan.');
     }
 
     public function update(Request $request, Pesanan $pesanan)
@@ -180,7 +180,7 @@ class PesananController extends Controller
         $barangs = Barang::whereIn('id', collect($validated['items'])->pluck('id'))->get()->keyBy('id');
 
         $totalHarga = 0;
-        $itemLines = [];
+        $menuItems = [];
         $fallbackTokoId = null;
 
         foreach ($validated['items'] as $row) {
@@ -192,9 +192,16 @@ class PesananController extends Controller
                 $fallbackTokoId = $barang->toko_id;
             }
             $qty = (int) $row['qty'];
-            $subtotal = (int) $barang->harga_jual * $qty;
+            $harga = (int) $barang->harga_jual;
+            $subtotal = $harga * $qty;
             $totalHarga += $subtotal;
-            $itemLines[] = "- {$barang->nama_barang} x{$qty} (Rp " . number_format($subtotal, 0, ',', '.') . ')';
+            $menuItems[] = [
+                'id' => $barang->id,
+                'nama' => $barang->nama_barang,
+                'qty' => $qty,
+                'harga' => $harga,
+                'subtotal' => $subtotal,
+            ];
         }
 
         $tokoId = $validated['toko_id'] ?? $fallbackTokoId ?? Toko::value('id');
@@ -204,13 +211,9 @@ class PesananController extends Controller
             ], 422);
         }
 
-        $catatanParts = ['Pesanan dari Landing Page:'];
-        if (!empty($itemLines)) {
-            $catatanParts[] = implode("\n", $itemLines);
-        }
-        if (!empty($validated['catatan'])) {
-            $catatanParts[] = 'Catatan: ' . trim($validated['catatan']);
-        }
+        $catatan = isset($validated['catatan']) && trim($validated['catatan']) !== ''
+            ? trim($validated['catatan'])
+            : null;
 
         $pesanan = Pesanan::create([
             'kode_pesanan' => 'ORD-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4)),
@@ -219,7 +222,8 @@ class PesananController extends Controller
             'no_telepon' => $validated['no_telepon'],
             'tanggal_acara' => $validated['tanggal_acara'],
             'alamat_pengiriman' => $validated['alamat_pengiriman'] ?? null,
-            'catatan' => implode("\n", $catatanParts),
+            'menu_items' => $menuItems,
+            'catatan' => $catatan,
             'total_harga' => $totalHarga,
             'status' => 'menunggu',
         ]);

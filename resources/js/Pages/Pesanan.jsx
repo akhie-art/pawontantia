@@ -1,23 +1,104 @@
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Calendar, ClipboardList, MessageCircle, Pencil, Plus, Search, Send, Trash2 } from 'lucide-react';
+import {
+  Calendar,
+  ClipboardList,
+  GripVertical,
+  Kanban,
+  MapPin,
+  MessageCircle,
+  Pencil,
+  Phone,
+  Plus,
+  Search,
+  Send,
+  Table2,
+  Trash2,
+  UtensilsCrossed,
+} from 'lucide-react';
 import PageHeader from '@/Components/PageHeader';
+import CurrencyInput from '@/Components/CurrencyInput';
 import Modal from '@/Components/Modal';
 import ConfirmModal from '@/Components/ConfirmModal';
 import Pagination from '@/Components/Pagination';
 import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Card } from '@/Components/ui/card';
+import CustomSelect from '@/Components/ui/select';
 import { usePermission } from '@/Utils/usePermission';
 import { formatDate, formatRupiah } from '@/Utils/format';
 
 const STATUS_META = {
-  menunggu: { label: 'Menunggu', bg: 'bg-[#F7DCD3]', text: 'text-[#9E3818]' },
-  diproses: { label: 'Di Dapur', bg: 'bg-[#CBECE6]', text: 'text-[#00655A]' },
-  siap_saji: { label: 'Siap Saji', bg: 'bg-[#DFD5EE]', text: 'text-[#6B21A8]' },
-  selesai: { label: 'Selesai', bg: 'bg-[#DCFCE7]', text: 'text-[#15803D]' },
-  dibatalkan: { label: 'Dibatalkan', bg: 'bg-[#FFDAD6]', text: 'text-[#93000A]' },
+  menunggu: {
+    label: 'Menunggu',
+    bg: 'bg-[#FAEDE7]',
+    text: 'text-[#B85C38]',
+    dot: 'bg-[#B85C38]',
+  },
+  diproses: {
+    label: 'Di Dapur',
+    bg: 'bg-[#FDF6E7]',
+    text: 'text-[#9A6B16]',
+    dot: 'bg-[#C8943A]',
+  },
+  siap_saji: {
+    label: 'Siap Saji',
+    bg: 'bg-[#E8F1ED]',
+    text: 'text-[#173D32]',
+    dot: 'bg-[#173D32]',
+  },
+  selesai: {
+    label: 'Selesai',
+    bg: 'bg-[#DCFCE7]',
+    text: 'text-[#15803D]',
+    dot: 'bg-[#15803D]',
+  },
+  dibatalkan: {
+    label: 'Dibatalkan',
+    bg: 'bg-[#FEE2E2]',
+    text: 'text-[#B91C1C]',
+    dot: 'bg-[#B91C1C]',
+  },
 };
+
+const KANBAN_STAGES = ['menunggu', 'diproses', 'siap_saji', 'selesai'];
+
+function extractOrderDetails(item) {
+  if (Array.isArray(item?.menu_items) && item.menu_items.length > 0) {
+    return {
+      menuItems: item.menu_items,
+      note: item?.catatan ? String(item.catatan).trim() : '',
+    };
+  }
+
+  const raw = String(item?.catatan ?? '').trim();
+  if (!raw) return { menuItems: [], note: '' };
+
+  if (raw.startsWith('Pesanan dari Landing Page:')) {
+    const lines = raw.split('\n').slice(1);
+    const menuItems = [];
+    const noteLines = [];
+    for (const line of lines) {
+      const trimmed = line.trim();
+      const match = trimmed.match(/^-\s+(.+?)\s+x(\d+)\s*(?:\(([^)]+)\))?$/);
+      if (match) {
+        menuItems.push({
+          nama: match[1],
+          qty: Number(match[2]),
+          subtotalText: match[3] ?? '',
+        });
+      } else if (trimmed.toLowerCase().startsWith('catatan:')) {
+        const cleaned = trimmed.replace(/^catatan:\s*/i, '').trim();
+        if (cleaned) noteLines.push(cleaned);
+      } else if (trimmed) {
+        noteLines.push(trimmed);
+      }
+    }
+    return { menuItems, note: noteLines.join('\n') };
+  }
+
+  return { menuItems: [], note: raw };
+}
 
 export default function Pesanan({
   pesanans,
@@ -27,6 +108,7 @@ export default function Pesanan({
   filters,
 }) {
   const { can } = usePermission();
+  const [viewMode, setViewMode] = useState('board');
   const [search, setSearch] = useState(filters.search ?? '');
   const [status, setStatus] = useState(filters.status ?? '');
   const [tokoId, setTokoId] = useState(filters.toko_id ?? '');
@@ -38,6 +120,8 @@ export default function Pesanan({
   const [messageText, setMessageText] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [draggingId, setDraggingId] = useState(null);
+  const [dragOverStage, setDragOverStage] = useState(null);
 
   const form = useForm({
     toko_id: isKasir && listToko[0] ? String(listToko[0].id) : '',
@@ -175,27 +259,54 @@ export default function Pesanan({
   };
 
   const allSelected = rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
+  const cancelledRows = rows.filter((r) => r.status === 'dibatalkan');
 
   return (
-    <div className="p-5 sm:p-6 space-y-5">
-      <Head title="Pesanan Catering" />
+    <div className="p-5 sm:p-7 max-w-[1440px] mx-auto space-y-6">
+      <Head title="Pesanan Warung" />
 
       <PageHeader
-        title="Pesanan Catering"
-        subtitle="Kelola jadwal pesanan acara, pengiriman, dan status produksi dapur"
+        eyebrow="Produksi & Jadwal Acara"
+        title="Pesanan Warung"
+        subtitle="Pantau alur persiapan dapur, pengiriman acara, dan komunikasi pelanggan"
         actions={
           <>
+            {/* Board vs Table Switcher */}
+            <div className="inline-flex items-center p-1 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3]">
+              <button
+                type="button"
+                onClick={() => setViewMode('board')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'board'
+                    ? 'bg-[#173D32] text-white shadow-xs'
+                    : 'text-[#5C554C] hover:text-[#1E1B18]'
+                }`}
+              >
+                <Kanban className="w-3.5 h-3.5" />
+                Papan Dapur
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-[#173D32] text-white shadow-xs'
+                    : 'text-[#5C554C] hover:text-[#1E1B18]'
+                }`}
+              >
+                <Table2 className="w-3.5 h-3.5" />
+                Tabel
+              </button>
+            </div>
+
             {selectedIds.length > 0 && can('delete') && (
               <Button variant="destructive" onClick={() => setBulkDeleteOpen(true)}>
                 <Trash2 className="w-4 h-4" />
-                Hapus Terpilih ({selectedIds.length})
+                Hapus ({selectedIds.length})
               </Button>
             )}
             {can('create') && (
-              <Button
-                onClick={openCreate}
-                className="bg-[#00655A] hover:bg-[#158073]"
-              >
+              <Button onClick={openCreate}>
                 <Plus className="w-4 h-4" />
                 Buat Pesanan
               </Button>
@@ -204,335 +315,702 @@ export default function Pesanan({
         }
       />
 
-      {/* Status Filter Chips */}
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => {
-            setStatus('');
-            applyFilters({ status: '' });
-          }}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-            status === ''
-              ? 'bg-[#00655A] text-white'
-              : 'bg-white border border-[#D5DDD9] text-[#3E4946] hover:border-[#00655A]'
-          }`}
-        >
-          Semua
-        </button>
-        {Object.entries(STATUS_META).map(([key, meta]) => (
+      {/* Pipeline Summary + Filter Toolbar */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
-            key={key}
             type="button"
             onClick={() => {
-              setStatus(key);
-              applyFilters({ status: key });
+              setStatus('');
+              applyFilters({ status: '' });
             }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
-              status === key
-                ? 'bg-[#00655A] text-white'
-                : 'bg-white border border-[#D5DDD9] text-[#3E4946] hover:border-[#00655A]'
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              status === ''
+                ? 'bg-[#173D32] text-white shadow-xs'
+                : 'bg-white border border-[#E5DFD3] text-[#5C554C] hover:border-[#173D32]'
             }`}
           >
-            {meta.label} ({statusCounts[key] ?? 0})
+            Semua
           </button>
-        ))}
-      </div>
+          {Object.entries(STATUS_META).map(([key, meta]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={() => {
+                setStatus(key);
+                applyFilters({ status: key });
+              }}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+                status === key
+                  ? 'bg-[#173D32] text-white shadow-xs'
+                  : 'bg-white border border-[#E5DFD3] text-[#5C554C] hover:border-[#173D32]'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full ${status === key ? 'bg-[#C8943A]' : meta.dot}`}
+              />
+              {meta.label} ({statusCounts[key] ?? 0})
+            </button>
+          ))}
+        </div>
 
-      <Card className="overflow-hidden border-[#D5DDD9]">
-        <div className="p-4 border-b border-[#D5DDD9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <form
             onSubmit={(e) => {
               e.preventDefault();
               applyFilters({ search });
             }}
-            className="flex items-center gap-2 sm:w-80"
+            className="flex items-center gap-2 w-full sm:w-72"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6E7976]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
               <Input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari kode, pelanggan, no. HP..."
-                className="pl-9 border-[#D5DDD9]"
+                placeholder="Cari kode, pelanggan, HP..."
+                className="pl-9 h-9 text-xs"
               />
             </div>
-            <Button type="submit" variant="secondary">
+            <Button type="submit" variant="secondary" size="sm" className="h-9">
               Cari
             </Button>
           </form>
 
           {!isKasir && (
-            <select
+            <CustomSelect
+              className="w-44"
+              triggerClassName="h-9 text-xs"
               value={tokoId}
-              onChange={(e) => {
-                setTokoId(e.target.value);
-                applyFilters({ toko_id: e.target.value });
+              onChange={(val) => {
+                setTokoId(val);
+                applyFilters({ toko_id: val });
               }}
-              className="h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white"
-            >
-              <option value="">Semua Cabang / Dapur</option>
-              {listToko.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.nama_toko}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'Semua Cabang' },
+                ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+              ]}
+            />
           )}
         </div>
+      </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#D5DDD9]">
-            <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
-              <tr>
-                <th className="p-4 w-10">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={(e) =>
-                      setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
-                    }
-                    className="rounded border-[#D5DDD9] text-[#00655A]"
-                  />
-                </th>
-                <th className="p-4 text-left">Kode Pesanan</th>
-                <th className="p-4 text-left">Pelanggan</th>
-                <th className="p-4 text-left">Tanggal Acara</th>
-                <th className="p-4 text-left">Cabang</th>
-                <th className="p-4 text-right">Total</th>
-                <th className="p-4 text-left">Status</th>
-                <th className="p-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D5DDD9] text-sm">
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="p-10 text-center text-[#3E4946]">
-                    <ClipboardList className="w-8 h-8 mx-auto mb-2 text-[#6E7976]/50" />
-                    Belum ada pesanan catering ditemukan.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((item) => {
-                  const st = STATUS_META[item.status] ?? STATUS_META.menunggu;
-                  return (
-                    <tr key={item.id} className="hover:bg-[#F6FAF8] transition-colors">
-                      <td className="p-4">
-                        <input
-                          type="checkbox"
-                          checked={selectedIds.includes(item.id)}
-                          onChange={(e) =>
-                            setSelectedIds((prev) =>
-                              e.target.checked
-                                ? [...prev, item.id]
-                                : prev.filter((id) => id !== item.id)
-                            )
-                          }
-                          className="rounded border-[#D5DDD9] text-[#00655A]"
-                        />
-                      </td>
-                      <td
-                        className="p-4 text-xs font-semibold text-[#00655A]"
-                        style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+      {/* KANBAN BOARD VIEW */}
+      {viewMode === 'board' ? (
+        <div className="space-y-5">
+          {rows.length === 0 ? (
+            <Card className="p-12 text-center">
+              <ClipboardList className="w-10 h-10 mx-auto mb-3 text-[#8A8176]/60" />
+              <p className="text-sm font-semibold text-[#1E1B18]">
+                Belum ada pesanan warung
+              </p>
+              <p className="text-xs text-[#8A8176] mt-1">
+                Pesanan dari landing page atau input manual akan muncul di papan ini.
+              </p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+              {KANBAN_STAGES.map((stageKey) => {
+                const meta = STATUS_META[stageKey];
+                const stageItems = rows.filter((r) => r.status === stageKey);
+                const isDropTarget = dragOverStage === stageKey;
+                return (
+                  <div
+                    key={stageKey}
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.dataTransfer.dropEffect = 'move';
+                      if (dragOverStage !== stageKey) setDragOverStage(stageKey);
+                    }}
+                    onDragLeave={(e) => {
+                      if (!e.currentTarget.contains(e.relatedTarget)) {
+                        setDragOverStage((prev) => (prev === stageKey ? null : prev));
+                      }
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const droppedId = Number(e.dataTransfer.getData('text/plain') || draggingId);
+                      setDragOverStage(null);
+                      setDraggingId(null);
+                      if (!droppedId) return;
+                      const found = rows.find((r) => r.id === droppedId);
+                      if (found && found.status !== stageKey) {
+                        handleStatusChange(droppedId, stageKey);
+                      }
+                    }}
+                    className={`rounded-2xl border p-3.5 space-y-3 min-h-[220px] transition-all ${
+                      isDropTarget
+                        ? 'bg-[#E8F1ED]/80 border-[#173D32] ring-2 ring-[#173D32]/25'
+                        : 'bg-[#F2EDE4]/70 border-[#E5DFD3]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between px-1">
+                      <div className="flex items-center gap-2">
+                        <span className={`w-2.5 h-2.5 rounded-full ${meta.dot}`} />
+                        <h3 className="text-sm font-bold text-[#1E1B18]">{meta.label}</h3>
+                      </div>
+                      <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-white text-[#5C554C] border border-[#E5DFD3] tabular-nums">
+                        {stageItems.length}
+                      </span>
+                    </div>
+
+                    <div className="space-y-3">
+                      {stageItems.length === 0 ? (
+                        <div
+                          className={`rounded-xl border border-dashed p-5 text-center text-xs transition-colors ${
+                            isDropTarget
+                              ? 'border-[#173D32] text-[#173D32] bg-white/70 font-semibold'
+                              : 'border-[#D4CBB8] text-[#8A8176]'
+                          }`}
+                        >
+                          {isDropTarget ? `Lepaskan untuk pindah ke ${meta.label}` : 'Tidak ada pesanan'}
+                        </div>
+                      ) : (
+                        stageItems.map((item) => {
+                          const { menuItems, note } = extractOrderDetails(item);
+                          return (
+                          <div
+                            key={item.id}
+                            draggable
+                            onDragStart={(e) => {
+                              setDraggingId(item.id);
+                              e.dataTransfer.effectAllowed = 'move';
+                              e.dataTransfer.setData('text/plain', String(item.id));
+                            }}
+                            onDragEnd={() => {
+                              setDraggingId(null);
+                              setDragOverStage(null);
+                            }}
+                            className={`group rounded-2xl bg-white border overflow-hidden shadow-[0_1px_3px_rgba(30,27,24,0.05)] transition-all cursor-grab active:cursor-grabbing ${
+                              draggingId === item.id
+                                ? 'opacity-45 scale-[0.98] border-[#173D32]'
+                                : 'border-[#E5DFD3] hover:border-[#173D32]/40 hover:shadow-md'
+                            }`}
+                          >
+                            <div className={`h-1 w-full ${meta.dot}`} />
+
+                            <div className="p-3.5 space-y-3">
+                              {/* Top Row: Code + Total */}
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <GripVertical
+                                    className="w-3.5 h-3.5 text-[#8A8176]/60 group-hover:text-[#5C554C] shrink-0 transition-colors"
+                                    aria-hidden="true"
+                                  />
+                                  <span
+                                    className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E5DFD3] text-[10px] font-bold text-[#B85C38] truncate"
+                                    style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+                                  >
+                                    {item.kode_pesanan}
+                                  </span>
+                                </div>
+                                <span className="text-sm font-bold text-[#173D32] tabular-nums whitespace-nowrap">
+                                  {formatRupiah(item.total_harga)}
+                                </span>
+                              </div>
+
+                              {/* Customer & Compact Meta */}
+                              <div className="space-y-1.5">
+                                <h4 className="text-[15px] font-bold text-[#1E1B18] leading-snug truncate">
+                                  {item.nama_pelanggan}
+                                </h4>
+
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5C554C]">
+                                  <span className="inline-flex items-center gap-1 font-medium">
+                                    <Calendar className="w-3 h-3 text-[#B85C38] shrink-0" />
+                                    {formatDate(item.tanggal_acara)}
+                                  </span>
+                                  {item.no_telepon && (
+                                    <span className="inline-flex items-center gap-1 tabular-nums">
+                                      <Phone className="w-3 h-3 text-[#8A8176] shrink-0" />
+                                      {item.no_telepon}
+                                    </span>
+                                  )}
+                                </div>
+
+                                {item.alamat_pengiriman && (
+                                  <p className="flex items-start gap-1 text-[11px] text-[#8A8176] leading-snug">
+                                    <MapPin className="w-3 h-3 text-[#8A8176] shrink-0 mt-0.5" />
+                                    <span className="line-clamp-2">{item.alamat_pengiriman}</span>
+                                  </p>
+                                )}
+                              </div>
+
+                              {/* Separate Menu Dipesan Section */}
+                              {menuItems.length > 0 && (
+                                <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DFD3] p-2.5 space-y-1.5">
+                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#173D32] flex items-center gap-1">
+                                    <UtensilsCrossed className="w-3 h-3 text-[#B85C38]" />
+                                    Menu Dipesan
+                                  </p>
+                                  <ul className="space-y-1 text-xs">
+                                    {menuItems.map((m, idx) => (
+                                      <li
+                                        key={idx}
+                                        className="flex items-center justify-between gap-2 text-[#1E1B18]"
+                                      >
+                                        <span className="truncate">
+                                          <span className="font-bold text-[#173D32] tabular-nums">
+                                            {m.qty}x
+                                          </span>{' '}
+                                          {m.nama}
+                                        </span>
+                                        <span className="text-[11px] font-semibold text-[#5C554C] tabular-nums shrink-0">
+                                          {m.subtotal != null
+                                            ? formatRupiah(m.subtotal)
+                                            : m.subtotalText ?? ''}
+                                        </span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+
+                              {/* Separate Customer Note Section */}
+                              {note && (
+                                <div className="bg-[#FDF6E7]/70 border-l-2 border-[#C8943A] rounded-r-lg px-2.5 py-2 text-[11px] text-[#5C554C]">
+                                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9A6B16] mb-0.5">
+                                    Catatan
+                                  </span>
+                                  <p className="leading-relaxed line-clamp-3 whitespace-pre-line">
+                                    {note}
+                                  </p>
+                                </div>
+                              )}
+
+                              {/* Footer Actions */}
+                              <div className="pt-2.5 border-t border-[#E5DFD3] flex items-center justify-between gap-2">
+                                <CustomSelect
+                                  className="w-auto"
+                                  triggerClassName={`h-7 px-2.5 py-1 rounded-lg text-[11px] font-bold border-0 ${meta.bg} ${meta.text}`}
+                                  value={item.status}
+                                  onChange={(val) => handleStatusChange(item.id, val)}
+                                  options={Object.entries(STATUS_META).map(([k, m]) => ({
+                                    value: k,
+                                    label: m.label,
+                                    dotClass: m.dot,
+                                  }))}
+                                />
+
+                                <div className="flex items-center gap-1">
+                                  <button
+                                    type="button"
+                                    title="Kirim Pesan WhatsApp"
+                                    onClick={() => openMessageModal(item)}
+                                    className="w-7 h-7 rounded-lg bg-[#E8F1ED] text-[#173D32] hover:bg-[#173D32] hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                                  >
+                                    <MessageCircle className="w-3.5 h-3.5" />
+                                  </button>
+                                  {can('edit') && (
+                                    <button
+                                      type="button"
+                                      title="Edit Pesanan"
+                                      onClick={() => openEdit(item)}
+                                      className="w-7 h-7 rounded-lg bg-[#F2EDE4] text-[#5C554C] hover:text-[#1E1B18] flex items-center justify-center transition-colors cursor-pointer"
+                                    >
+                                      <Pencil className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                  {can('delete') && (
+                                    <button
+                                      type="button"
+                                      title="Hapus Pesanan"
+                                      onClick={() => setDeleteTarget(item)}
+                                      className="w-7 h-7 rounded-lg bg-[#FEE2E2]/70 text-[#B91C1C] hover:bg-[#FEE2E2] flex items-center justify-center transition-colors cursor-pointer"
+                                    >
+                                      <Trash2 className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {cancelledRows.length > 0 && (
+            <Card className="p-4 bg-[#FAF7F2]">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#B91C1C] mb-2.5">
+                Dibatalkan ({cancelledRows.length})
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {cancelledRows.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl bg-white border border-[#E5DFD3] p-3 flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-[#1E1B18] truncate">
+                        {item.kode_pesanan} • {item.nama_pelanggan}
+                      </p>
+                      <p className="text-[11px] text-[#8A8176]">
+                        {formatDate(item.tanggal_acara)} • {formatRupiah(item.total_harga)}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => openMessageModal(item)}
+                        className="p-1.5 rounded-lg bg-[#E8F1ED] text-[#173D32] cursor-pointer"
                       >
-                        {item.kode_pesanan}
-                      </td>
-                      <td className="p-4">
-                        <p className="font-semibold text-[#181D1B]">{item.nama_pelanggan}</p>
-                        {item.no_telepon && (
-                          <p className="text-xs text-[#3E4946]">{item.no_telepon}</p>
-                        )}
-                      </td>
-                      <td className="p-4 text-[#181D1B]">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                          <Calendar className="w-3.5 h-3.5 text-[#00655A]" />
-                          {formatDate(item.tanggal_acara)}
-                        </span>
-                      </td>
-                      <td className="p-4 text-[#3E4946]">{item.toko?.nama_toko ?? '-'}</td>
-                      <td className="p-4 text-right font-bold text-[#181D1B] tabular-nums">
-                        {formatRupiah(item.total_harga)}
-                      </td>
-                      <td className="p-4">
-                        <select
-                          value={item.status}
-                          onChange={(e) => handleStatusChange(item.id, e.target.value)}
-                          className={`px-2.5 py-1 rounded-full text-xs font-semibold border-0 cursor-pointer ${st.bg} ${st.text}`}
+                        <MessageCircle className="w-3.5 h-3.5" />
+                      </button>
+                      {can('edit') && (
+                        <button
+                          type="button"
+                          onClick={() => openEdit(item)}
+                          className="p-1.5 rounded-lg bg-[#F2EDE4] text-[#5C554C] cursor-pointer"
                         >
-                          {Object.entries(STATUS_META).map(([k, m]) => (
-                            <option key={k} value={k} className="bg-white text-[#181D1B]">
-                              {m.label}
-                            </option>
-                          ))}
-                        </select>
-                      </td>
-                      <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          title="Kirim Pesan WhatsApp"
-                          aria-label={`Kirim pesan ke ${item.nama_pelanggan}`}
-                          onClick={() => openMessageModal(item)}
-                        >
-                          <MessageCircle className="w-3.5 h-3.5 text-[#00655A]" />
-                        </Button>
-                        {can('edit') && (
-                          <Button size="sm" variant="outline" onClick={() => openEdit(item)}>
-                            <Pencil className="w-3.5 h-3.5 text-[#00655A]" />
-                          </Button>
-                        )}
-                        {can('delete') && (
-                          <Button size="sm" variant="outline" onClick={() => setDeleteTarget(item)}>
-                            <Trash2 className="w-3.5 h-3.5 text-[#BA1A1A]" />
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
+                          <Pencil className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          )}
+
+          <Card className="overflow-hidden">
+            <Pagination meta={pesanans} />
+          </Card>
         </div>
+      ) : (
+        /* TABLE VIEW */
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-[#E5DFD3]">
+              <thead className="bg-[#F2EDE4] text-[11px] font-bold text-[#5C554C] uppercase tracking-wider">
+                <tr>
+                  <th className="p-4 w-10">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={(e) =>
+                        setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
+                      }
+                      className="rounded border-[#E5DFD3] text-[#173D32]"
+                    />
+                  </th>
+                  <th className="p-4 text-left">Kode Pesanan</th>
+                  <th className="p-4 text-left">Pelanggan</th>
+                  <th className="p-4 text-left">Tanggal Acara</th>
+                  <th className="p-4 text-left">Cabang</th>
+                  <th className="p-4 text-right">Total</th>
+                  <th className="p-4 text-left">Status</th>
+                  <th className="p-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5DFD3] text-sm">
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={8} className="p-10 text-center text-[#8A8176]">
+                      <ClipboardList className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/50" />
+                      Belum ada pesanan warung ditemukan.
+                    </td>
+                  </tr>
+                ) : (
+                  rows.map((item) => {
+                    const st = STATUS_META[item.status] ?? STATUS_META.menunggu;
+                    return (
+                      <tr key={item.id} className="hover:bg-[#FAF7F2] transition-colors">
+                        <td className="p-4">
+                          <input
+                            type="checkbox"
+                            checked={selectedIds.includes(item.id)}
+                            onChange={(e) =>
+                              setSelectedIds((prev) =>
+                                e.target.checked
+                                  ? [...prev, item.id]
+                                  : prev.filter((id) => id !== item.id)
+                              )
+                            }
+                            className="rounded border-[#E5DFD3] text-[#173D32]"
+                          />
+                        </td>
+                        <td
+                          className="p-4 text-xs font-bold text-[#B85C38]"
+                          style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+                        >
+                          {item.kode_pesanan}
+                        </td>
+                        <td className="p-4">
+                          <p className="font-semibold text-[#1E1B18]">{item.nama_pelanggan}</p>
+                          {item.no_telepon && (
+                            <p className="text-xs text-[#8A8176]">{item.no_telepon}</p>
+                          )}
+                        </td>
+                        <td className="p-4 text-[#1E1B18]">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                            <Calendar className="w-3.5 h-3.5 text-[#B85C38]" />
+                            {formatDate(item.tanggal_acara)}
+                          </span>
+                        </td>
+                        <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
+                        <td className="p-4 text-right font-bold text-[#173D32] tabular-nums">
+                          {formatRupiah(item.total_harga)}
+                        </td>
+                        <td className="p-4">
+                          <CustomSelect
+                            className="w-auto"
+                            triggerClassName={`h-7 px-2.5 py-1 rounded-full text-xs font-semibold border-0 ${st.bg} ${st.text}`}
+                            value={item.status}
+                            onChange={(val) => handleStatusChange(item.id, val)}
+                            options={Object.entries(STATUS_META).map(([k, m]) => ({
+                              value: k,
+                              label: m.label,
+                              dotClass: m.dot,
+                            }))}
+                          />
+                        </td>
+                        <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            title="Kirim Pesan WhatsApp"
+                            aria-label={`Kirim pesan ke ${item.nama_pelanggan}`}
+                            onClick={() => openMessageModal(item)}
+                          >
+                            <MessageCircle className="w-3.5 h-3.5 text-[#173D32]" />
+                          </Button>
+                          {can('edit') && (
+                            <Button size="sm" variant="outline" onClick={() => openEdit(item)}>
+                              <Pencil className="w-3.5 h-3.5 text-[#5C554C]" />
+                            </Button>
+                          )}
+                          {can('delete') && (
+                            <Button size="sm" variant="outline" onClick={() => setDeleteTarget(item)}>
+                              <Trash2 className="w-3.5 h-3.5 text-[#B91C1C]" />
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
 
-        <Pagination meta={pesanans} />
-      </Card>
+          <Pagination meta={pesanans} />
+        </Card>
+      )}
 
+      {/* Slide-Over Drawer: Create / Edit Pesanan */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Pesanan Catering' : 'Buat Pesanan Catering'}
+        title={editing ? 'Edit Pesanan Warung' : 'Buat Pesanan Warung'}
         maxWidth="max-w-xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">
-                Nama Pelanggan
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Cabang / Dapur *
               </label>
-              <Input
-                type="text"
-                value={form.data.nama_pelanggan}
-                onChange={(e) => form.setData('nama_pelanggan', e.target.value)}
-                required
+              <CustomSelect
+                disabled={isKasir}
+                value={form.data.toko_id}
+                onChange={(val) => form.setData('toko_id', val)}
+                placeholder="-- Pilih Cabang --"
+                options={[
+                  { value: '', label: '-- Pilih Cabang --' },
+                  ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+                ]}
               />
-              {form.errors.nama_pelanggan && (
-                <p className="mt-1 text-xs text-[#BA1A1A]">{form.errors.nama_pelanggan}</p>
+              {form.errors.toko_id && (
+                <p className="text-xs text-[#B91C1C] mt-1">{form.errors.toko_id}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">
-                No. Telepon / WhatsApp
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Tanggal Acara *
+              </label>
+              <Input
+                type="date"
+                required
+                value={form.data.tanggal_acara}
+                onChange={(e) => form.setData('tanggal_acara', e.target.value)}
+              />
+              {form.errors.tanggal_acara && (
+                <p className="text-xs text-[#B91C1C] mt-1">{form.errors.tanggal_acara}</p>
+              )}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Nama Pelanggan *
+              </label>
+              <Input
+                type="text"
+                required
+                value={form.data.nama_pelanggan}
+                onChange={(e) => form.setData('nama_pelanggan', e.target.value)}
+                placeholder="Nama pemesan / instansi"
+              />
+              {form.errors.nama_pelanggan && (
+                <p className="text-xs text-[#B91C1C] mt-1">{form.errors.nama_pelanggan}</p>
+              )}
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                No. WhatsApp / Telepon
               </label>
               <Input
                 type="text"
                 value={form.data.no_telepon}
                 onChange={(e) => form.setData('no_telepon', e.target.value)}
-                placeholder="0812..."
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">
-                Cabang / Dapur
-              </label>
-              <select
-                value={form.data.toko_id}
-                disabled={isKasir}
-                onChange={(e) => form.setData('toko_id', e.target.value)}
-                className="w-full h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white disabled:bg-[#F0F4F2]"
-                required
-              >
-                <option value="">Pilih Cabang</option>
-                {listToko.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama_toko}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">
-                Tanggal Acara
-              </label>
-              <Input
-                type="date"
-                value={form.data.tanggal_acara}
-                onChange={(e) => form.setData('tanggal_acara', e.target.value)}
-                required
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">
-                Total Harga (Rp)
-              </label>
-              <Input
-                type="number"
-                min="0"
-                value={form.data.total_harga}
-                onChange={(e) => form.setData('total_harga', e.target.value)}
-                required
+                placeholder="08xxxxxxxxxx"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">
-                Alamat Pengiriman
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Total Harga *
               </label>
-              <Input
-                type="text"
-                value={form.data.alamat_pengiriman}
-                onChange={(e) => form.setData('alamat_pengiriman', e.target.value)}
+              <CurrencyInput
+                required
+                value={form.data.total_harga}
+                onValueChange={(val) => form.setData('total_harga', val)}
+                placeholder="0"
               />
+              {form.errors.total_harga && (
+                <p className="text-xs text-[#B91C1C] mt-1">{form.errors.total_harga}</p>
+              )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#181D1B] mb-1">Status</label>
-              <select
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Status *
+              </label>
+              <CustomSelect
                 value={form.data.status}
-                onChange={(e) => form.setData('status', e.target.value)}
-                className="w-full h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white"
-              >
-                {Object.entries(STATUS_META).map(([k, m]) => (
-                  <option key={k} value={k}>
-                    {m.label}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => form.setData('status', val)}
+                options={Object.entries(STATUS_META).map(([k, m]) => ({
+                  value: k,
+                  label: m.label,
+                  dotClass: m.dot,
+                }))}
+              />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#181D1B] mb-1">
-              Catatan / Rincian Menu
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+              Alamat Pengiriman
             </label>
-            <textarea
-              rows={3}
-              value={form.data.catatan}
-              onChange={(e) => form.setData('catatan', e.target.value)}
-              placeholder="Contoh: 50 box Nasi Liwet, kirim jam 10.00 WIB..."
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm"
+            <Input
+              type="text"
+              value={form.data.alamat_pengiriman}
+              onChange={(e) => form.setData('alamat_pengiriman', e.target.value)}
+              placeholder="Alamat lengkap lokasi acara..."
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D5DDD9]">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+              Catatan &amp; Rincian Menu
+            </label>
+            <textarea
+              rows={4}
+              value={form.data.catatan}
+              onChange={(e) => form.setData('catatan', e.target.value)}
+              placeholder="Rincian paket menu, jumlah pax, permintaan khusus..."
+              className="w-full px-3.5 py-2.5 border border-[#E5DFD3] rounded-xl text-sm text-[#1E1B18] focus:border-[#173D32] focus:outline-none focus:ring-2 focus:ring-[#173D32]/15"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[#E5DFD3]">
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
               Batal
             </Button>
-            <Button
-              type="submit"
-              disabled={form.processing}
-              className="bg-[#00655A] hover:bg-[#158073]"
-            >
+            <Button type="submit" disabled={form.processing}>
               {form.processing ? 'Menyimpan...' : 'Simpan Pesanan'}
+            </Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Slide-Over Drawer: Kirim Pesan WhatsApp */}
+      <Modal
+        open={Boolean(messageTarget)}
+        onClose={() => setMessageTarget(null)}
+        title={`Kirim Pesan — ${messageTarget?.nama_pelanggan ?? ''}`}
+        maxWidth="max-w-lg"
+      >
+        <form onSubmit={sendWhatsAppMessage} className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+              Nomor WhatsApp Pelanggan *
+            </label>
+            <Input
+              type="tel"
+              required
+              value={messagePhone}
+              onChange={(e) => setMessagePhone(e.target.value)}
+              placeholder="Contoh: 081234567890"
+            />
+          </div>
+
+          <div>
+            <span className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-2">
+              Template Cepat:
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {[
+                { key: 'konfirmasi', label: 'Konfirmasi' },
+                { key: 'diproses', label: 'Di Dapur' },
+                { key: 'siap_saji', label: 'Siap Diantar' },
+                { key: 'selesai', label: 'Selesai' },
+              ].map((tpl) => (
+                <button
+                  key={tpl.key}
+                  type="button"
+                  onClick={() =>
+                    messageTarget && setMessageText(buildMessageTemplate(messageTarget, tpl.key))
+                  }
+                  className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-[#E8F1ED] text-[#173D32] hover:bg-[#173D32] hover:text-white transition-colors cursor-pointer"
+                >
+                  {tpl.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+              Isi Pesan *
+            </label>
+            <textarea
+              rows={8}
+              required
+              value={messageText}
+              onChange={(e) => setMessageText(e.target.value)}
+              className="w-full px-3.5 py-2.5 border border-[#E5DFD3] rounded-xl text-sm text-[#1E1B18] focus:border-[#173D32] focus:outline-none focus:ring-2 focus:ring-[#173D32]/15"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[#E5DFD3]">
+            <Button type="button" variant="outline" onClick={() => setMessageTarget(null)}>
+              Batal
+            </Button>
+            <Button type="submit" variant="accent">
+              <Send className="w-3.5 h-3.5" />
+              Kirim via WhatsApp
             </Button>
           </div>
         </form>
@@ -552,76 +1030,6 @@ export default function Pesanan({
         title="Hapus Banyak Pesanan"
         message={`Yakin ingin menghapus ${selectedIds.length} pesanan terpilih?`}
       />
-
-      <Modal
-        open={Boolean(messageTarget)}
-        onClose={() => setMessageTarget(null)}
-        title={`Kirim Pesan — ${messageTarget?.nama_pelanggan ?? ''}`}
-        maxWidth="max-w-lg"
-      >
-        <form onSubmit={sendWhatsAppMessage} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-[#181D1B] mb-1">
-              Nomor WhatsApp Pelanggan *
-            </label>
-            <Input
-              type="tel"
-              required
-              value={messagePhone}
-              onChange={(e) => setMessagePhone(e.target.value)}
-              placeholder="Contoh: 081234567890"
-            />
-          </div>
-
-          <div>
-            <span className="block text-xs font-medium text-[#3E4946] mb-1.5">
-              Template Cepat:
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {[
-                { key: 'konfirmasi', label: 'Konfirmasi' },
-                { key: 'diproses', label: 'Di Dapur' },
-                { key: 'siap_saji', label: 'Siap Diantar' },
-                { key: 'selesai', label: 'Selesai' },
-              ].map((tpl) => (
-                <button
-                  key={tpl.key}
-                  type="button"
-                  onClick={() =>
-                    messageTarget && setMessageText(buildMessageTemplate(messageTarget, tpl.key))
-                  }
-                  className="px-2.5 py-1 rounded-[8px] text-xs font-medium bg-[#E7F3EF] text-[#00655A] hover:bg-[#D5EBE3] transition-colors cursor-pointer"
-                >
-                  {tpl.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-[#181D1B] mb-1">
-              Isi Pesan *
-            </label>
-            <textarea
-              rows={7}
-              required
-              value={messageText}
-              onChange={(e) => setMessageText(e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm text-[#181D1B] focus:border-[#00655A] focus:outline-none focus:ring-2 focus:ring-[#00655A]/20"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D5DDD9]">
-            <Button type="button" variant="outline" onClick={() => setMessageTarget(null)}>
-              Batal
-            </Button>
-            <Button type="submit" className="bg-[#00655A] hover:bg-[#005249]">
-              <Send className="w-3.5 h-3.5" />
-              Kirim via WhatsApp
-            </Button>
-          </div>
-        </form>
-      </Modal>
     </div>
   );
 }

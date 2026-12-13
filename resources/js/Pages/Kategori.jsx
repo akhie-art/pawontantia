@@ -9,6 +9,7 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Badge } from '@/Components/ui/badge';
 import { Card } from '@/Components/ui/card';
+import CustomSelect from '@/Components/ui/select';
 import { usePermission } from '@/Utils/usePermission';
 
 const ICON_OPTIONS = [
@@ -88,11 +89,11 @@ export default function Kategori({ kategoris, filters }) {
 
   return (
     <div className="p-5 sm:p-6">
-      <Head title="Kategori Menu Catering" />
+      <Head title="Kategori Menu Warung" />
 
       <PageHeader
         title="Kategori Menu"
-        subtitle="Kelompokkan paket menu catering agar mudah dicari di Kasir POS"
+        subtitle="Kelompokkan paket menu warung agar mudah dicari di Kasir POS"
         actions={
           <>
             {selectedIds.length > 0 && can('delete') && (
@@ -104,7 +105,7 @@ export default function Kategori({ kategoris, filters }) {
             {can('create') && (
               <Button
                 onClick={openCreate}
-                className="bg-[#00655A] hover:bg-[#158073]"
+                className="bg-[#173D32] hover:bg-[#1F5143]"
               >
                 <Plus className="w-4 h-4" />
                 Tambah Kategori
@@ -114,8 +115,8 @@ export default function Kategori({ kategoris, filters }) {
         }
       />
 
-      <Card className="overflow-hidden border-[#D5DDD9]">
-        <div className="p-4 border-b border-[#D5DDD9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <Card className="overflow-hidden border-[#E5DFD3]">
+        <div className="p-4 border-b border-[#E5DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -124,13 +125,13 @@ export default function Kategori({ kategoris, filters }) {
             className="flex items-center gap-2 sm:w-80"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6E7976]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
               <Input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama kategori..."
-                className="pl-9 border-[#D5DDD9]"
+                className="pl-9 border-[#E5DFD3]"
               />
             </div>
             <Button type="submit" variant="secondary">
@@ -140,8 +141,8 @@ export default function Kategori({ kategoris, filters }) {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#D5DDD9]">
-            <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
+          <table className="min-w-full divide-y divide-[#E5DFD3]">
+            <thead className="bg-[#F2EDE4] text-xs font-semibold text-[#5C554C] uppercase">
               <tr>
                 <th className="p-4 w-10">
                   <input
@@ -150,7 +151,7 @@ export default function Kategori({ kategoris, filters }) {
                     onChange={(e) =>
                       setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
                     }
-                    className="rounded border-[#D5DDD9] text-[#00655A]"
+                    className="rounded border-[#E5DFD3] text-[#173D32]"
                   />
                 </th>
                 <th className="p-4 text-left">Kategori</th>
@@ -159,17 +160,17 @@ export default function Kategori({ kategoris, filters }) {
                 <th className="p-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D5DDD9] text-sm">
+            <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-10 text-center text-[#3E4946]">
-                    <Tag className="w-8 h-8 mx-auto mb-2 text-[#6E7976]/50" />
-                    Belum ada kategori menu catering.
+                  <td colSpan={5} className="p-10 text-center text-[#5C554C]">
+                    <Tag className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/50" />
+                    Belum ada kategori menu warung.
                   </td>
                 </tr>
               ) : (
                 rows.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F6FAF8] transition-colors">
+                  <tr key={item.id} className="hover:bg-[#F7F4EE] transition-colors">
                     <td className="p-4">
                       <input
                         type="checkbox"
@@ -181,31 +182,31 @@ export default function Kategori({ kategoris, filters }) {
                               : prev.filter((id) => id !== item.id)
                           )
                         }
-                        className="rounded border-[#D5DDD9] text-[#00655A]"
+                        className="rounded border-[#E5DFD3] text-[#173D32]"
                       />
                     </td>
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <span className="w-9 h-9 rounded-[8px] bg-[#E7F3EF] text-[#00655A] flex items-center justify-center shrink-0">
+                        <span className="w-9 h-9 rounded-xl bg-[#E8F1ED] text-[#173D32] flex items-center justify-center shrink-0">
                           <span className="material-symbols-outlined text-lg">
                             {item.ikon || 'dinner_dining'}
                           </span>
                         </span>
-                        <span className="font-semibold text-[#181D1B]">
+                        <span className="font-semibold text-[#1E1B18]">
                           {item.nama_kategori}
                         </span>
                       </div>
                     </td>
-                    <td className="p-4 text-[#3E4946]">{item.keterangan || '-'}</td>
+                    <td className="p-4 text-[#5C554C]">{item.keterangan || '-'}</td>
                     <td className="p-4 text-right">
-                      <Badge className="bg-[#CBECE6] text-[#00655A]">
+                      <Badge className="bg-[#E8F1ED] text-[#173D32]">
                         {item.barang_count ?? 0} menu
                       </Badge>
                     </td>
                     <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
                       {can('edit') && (
                         <Button size="sm" variant="outline" onClick={() => openEdit(item)}>
-                          <Pencil className="w-3.5 h-3.5 text-[#00655A]" />
+                          <Pencil className="w-3.5 h-3.5 text-[#173D32]" />
                         </Button>
                       )}
                       {can('delete') && (
@@ -231,7 +232,7 @@ export default function Kategori({ kategoris, filters }) {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#181D1B] mb-1">
+            <label className="block text-sm font-medium text-[#1E1B18] mb-1">
               Nama Kategori
             </label>
             <Input
@@ -247,23 +248,17 @@ export default function Kategori({ kategoris, filters }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#181D1B] mb-1">Ikon</label>
-            <select
+            <label className="block text-sm font-medium text-[#1E1B18] mb-1">Ikon</label>
+            <CustomSelect
               value={form.data.ikon}
-              onChange={(e) => form.setData('ikon', e.target.value)}
-              className="w-full h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white"
-            >
-              {ICON_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              onChange={(val) => form.setData('ikon', val)}
+              options={ICON_OPTIONS}
+            />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#181D1B] mb-1">
-              Keterangan <span className="text-xs text-[#6E7976]">(Opsional)</span>
+            <label className="block text-sm font-medium text-[#1E1B18] mb-1">
+              Keterangan <span className="text-xs text-[#8A8176]">(Opsional)</span>
             </label>
             <Input
               type="text"
@@ -273,14 +268,14 @@ export default function Kategori({ kategoris, filters }) {
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D5DDD9]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E5DFD3]">
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
               Batal
             </Button>
             <Button
               type="submit"
               disabled={form.processing}
-              className="bg-[#00655A] hover:bg-[#158073]"
+              className="bg-[#173D32] hover:bg-[#1F5143]"
             >
               {form.processing ? 'Menyimpan...' : 'Simpan'}
             </Button>

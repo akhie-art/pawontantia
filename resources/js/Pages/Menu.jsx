@@ -1,7 +1,18 @@
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
-import { Eye, ImagePlus, Pencil, Plus, Search, Trash2, UtensilsCrossed } from 'lucide-react';
+import {
+  Eye,
+  ImagePlus,
+  LayoutGrid,
+  Pencil,
+  Plus,
+  Search,
+  Table2,
+  Trash2,
+  UtensilsCrossed,
+} from 'lucide-react';
 import PageHeader from '@/Components/PageHeader';
+import CurrencyInput from '@/Components/CurrencyInput';
 import Modal from '@/Components/Modal';
 import ConfirmModal from '@/Components/ConfirmModal';
 import Pagination from '@/Components/Pagination';
@@ -9,11 +20,13 @@ import { Button } from '@/Components/ui/button';
 import { Input } from '@/Components/ui/input';
 import { Badge } from '@/Components/ui/badge';
 import { Card } from '@/Components/ui/card';
+import CustomSelect from '@/Components/ui/select';
 import { usePermission } from '@/Utils/usePermission';
 import { formatNumber, formatRupiah } from '@/Utils/format';
 
 export default function Menu({ menus, listKategori = [], listToko = [], isKasir, filters }) {
   const { can } = usePermission();
+  const [viewMode, setViewMode] = useState('grid');
   const [search, setSearch] = useState(filters.search ?? '');
   const [perPage, setPerPage] = useState(filters.perPage ?? 10);
   const [tokoId, setTokoId] = useState(filters.toko_id ?? '');
@@ -26,7 +39,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
   const [previewUrl, setPreviewUrl] = useState(null);
 
   const form = useForm({
-    kode_barang: '',
     nama_barang: '',
     kategori_id: '',
     gambar: null,
@@ -61,7 +73,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
     setEditing(null);
     setPreviewUrl(null);
     form.setData({
-      kode_barang: '',
       nama_barang: '',
       kategori_id: '',
       gambar: null,
@@ -78,7 +89,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
     setEditing(item);
     setPreviewUrl(item.gambar ? `/storage/${item.gambar}` : null);
     form.setData({
-      kode_barang: String(item.kode_barang ?? ''),
       nama_barang: item.nama_barang ?? '',
       kategori_id: item.kategori_id ? String(item.kategori_id) : '',
       gambar: null,
@@ -146,18 +156,46 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
   const allSelected = rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6">
-      <Head title="Daftar Menu Catering" />
+    <div className="p-5 sm:p-7 max-w-[1440px] mx-auto space-y-6">
+      <Head title="Daftar Menu Warung" />
 
       <PageHeader
-        title="Daftar Menu Catering"
-        subtitle="Kelola paket menu, harga modal, harga jual, dan kuota porsi per dapur/cabang"
+        eyebrow="Katalog Hidangan"
+        title="Daftar Menu Warung"
+        subtitle="Kelola foto hidangan, kategori, harga modal, harga jual, dan kuota porsi per dapur"
         actions={
           <>
+            <div className="inline-flex items-center p-1 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3]">
+              <button
+                type="button"
+                onClick={() => setViewMode('grid')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'grid'
+                    ? 'bg-[#173D32] text-white shadow-xs'
+                    : 'text-[#5C554C] hover:text-[#1E1B18]'
+                }`}
+              >
+                <LayoutGrid className="w-3.5 h-3.5" />
+                Katalog
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                  viewMode === 'table'
+                    ? 'bg-[#173D32] text-white shadow-xs'
+                    : 'text-[#5C554C] hover:text-[#1E1B18]'
+                }`}
+              >
+                <Table2 className="w-3.5 h-3.5" />
+                Tabel
+              </button>
+            </div>
+
             {selectedIds.length > 0 && can('delete') && (
               <Button variant="destructive" onClick={() => setBulkDeleteOpen(true)}>
                 <Trash2 className="w-4 h-4" />
-                Hapus Terpilih ({selectedIds.length})
+                Hapus ({selectedIds.length})
               </Button>
             )}
             {can('create') && (
@@ -170,293 +208,386 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
         }
       />
 
-      <Card className="overflow-hidden">
-        <div className="p-4 border-b border-[#D5DDD9] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                applyFilters({ search });
-              }}
-              className="flex items-center gap-2 sm:w-80"
-            >
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#6E7976]" />
-                <Input
-                  type="text"
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  placeholder="Cari kode atau nama menu..."
-                  className="pl-9"
-                />
-              </div>
-              <Button type="submit" variant="secondary">
-                Cari
-              </Button>
-            </form>
+      {/* Filter Bar */}
+      <Card className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              applyFilters({ search });
+            }}
+            className="flex items-center gap-2 sm:w-80"
+          >
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
+              <Input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari nama menu..."
+                className="pl-9 h-9 text-xs"
+              />
+            </div>
+            <Button type="submit" variant="secondary" size="sm" className="h-9">
+              Cari
+            </Button>
+          </form>
 
-            {!isKasir && (
-              <select
-                value={tokoId}
-                onChange={(e) => {
-                  setTokoId(e.target.value);
-                  applyFilters({ toko_id: e.target.value });
-                }}
-                className="h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white form-select"
-              >
-                <option value="">Semua Cabang</option>
-                {listToko.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama_toko}
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2 text-sm text-[#3E4946]">
-            <span>Tampilkan</span>
-            <select
-              value={perPage}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                setPerPage(val);
-                applyFilters({ perPage: val });
+          {!isKasir && (
+            <CustomSelect
+              className="sm:w-44"
+              triggerClassName="h-9 text-xs"
+              value={tokoId}
+              onChange={(val) => {
+                setTokoId(val);
+                applyFilters({ toko_id: val });
               }}
-              className="h-9 px-2.5 border border-[#D5DDD9] rounded-[8px] text-sm bg-white form-select"
-            >
-              {[10, 25, 50, 100].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-            <span>baris</span>
-          </div>
+              options={[
+                { value: '', label: 'Semua Cabang' },
+                ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+              ]}
+            />
+          )}
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#D5DDD9]">
-            <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
-              <tr>
-                <th className="p-4 w-10">
-                  <input
-                    type="checkbox"
-                    checked={allSelected}
-                    onChange={(e) =>
-                      setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
-                    }
-                    className="rounded border-[#D5DDD9] text-[#00655A]"
-                  />
-                </th>
-                <th
-                  onClick={() => toggleSort('kode_barang')}
-                  className="p-4 text-left cursor-pointer hover:text-[#00655A]"
-                >
-                  Kode Menu
-                </th>
-                <th
-                  onClick={() => toggleSort('nama_barang')}
-                  className="p-4 text-left cursor-pointer hover:text-[#00655A]"
-                >
-                  Nama Menu
-                </th>
-                <th className="p-4 text-left">Cabang / Dapur</th>
-                <th
-                  onClick={() => toggleSort('harga_beli')}
-                  className="p-4 text-right cursor-pointer hover:text-[#00655A]"
-                >
-                  Harga Modal
-                </th>
-                <th
-                  onClick={() => toggleSort('harga_jual')}
-                  className="p-4 text-right cursor-pointer hover:text-[#00655A]"
-                >
-                  Harga Jual
-                </th>
-                <th
-                  onClick={() => toggleSort('stok_barang')}
-                  className="p-4 text-right cursor-pointer hover:text-[#00655A]"
-                >
-                  Porsi Tersedia
-                </th>
-                <th className="p-4 text-right">Aksi</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#D5DDD9] text-sm">
-              {rows.length === 0 ? (
-                <tr>
-                  <td colSpan={8} className="p-10 text-center text-[#6E7976]">
-                    <UtensilsCrossed className="w-8 h-8 mx-auto mb-2 text-gray-300" />
-                    Belum ada menu catering terdaftar.
-                  </td>
-                </tr>
-              ) : (
-                rows.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F6FAF8] transition-colors">
-                    <td className="p-4">
-                      <input
-                        type="checkbox"
-                        checked={selectedIds.includes(item.id)}
-                        onChange={(e) =>
-                          setSelectedIds((prev) =>
-                            e.target.checked
-                              ? [...prev, item.id]
-                              : prev.filter((id) => id !== item.id)
-                          )
-                        }
-                        className="rounded border-[#D5DDD9] text-[#00655A]"
-                      />
-                    </td>
-                    <td className="p-4 font-mono text-xs text-[#3E4946]">{item.kode_barang}</td>
-                    <td className="p-4">
-                      <div className="flex items-center gap-3">
-                        {item.gambar ? (
-                          <img
-                            src={`/storage/${item.gambar}`}
-                            alt={item.nama_barang}
-                            className="w-10 h-10 rounded-[8px] object-cover border border-[#D5DDD9] shrink-0"
-                          />
-                        ) : (
-                          <div className="w-10 h-10 rounded-[8px] bg-gray-100 border border-[#D5DDD9] flex items-center justify-center text-[#6E7976] shrink-0">
-                            <UtensilsCrossed className="w-4 h-4" />
-                          </div>
+        <div className="flex items-center gap-2 text-xs font-medium text-[#5C554C]">
+          <span>Tampilkan</span>
+          <CustomSelect
+            className="w-20"
+            triggerClassName="h-9 text-xs"
+            value={String(perPage)}
+            onChange={(val) => {
+              const num = Number(val);
+              setPerPage(num);
+              applyFilters({ perPage: num });
+            }}
+            options={[10, 25, 50, 100].map((n) => ({
+              value: String(n),
+              label: String(n),
+            }))}
+          />
+          <span>menu</span>
+        </div>
+      </Card>
+
+      {/* VISUAL CATALOG VIEW */}
+      {viewMode === 'grid' ? (
+        <div className="space-y-5">
+          {rows.length === 0 ? (
+            <Card className="p-12 text-center">
+              <UtensilsCrossed className="w-10 h-10 mx-auto mb-3 text-[#8A8176]/60" />
+              <p className="text-sm font-semibold text-[#1E1B18]">
+                Belum ada menu warung terdaftar.
+              </p>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+              {rows.map((item) => {
+                const margin = Number(item.harga_jual ?? 0) - Number(item.harga_beli ?? 0);
+                return (
+                  <div
+                    key={item.id}
+                    className="group rounded-2xl bg-white border border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)] hover:border-[#173D32]/40 overflow-hidden flex flex-col transition-all"
+                  >
+                    <div className="relative aspect-[4/3] bg-[#F2EDE4] overflow-hidden flex items-center justify-center">
+                      {item.gambar ? (
+                        <img
+                          src={`/storage/${item.gambar}`}
+                          alt={item.nama_barang}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      ) : (
+                        <div className="flex flex-col items-center gap-1.5 text-[#8A8176]">
+                          <UtensilsCrossed className="w-8 h-8 opacity-50" />
+                          <span className="text-[11px] font-medium">Belum ada foto</span>
+                        </div>
+                      )}
+                      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
+                        {item.kategori && (
+                          <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#173D32] text-[11px] font-bold shadow-xs">
+                            {item.kategori.nama_kategori}
+                          </span>
                         )}
-                        <div>
-                          <span className="font-semibold text-[#181D1B] block">{item.nama_barang}</span>
-                          {item.kategori && (
-                            <span className="text-xs text-[#00655A] font-medium">{item.kategori.nama_kategori}</span>
+                      </div>
+                      <div className="absolute top-3 right-3">
+                        <Badge
+                          variant={
+                            Number(item.stok_barang) > 10
+                              ? 'success'
+                              : Number(item.stok_barang) > 0
+                              ? 'warning'
+                              : 'destructive'
+                          }
+                          className="shadow-xs"
+                        >
+                          {formatNumber(item.stok_barang)} porsi
+                        </Badge>
+                      </div>
+                    </div>
+
+                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <div>
+                        <p className="text-[11px] font-medium text-[#8A8176] truncate">
+                          {item.toko?.nama_toko ?? '-'}
+                        </p>
+                        <h3 className="text-base font-bold text-[#1E1B18] mt-1 line-clamp-2">
+                          {item.nama_barang}
+                        </h3>
+                      </div>
+
+                      <div className="space-y-3">
+                        <div className="flex items-baseline justify-between pt-2 border-t border-[#E5DFD3]">
+                          <div>
+                            <p className="text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
+                              Harga Jual
+                            </p>
+                            <p className="text-base font-bold text-[#173D32] tabular-nums">
+                              {formatRupiah(item.harga_jual)}
+                            </p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
+                              Margin
+                            </p>
+                            <p className="text-xs font-bold text-[#B85C38] tabular-nums">
+                              +{formatRupiah(margin)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-1.5">
+                          {can('view') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setViewItem(item)}
+                              className="flex-1"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              Detail
+                            </Button>
+                          )}
+                          {can('edit') && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              onClick={() => openEdit(item)}
+                              className="flex-1"
+                            >
+                              <Pencil className="w-3.5 h-3.5" />
+                              Edit
+                            </Button>
+                          )}
+                          {can('delete') && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => setDeleteTarget(item)}
+                              title="Hapus Menu"
+                            >
+                              <Trash2 className="w-3.5 h-3.5 text-[#B91C1C]" />
+                            </Button>
                           )}
                         </div>
                       </div>
-                    </td>
-                    <td className="p-4 text-[#3E4946]">{item.toko?.nama_toko ?? '-'}</td>
-                    <td className="p-4 text-right text-[#3E4946]">{formatRupiah(item.harga_beli)}</td>
-                    <td className="p-4 text-right font-semibold text-[#181D1B]">
-                      {formatRupiah(item.harga_jual)}
-                    </td>
-                    <td className="p-4 text-right">
-                      <Badge
-                        variant={
-                          Number(item.stok_barang) > 10
-                            ? 'success'
-                            : Number(item.stok_barang) > 0
-                            ? 'warning'
-                            : 'destructive'
-                        }
-                      >
-                        {formatNumber(item.stok_barang)} porsi
-                      </Badge>
-                    </td>
-                    <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
-                      {can('view') && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setViewItem(item)}
-                          title="Lihat Detail"
-                        >
-                          <Eye className="w-3.5 h-3.5 text-blue-600" />
-                        </Button>
-                      )}
-                      {can('edit') && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => openEdit(item)}
-                          title="Edit Menu"
-                        >
-                          <Pencil className="w-3.5 h-3.5 text-[#00655A]" />
-                        </Button>
-                      )}
-                      {can('delete') && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => setDeleteTarget(item)}
-                          title="Hapus Menu"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-red-600" />
-                        </Button>
-                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <Card className="overflow-hidden">
+            <Pagination meta={menus} />
+          </Card>
+        </div>
+      ) : (
+        /* TABLE VIEW */
+        <Card className="overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="min-w-full divide-y divide-[#E5DFD3]">
+              <thead className="bg-[#F2EDE4] text-[11px] font-bold text-[#5C554C] uppercase tracking-wider">
+                <tr>
+                  <th className="p-4 w-10">
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={(e) =>
+                        setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
+                      }
+                      className="rounded border-[#E5DFD3] text-[#173D32]"
+                    />
+                  </th>
+                  <th
+                    onClick={() => toggleSort('nama_barang')}
+                    className="p-4 text-left cursor-pointer hover:text-[#173D32]"
+                  >
+                    Nama Menu
+                  </th>
+                  <th className="p-4 text-left">Cabang / Dapur</th>
+                  <th
+                    onClick={() => toggleSort('harga_beli')}
+                    className="p-4 text-right cursor-pointer hover:text-[#173D32]"
+                  >
+                    Harga Modal
+                  </th>
+                  <th
+                    onClick={() => toggleSort('harga_jual')}
+                    className="p-4 text-right cursor-pointer hover:text-[#173D32]"
+                  >
+                    Harga Jual
+                  </th>
+                  <th
+                    onClick={() => toggleSort('stok_barang')}
+                    className="p-4 text-right cursor-pointer hover:text-[#173D32]"
+                  >
+                    Porsi Tersedia
+                  </th>
+                  <th className="p-4 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#E5DFD3] text-sm">
+                {rows.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-10 text-center text-[#8A8176]">
+                      <UtensilsCrossed className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/50" />
+                      Belum ada menu warung terdaftar.
                     </td>
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
+                ) : (
+                  rows.map((item) => (
+                    <tr key={item.id} className="hover:bg-[#FAF7F2] transition-colors">
+                      <td className="p-4">
+                        <input
+                          type="checkbox"
+                          checked={selectedIds.includes(item.id)}
+                          onChange={(e) =>
+                            setSelectedIds((prev) =>
+                              e.target.checked
+                                ? [...prev, item.id]
+                                : prev.filter((id) => id !== item.id)
+                            )
+                          }
+                          className="rounded border-[#E5DFD3] text-[#173D32]"
+                        />
+                      </td>
+                      <td className="p-4">
+                        <div className="flex items-center gap-3">
+                          {item.gambar ? (
+                            <img
+                              src={`/storage/${item.gambar}`}
+                              alt={item.nama_barang}
+                              className="w-11 h-11 rounded-xl object-cover border border-[#E5DFD3] shrink-0"
+                            />
+                          ) : (
+                            <div className="w-11 h-11 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3] flex items-center justify-center text-[#8A8176] shrink-0">
+                              <UtensilsCrossed className="w-4 h-4" />
+                            </div>
+                          )}
+                          <div>
+                            <span className="font-semibold text-[#1E1B18] block">{item.nama_barang}</span>
+                            {item.kategori && (
+                              <span className="text-xs text-[#B85C38] font-semibold">{item.kategori.nama_kategori}</span>
+                            )}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
+                      <td className="p-4 text-right text-[#5C554C] tabular-nums">{formatRupiah(item.harga_beli)}</td>
+                      <td className="p-4 text-right font-bold text-[#173D32] tabular-nums">
+                        {formatRupiah(item.harga_jual)}
+                      </td>
+                      <td className="p-4 text-right">
+                        <Badge
+                          variant={
+                            Number(item.stok_barang) > 10
+                              ? 'success'
+                              : Number(item.stok_barang) > 0
+                              ? 'warning'
+                              : 'destructive'
+                          }
+                        >
+                          {formatNumber(item.stok_barang)} porsi
+                        </Badge>
+                      </td>
+                      <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
+                        {can('view') && (
+                          <Button size="sm" variant="outline" onClick={() => setViewItem(item)} title="Lihat Detail">
+                            <Eye className="w-3.5 h-3.5 text-[#5C554C]" />
+                          </Button>
+                        )}
+                        {can('edit') && (
+                          <Button size="sm" variant="outline" onClick={() => openEdit(item)} title="Edit Menu">
+                            <Pencil className="w-3.5 h-3.5 text-[#173D32]" />
+                          </Button>
+                        )}
+                        {can('delete') && (
+                          <Button size="sm" variant="outline" onClick={() => setDeleteTarget(item)} title="Hapus Menu">
+                            <Trash2 className="w-3.5 h-3.5 text-[#B91C1C]" />
+                          </Button>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
 
-        <Pagination meta={menus} />
-      </Card>
+          <Pagination meta={menus} />
+        </Card>
+      )}
 
+      {/* Slide-Over Drawer: Create / Edit Menu */}
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
-        title={editing ? 'Edit Menu Catering' : 'Tambah Menu Catering'}
+        title={editing ? 'Edit Menu Warung' : 'Tambah Menu Warung'}
+        maxWidth="max-w-xl"
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#3E4946] mb-1">
-                Kode Menu
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Cabang / Dapur
               </label>
-              <Input
-                type="text"
-                value={form.data.kode_barang}
-                onChange={(e) => form.setData('kode_barang', e.target.value)}
-                required
+              <CustomSelect
+                disabled={isKasir}
+                value={form.data.toko_id}
+                onChange={(val) => form.setData('toko_id', val)}
+                placeholder="Pilih Cabang"
+                options={[
+                  { value: '', label: 'Pilih Cabang' },
+                  ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+                ]}
               />
-              {form.errors.kode_barang && (
-                <p className="mt-1 text-xs text-red-600">{form.errors.kode_barang}</p>
+              {form.errors.toko_id && (
+                <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.toko_id}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#3E4946] mb-1">
-                Cabang / Dapur
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Kategori Menu
               </label>
-              <select
-                value={form.data.toko_id}
-                disabled={isKasir}
-                onChange={(e) => form.setData('toko_id', e.target.value)}
-                className="w-full h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white disabled:bg-gray-100 form-select"
-                required
-              >
-                <option value="">Pilih Cabang</option>
-                {listToko.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.nama_toko}
-                  </option>
-                ))}
-              </select>
-              {form.errors.toko_id && (
-                <p className="mt-1 text-xs text-red-600">{form.errors.toko_id}</p>
-              )}
+              <CustomSelect
+                value={form.data.kategori_id}
+                onChange={(val) => form.setData('kategori_id', val)}
+                placeholder="Tanpa Kategori"
+                options={[
+                  { value: '', label: 'Tanpa Kategori' },
+                  ...listKategori.map((k) => ({
+                    value: String(k.id),
+                    label: k.nama_kategori,
+                  })),
+                ]}
+              />
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">
-              Kategori Menu
-            </label>
-            <select
-              value={form.data.kategori_id}
-              onChange={(e) => form.setData('kategori_id', e.target.value)}
-              className="w-full h-9 px-3 border border-[#D5DDD9] rounded-[8px] text-sm bg-white form-select"
-            >
-              <option value="">Tanpa Kategori</option>
-              {listKategori.map((k) => (
-                <option key={k.id} value={k.id}>
-                  {k.nama_kategori}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">
-              Nama Menu / Paket Catering
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+              Nama Menu / Paket Warung
             </label>
             <Input
               type="text"
@@ -466,23 +597,23 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               required
             />
             {form.errors.nama_barang && (
-              <p className="mt-1 text-xs text-red-600">{form.errors.nama_barang}</p>
+              <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.nama_barang}</p>
             )}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1.5">
-              Gambar Menu <span className="text-xs text-[#6E7976]">(Opsional, maks. 2 MB)</span>
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+              Foto Menu <span className="normal-case font-normal text-[#8A8176]">(Opsional, maks. 2 MB)</span>
             </label>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-4 p-3 rounded-xl bg-[#FAF7F2] border border-[#E5DFD3]">
               {previewUrl ? (
                 <img
                   src={previewUrl}
                   alt="Preview menu"
-                  className="w-16 h-16 rounded-[8px] object-cover border border-[#D5DDD9] shrink-0"
+                  className="w-16 h-16 rounded-xl object-cover border border-[#E5DFD3] shrink-0"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-[8px] bg-[#F6FAF8] border border-dashed border-[#D5DDD9] flex items-center justify-center text-[#6E7976] shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-white border border-dashed border-[#D4CBB8] flex items-center justify-center text-[#8A8176] shrink-0">
                   <ImagePlus className="w-6 h-6" />
                 </div>
               )}
@@ -490,49 +621,45 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                 type="file"
                 accept="image/jpeg,image/png,image/webp"
                 onChange={handleFileChange}
-                className="block w-full text-xs text-[#3E4946] file:mr-3 file:py-2 file:px-3.5 file:rounded-[8px] file:border-0 file:text-xs file:font-semibold file:bg-[#E7F3EF] file:text-[#00655A] hover:file:bg-[#D5EBE3] cursor-pointer"
+                className="block w-full text-xs text-[#5C554C] file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#173D32] file:text-white hover:file:bg-[#1F5143] cursor-pointer"
               />
             </div>
             {form.errors.gambar && (
-              <p className="mt-1 text-xs text-red-600">{form.errors.gambar}</p>
+              <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.gambar}</p>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#3E4946] mb-1">
-                Harga Modal (Rp)
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Harga Modal
               </label>
-              <Input
-                type="number"
-                min="0"
+              <CurrencyInput
                 value={form.data.harga_beli}
-                onChange={(e) => form.setData('harga_beli', e.target.value)}
+                onValueChange={(val) => form.setData('harga_beli', val)}
                 required
               />
               {form.errors.harga_beli && (
-                <p className="mt-1 text-xs text-red-600">{form.errors.harga_beli}</p>
+                <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.harga_beli}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#3E4946] mb-1">
-                Harga Jual (Rp)
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
+                Harga Jual
               </label>
-              <Input
-                type="number"
-                min="0"
+              <CurrencyInput
                 value={form.data.harga_jual}
-                onChange={(e) => form.setData('harga_jual', e.target.value)}
+                onValueChange={(val) => form.setData('harga_jual', val)}
                 required
               />
               {form.errors.harga_jual && (
-                <p className="mt-1 text-xs text-red-600">{form.errors.harga_jual}</p>
+                <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.harga_jual}</p>
               )}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-[#3E4946] mb-1">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
                 Kuota Porsi
               </label>
               <Input
@@ -543,53 +670,63 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                 required
               />
               {form.errors.stok_barang && (
-                <p className="mt-1 text-xs text-red-600">{form.errors.stok_barang}</p>
+                <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.stok_barang}</p>
               )}
             </div>
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D5DDD9]">
+          <div className="flex justify-end gap-2.5 pt-4 border-t border-[#E5DFD3]">
             <Button type="button" variant="outline" onClick={() => setModalOpen(false)}>
               Batal
             </Button>
             <Button type="submit" disabled={form.processing}>
-              {form.processing ? 'Menyimpan...' : 'Simpan'}
+              {form.processing ? 'Menyimpan...' : 'Simpan Menu'}
             </Button>
           </div>
         </form>
       </Modal>
 
+      {/* Slide-Over Drawer: Detail Menu */}
       <Modal
         open={Boolean(viewItem)}
         onClose={() => setViewItem(null)}
-        title="Detail Menu Catering"
+        title="Detail Menu Warung"
       >
         {viewItem && (
-          <div className="space-y-4 text-sm">
-            <div className="grid grid-cols-2 gap-4 bg-[#F6FAF8] p-4 rounded-[8px] border border-[#D5DDD9]">
-              <div>
-                <p className="text-[#6E7976] text-xs">Kode Menu</p>
-                <p className="font-bold text-[#181D1B]">{viewItem.kode_barang}</p>
+          <div className="space-y-5 text-sm">
+            {viewItem.gambar && (
+              <div className="rounded-2xl overflow-hidden border border-[#E5DFD3] aspect-[16/10] bg-[#F2EDE4]">
+                <img
+                  src={`/storage/${viewItem.gambar}`}
+                  alt={viewItem.nama_barang}
+                  className="w-full h-full object-cover"
+                />
               </div>
-              <div>
-                <p className="text-[#6E7976] text-xs">Cabang / Dapur</p>
-                <p className="font-bold text-[#181D1B]">{viewItem.toko?.nama_toko ?? '-'}</p>
-              </div>
+            )}
+            <div className="grid grid-cols-2 gap-4 bg-[#FAF7F2] p-5 rounded-2xl border border-[#E5DFD3]">
               <div className="col-span-2">
-                <p className="text-[#6E7976] text-xs">Nama Menu</p>
-                <p className="font-bold text-[#181D1B] text-base">{viewItem.nama_barang}</p>
+                <p className="text-[#8A8176] text-xs">Nama Menu</p>
+                <p className="font-bold text-[#1E1B18] text-base mt-0.5">{viewItem.nama_barang}</p>
               </div>
               <div>
-                <p className="text-[#6E7976] text-xs">Harga Modal</p>
-                <p className="font-semibold text-[#181D1B]">{formatRupiah(viewItem.harga_beli)}</p>
+                <p className="text-[#8A8176] text-xs">Kategori</p>
+                <p className="font-bold text-[#1E1B18] mt-0.5">{viewItem.kategori?.nama_kategori ?? '-'}</p>
               </div>
               <div>
-                <p className="text-[#6E7976] text-xs">Harga Jual</p>
-                <p className="font-semibold text-[#00655A]">{formatRupiah(viewItem.harga_jual)}</p>
+                <p className="text-[#8A8176] text-xs">Cabang / Dapur</p>
+                <p className="font-bold text-[#1E1B18] mt-0.5">{viewItem.toko?.nama_toko ?? '-'}</p>
               </div>
               <div>
-                <p className="text-[#6E7976] text-xs">Kuota Porsi Tersedia</p>
-                <p className="font-bold text-[#181D1B]">{formatNumber(viewItem.stok_barang)} porsi</p>
+                <p className="text-[#8A8176] text-xs">Harga Modal</p>
+                <p className="font-semibold text-[#5C554C] mt-0.5 tabular-nums">{formatRupiah(viewItem.harga_beli)}</p>
+              </div>
+              <div>
+                <p className="text-[#8A8176] text-xs">Harga Jual</p>
+                <p className="font-bold text-[#173D32] mt-0.5 tabular-nums">{formatRupiah(viewItem.harga_jual)}</p>
+              </div>
+              <div>
+                <p className="text-[#8A8176] text-xs">Kuota Porsi Tersedia</p>
+                <p className="font-bold text-[#B85C38] mt-0.5 tabular-nums">{formatNumber(viewItem.stok_barang)} porsi</p>
               </div>
             </div>
           </div>
@@ -608,7 +745,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
         onClose={() => setBulkDeleteOpen(false)}
         onConfirm={handleBulkDelete}
         title="Hapus Banyak Menu"
-        message={`Yakin ingin menghapus ${selectedIds.length} menu catering yang dipilih?`}
+        message={`Yakin ingin menghapus ${selectedIds.length} menu warung yang dipilih?`}
       />
     </div>
   );

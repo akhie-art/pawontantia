@@ -1,13 +1,26 @@
 export function formatRupiah(value) {
   const num = Number(value ?? 0);
   if (Number.isNaN(num)) return 'Rp 0';
-  return 'Rp ' + num.toLocaleString('id-ID');
+  return 'Rp ' + Math.round(num).toLocaleString('id-ID');
 }
 
 export function formatNumber(value) {
   const num = Number(value ?? 0);
   if (Number.isNaN(num)) return '0';
   return num.toLocaleString('id-ID');
+}
+
+export function parseCurrencyInput(raw) {
+  const digits = String(raw ?? '').replace(/\D/g, '');
+  if (!digits) return '';
+  return String(Number(digits));
+}
+
+export function formatCurrencyInput(value) {
+  if (value === '' || value === null || value === undefined) return '';
+  const digits = String(value).replace(/\D/g, '');
+  if (!digits) return '';
+  return Number(digits).toLocaleString('id-ID');
 }
 
 export function formatDate(value) {

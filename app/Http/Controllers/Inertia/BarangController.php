@@ -66,7 +66,7 @@ class BarangController extends Controller
         $isKasir = strtolower($user->role ?? '') === 'kasir' && $user->toko_id;
 
         $validated = $request->validate([
-            'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang',
+            'kode_barang' => 'nullable|string|max:50|unique:barangs,kode_barang',
             'nama_barang' => 'required|string|max:255',
             'kategori_id' => 'nullable|exists:kategoris,id',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -75,7 +75,6 @@ class BarangController extends Controller
             'stok_barang' => 'required|integer|min:0',
             'toko_id' => $isKasir ? 'nullable' : 'required|exists:tokos,id',
         ], [
-            'kode_barang.required' => 'Kode Menu wajib diisi.',
             'kode_barang.unique' => 'Kode Menu sudah terdaftar.',
             'nama_barang.required' => 'Nama Menu wajib diisi.',
             'gambar.image' => 'File harus berupa gambar.',
@@ -86,6 +85,13 @@ class BarangController extends Controller
             'stok_barang.required' => 'Kuota Porsi wajib diisi.',
             'toko_id.required' => 'Cabang / Dapur wajib dipilih.',
         ]);
+
+        if (empty($validated['kode_barang'])) {
+            do {
+                $generated = (string) random_int(100000, 999999);
+            } while (Barang::where('kode_barang', $generated)->exists());
+            $validated['kode_barang'] = $generated;
+        }
 
         if ($isKasir) {
             $validated['toko_id'] = $user->toko_id;
@@ -99,7 +105,7 @@ class BarangController extends Controller
 
         Barang::create($validated);
 
-        return redirect()->back()->with('success', 'Menu catering berhasil disimpan.');
+        return redirect()->back()->with('success', 'Menu warung berhasil disimpan.');
     }
 
     public function update(Request $request, Barang $barang)
@@ -108,7 +114,7 @@ class BarangController extends Controller
         $isKasir = strtolower($user->role ?? '') === 'kasir' && $user->toko_id;
 
         $validated = $request->validate([
-            'kode_barang' => 'required|string|max:50|unique:barangs,kode_barang,' . $barang->id,
+            'kode_barang' => 'nullable|string|max:50|unique:barangs,kode_barang,' . $barang->id,
             'nama_barang' => 'required|string|max:255',
             'kategori_id' => 'nullable|exists:kategoris,id',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
@@ -117,7 +123,6 @@ class BarangController extends Controller
             'stok_barang' => 'required|integer|min:0',
             'toko_id' => $isKasir ? 'nullable' : 'required|exists:tokos,id',
         ], [
-            'kode_barang.required' => 'Kode Menu wajib diisi.',
             'kode_barang.unique' => 'Kode Menu sudah terdaftar.',
             'nama_barang.required' => 'Nama Menu wajib diisi.',
             'gambar.image' => 'File harus berupa gambar.',
@@ -128,6 +133,10 @@ class BarangController extends Controller
             'stok_barang.required' => 'Kuota Porsi wajib diisi.',
             'toko_id.required' => 'Cabang / Dapur wajib dipilih.',
         ]);
+
+        if (empty($validated['kode_barang'])) {
+            unset($validated['kode_barang']);
+        }
 
         if ($isKasir) {
             $validated['toko_id'] = $user->toko_id;
@@ -144,7 +153,7 @@ class BarangController extends Controller
 
         $barang->update($validated);
 
-        return redirect()->back()->with('success', 'Menu catering berhasil diperbarui.');
+        return redirect()->back()->with('success', 'Menu warung berhasil diperbarui.');
     }
 
     public function destroy(Barang $barang)
@@ -154,7 +163,7 @@ class BarangController extends Controller
         }
         $barang->delete();
 
-        return redirect()->back()->with('success', 'Menu catering berhasil dihapus.');
+        return redirect()->back()->with('success', 'Menu warung berhasil dihapus.');
     }
 
     public function bulkDestroy(Request $request)
@@ -172,6 +181,6 @@ class BarangController extends Controller
             $item->delete();
         }
 
-        return redirect()->back()->with('success', count($validated['ids']) . ' menu catering berhasil dihapus.');
+        return redirect()->back()->with('success', count($validated['ids']) . ' menu warung berhasil dihapus.');
     }
 }

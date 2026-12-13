@@ -4,6 +4,7 @@ import PageHeader from '../../Components/PageHeader';
 import Modal from '../../Components/Modal';
 import ConfirmModal from '../../Components/ConfirmModal';
 import Pagination from '../../Components/Pagination';
+import CustomSelect from '../../Components/ui/select';
 
 export default function Pengguna({ users, listToko = [], filters }) {
   const [search, setSearch] = useState(filters.search ?? '');
@@ -93,7 +94,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
   const allSelected = rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6">
+    <div className="p-5 sm:p-7 max-w-[1440px] mx-auto">
       <Head title="Pengelolaan Pengguna" />
 
       <PageHeader
@@ -105,7 +106,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
               <button
                 type="button"
                 onClick={() => setBulkDeleteOpen(true)}
-                className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-[8px] hover:bg-red-700 cursor-pointer"
+                className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 cursor-pointer"
               >
                 <i className="bi bi-trash mr-2"></i>
                 Hapus Terpilih ({selectedIds.length})
@@ -114,7 +115,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#00655A] hover:bg-[#005249] transition-colors rounded-[8px] cursor-pointer"
+              className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] transition-colors rounded-xl cursor-pointer"
             >
               <i className="bi bi-plus-lg mr-2"></i>
               Tambah Pengguna
@@ -123,8 +124,8 @@ export default function Pengguna({ users, listToko = [], filters }) {
         }
       />
 
-      <div className="bg-white rounded-[12px] border border-[#D5DDD9] overflow-hidden">
-        <div className="p-4 border-b border-[#D5DDD9] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-[#E5DFD3] overflow-hidden">
+        <div className="p-4 border-b border-[#E5DFD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -133,46 +134,45 @@ export default function Pengguna({ users, listToko = [], filters }) {
             className="flex items-center gap-2 w-full sm:w-80"
           >
             <div className="relative flex-1">
-              <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#6E7976]"></i>
+              <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]"></i>
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Cari nama, email, role..."
-                className="w-full pl-9 pr-3 py-2 text-sm border border-[#D5DDD9] rounded-[8px] form-input"
+                className="w-full pl-9 pr-3 py-2 text-sm border border-[#E5DFD3] rounded-xl form-input"
               />
             </div>
             <button
               type="submit"
-              className="px-3.5 py-2 text-sm font-medium bg-[#F0F4F2] hover:bg-[#E7F3EF] text-[#3E4946] rounded-[8px] cursor-pointer"
+              className="px-3.5 py-2 text-sm font-medium bg-[#F2EDE4] hover:bg-[#E8F1ED] text-[#5C554C] rounded-xl cursor-pointer"
             >
               Cari
             </button>
           </form>
 
-          <div className="flex items-center gap-2 text-sm text-[#3E4946]">
+          <div className="flex items-center gap-2 text-sm text-[#5C554C]">
             <span>Tampilkan</span>
-            <select
-              value={perPage}
-              onChange={(e) => {
-                const val = Number(e.target.value);
-                setPerPage(val);
-                applyFilters({ perPage: val });
+            <CustomSelect
+              className="w-20"
+              triggerClassName="h-9 text-xs"
+              value={String(perPage)}
+              onChange={(val) => {
+                const num = Number(val);
+                setPerPage(num);
+                applyFilters({ perPage: num });
               }}
-              className="px-2.5 py-1.5 border border-[#D5DDD9] rounded-[8px] text-sm form-select"
-            >
-              {[10, 25, 50].map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
+              options={[10, 25, 50].map((n) => ({
+                value: String(n),
+                label: String(n),
+              }))}
+            />
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#D5DDD9]">
-            <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
+          <table className="min-w-full divide-y divide-[#E5DFD3]">
+            <thead className="bg-[#F2EDE4] text-xs font-semibold text-[#5C554C] uppercase">
               <tr>
                 <th className="p-4 w-10">
                   <input
@@ -181,7 +181,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
                     onChange={(e) =>
                       setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
                     }
-                    className="rounded border-[#D5DDD9] text-[#00655A]"
+                    className="rounded border-[#E5DFD3] text-[#173D32]"
                   />
                 </th>
                 <th className="p-4 text-left">Nama</th>
@@ -191,16 +191,16 @@ export default function Pengguna({ users, listToko = [], filters }) {
                 <th className="p-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D5DDD9] text-sm">
+            <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#6E7976]">
+                  <td colSpan={6} className="p-8 text-center text-[#8A8176]">
                     Tidak ada data pengguna ditemukan.
                   </td>
                 </tr>
               ) : (
                 rows.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F6FAF8] transition-colors">
+                  <tr key={item.id} className="hover:bg-[#F7F4EE] transition-colors">
                     <td className="p-4">
                       <input
                         type="checkbox"
@@ -212,35 +212,35 @@ export default function Pengguna({ users, listToko = [], filters }) {
                               : prev.filter((id) => id !== item.id)
                           )
                         }
-                        className="rounded border-[#D5DDD9] text-[#00655A]"
+                        className="rounded border-[#E5DFD3] text-[#173D32]"
                       />
                     </td>
-                    <td className="p-4 font-semibold text-[#181D1B]">{item.name}</td>
-                    <td className="p-4 text-[#3E4946]">{item.email}</td>
+                    <td className="p-4 font-semibold text-[#1E1B18]">{item.name}</td>
+                    <td className="p-4 text-[#5C554C]">{item.email}</td>
                     <td className="p-4">
                       <span
                         className={`inline-flex px-2.5 py-0.5 rounded-full text-xs font-semibold capitalize ${
                           item.role === 'owner'
-                            ? 'bg-[#E7F3EF] text-[#00655A]'
+                            ? 'bg-[#E8F1ED] text-[#173D32]'
                             : 'bg-emerald-100 text-emerald-700'
                         }`}
                       >
                         {item.role}
                       </span>
                     </td>
-                    <td className="p-4 text-[#3E4946]">{item.toko?.nama_toko ?? '-'}</td>
+                    <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
                     <td className="p-4 text-right space-x-2">
                       <button
                         type="button"
                         onClick={() => openEdit(item)}
-                        className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-[#00655A] bg-[#E7F3EF] rounded-[8px] hover:bg-[#D5EBE3] cursor-pointer"
+                        className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-[#173D32] bg-[#E8F1ED] rounded-xl hover:bg-[#D4E5DD] cursor-pointer"
                       >
                         <i className="bi bi-pencil mr-1"></i> Edit
                       </button>
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(item)}
-                        className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-[8px] hover:bg-red-100 cursor-pointer"
+                        className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-xl hover:bg-red-100 cursor-pointer"
                       >
                         <i className="bi bi-trash mr-1"></i> Hapus
                       </button>
@@ -262,24 +262,24 @@ export default function Pengguna({ users, listToko = [], filters }) {
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">Nama</label>
+            <label className="block text-sm font-medium text-[#5C554C] mb-1">Nama</label>
             <input
               type="text"
               value={form.data.name}
               onChange={(e) => form.setData('name', e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-input"
+              className="w-full px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm form-input"
               required
             />
             {form.errors.name && <p className="mt-1 text-xs text-red-600">{form.errors.name}</p>}
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">Email</label>
+            <label className="block text-sm font-medium text-[#5C554C] mb-1">Email</label>
             <input
               type="email"
               value={form.data.email}
               onChange={(e) => form.setData('email', e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-input"
+              className="w-full px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm form-input"
               required
             />
             {form.errors.email && <p className="mt-1 text-xs text-red-600">{form.errors.email}</p>}
@@ -287,33 +287,29 @@ export default function Pengguna({ users, listToko = [], filters }) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-[#3E4946] mb-1">Role</label>
-              <select
+              <label className="block text-sm font-medium text-[#5C554C] mb-1">Role</label>
+              <CustomSelect
                 value={form.data.role}
-                onChange={(e) => form.setData('role', e.target.value)}
-                className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-select"
-              >
-                <option value="kasir">Kasir</option>
-                <option value="owner">Owner</option>
-              </select>
+                onChange={(val) => form.setData('role', val)}
+                options={[
+                  { value: 'kasir', label: 'Kasir' },
+                  { value: 'owner', label: 'Owner' },
+                ]}
+              />
             </div>
 
             {form.data.role === 'kasir' && (
               <div>
-                <label className="block text-sm font-medium text-[#3E4946] mb-1">Toko</label>
-                <select
+                <label className="block text-sm font-medium text-[#5C554C] mb-1">Toko</label>
+                <CustomSelect
                   value={form.data.toko_id}
-                  onChange={(e) => form.setData('toko_id', e.target.value)}
-                  className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-select"
-                  required
-                >
-                  <option value="">Pilih Toko</option>
-                  {listToko.map((t) => (
-                    <option key={t.id} value={t.id}>
-                      {t.nama_toko}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => form.setData('toko_id', val)}
+                  placeholder="Pilih Toko"
+                  options={[
+                    { value: '', label: 'Pilih Toko' },
+                    ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+                  ]}
+                />
                 {form.errors.toko_id && (
                   <p className="mt-1 text-xs text-red-600">{form.errors.toko_id}</p>
                 )}
@@ -322,14 +318,14 @@ export default function Pengguna({ users, listToko = [], filters }) {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">
-              Password {editing && <span className="text-xs text-[#6E7976]">(kosongkan jika tidak diubah)</span>}
+            <label className="block text-sm font-medium text-[#5C554C] mb-1">
+              Password {editing && <span className="text-xs text-[#8A8176]">(kosongkan jika tidak diubah)</span>}
             </label>
             <input
               type="password"
               value={form.data.password}
               onChange={(e) => form.setData('password', e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-input"
+              className="w-full px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm form-input"
               required={!editing}
             />
             {form.errors.password && (
@@ -337,18 +333,18 @@ export default function Pengguna({ users, listToko = [], filters }) {
             )}
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D5DDD9]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E5DFD3]">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-[#3E4946] bg-white border border-[#D5DDD9] rounded-[8px] hover:bg-[#F6FAF8] cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-[#5C554C] bg-white border border-[#E5DFD3] rounded-xl hover:bg-[#F7F4EE] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={form.processing}
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#00655A] hover:bg-[#005249] transition-colors rounded-[8px] disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] transition-colors rounded-xl disabled:opacity-50 cursor-pointer"
             >
               {form.processing ? 'Menyimpan...' : 'Simpan'}
             </button>

@@ -282,9 +282,9 @@
         $carbonClass = '\Carbon\Carbon';
 
         // Data Default Perusahaan
-        $defaultName = 'ABYAH HIJAB';
-        $defaultAddress = 'JL. DANYANGWULUH (DESA DRI)';
-        $defaultContact = '082132387330';
+        $defaultName = 'PAWON TANTIA';
+        $defaultAddress = 'Jl. Nusa Indah RT 03 / RW 02, Kunden Timur, Wirosari, Jawa Tengah, Indonesia';
+        $defaultContact = '087833206312';
 
         // Tentukan Data Header Berdasarkan Toko yang Dipilih (selectedTokoDetail)
         if (!empty($tokoId) && is_object($selectedTokoDetail)) {

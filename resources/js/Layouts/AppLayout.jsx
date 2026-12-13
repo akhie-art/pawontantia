@@ -1,35 +1,89 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
+import {
+  AlertTriangle,
+  BarChart3,
+  Building2,
+  CheckCircle2,
+  ChevronDown,
+  ClipboardList,
+  ExternalLink,
+  FileText,
+  FolderKanban,
+  LayoutDashboard,
+  LogOut,
+  Menu as MenuIcon,
+  Package,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Receipt,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Tags,
+  TrendingDown,
+  Users,
+  UtensilsCrossed,
+  Wallet,
+  X,
+  XCircle,
+} from 'lucide-react';
+
+const ICON_BY_HREF = {
+  '/dashboard': LayoutDashboard,
+  '/kasir': ShoppingBag,
+  '/pesanan': ClipboardList,
+  '/menu': UtensilsCrossed,
+  '/kategori': Tags,
+  '/penjualan': Receipt,
+  '/uang-keluar': Wallet,
+  '/toko': Building2,
+  '/laporan-penjualan': BarChart3,
+  '/laporan-faktur-penjualan': FileText,
+  '/laporan-gudang': Package,
+  '/laporan-uang-keluar': TrendingDown,
+  '/pengelolaan-pengguna': Users,
+  '/pengelolaan-rbac': ShieldCheck,
+};
 
 const ACTIVE =
-  'bg-[#E7F3EF] text-[#00655A] border border-[#00655A]/20 font-semibold';
+  'bg-[#F7F4EE] text-[#173D32] font-semibold shadow-sm';
 const INACTIVE =
-  'text-[#3E4946] hover:bg-[#EBEFEC] hover:text-[#181D1B] border border-transparent';
+  'text-[#D4E2DC] hover:bg-white/10 hover:text-white font-medium';
+
+function getIcon(href) {
+  return ICON_BY_HREF[href] ?? FolderKanban;
+}
 
 function useIsActive() {
   const { url } = usePage();
   const path = url.split('?')[0];
-
   return (href) => path === href || path.startsWith(href + '/');
 }
 
-function SidebarItem({ item, isActive, collapsed, onShowTip, onHideTip }) {
+function SidebarItem({ item, isActive, collapsed, onShowTip, onHideTip, onMobileSelect }) {
   const active = isActive(item.href);
+  const Icon = getIcon(item.href);
   return (
     <Link
       href={item.href}
+      onClick={onMobileSelect}
       onMouseEnter={(e) => collapsed && onShowTip(item.name, e.currentTarget)}
       onMouseLeave={onHideTip}
       onFocus={(e) => collapsed && onShowTip(item.name, e.currentTarget)}
       onBlur={onHideTip}
-      className={`flex items-center ${
-        collapsed ? 'lg:justify-center lg:px-0 px-3' : 'px-3'
-      } py-2.5 rounded-[8px] transition-colors duration-120 ${
+      className={`group relative flex items-center ${
+        collapsed ? 'lg:justify-center lg:px-0 px-3.5' : 'px-3.5'
+      } py-2.5 rounded-xl transition-all duration-150 ${
         active ? ACTIVE : INACTIVE
       }`}
       aria-label={item.name}
     >
-      <i className={`${item.icon} w-5 text-base text-center flex-shrink-0`}></i>
+      <Icon
+        className={`w-[18px] h-[18px] shrink-0 ${
+          active ? 'text-[#B85C38]' : 'text-[#A8C4B9] group-hover:text-white'
+        }`}
+      />
       <span className={`text-sm ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
         {item.name}
       </span>
@@ -45,6 +99,7 @@ function SidebarGroup({
   onExpandSidebar,
   onShowTip,
   onHideTip,
+  onMobileSelect,
 }) {
   const [open, setOpen] = useState(openByDefault);
   const groupActive = group.items.some((it) => isActive(it.href));
@@ -71,38 +126,52 @@ function SidebarGroup({
         onMouseEnter={(e) => collapsed && onShowTip(group.name, e.currentTarget)}
         onMouseLeave={onHideTip}
         aria-expanded={!collapsed && open}
-        className={`flex items-center ${
-          collapsed ? 'lg:justify-center lg:px-0 px-3' : 'justify-between px-3'
-        } w-full py-2.5 rounded-[8px] transition-colors duration-120 cursor-pointer ${
-          groupActive ? ACTIVE : INACTIVE
+        className={`group flex items-center ${
+          collapsed ? 'lg:justify-center lg:px-0 px-3.5' : 'justify-between px-3.5'
+        } w-full py-2.5 rounded-xl transition-all duration-150 cursor-pointer ${
+          groupActive ? 'bg-white/15 text-white font-semibold' : INACTIVE
         }`}
       >
-        <span className="flex items-center">
-          <i className="bi bi-folder2-open w-5 text-base text-center flex-shrink-0"></i>
+        <span className="flex items-center min-w-0">
+          <FolderKanban
+            className={`w-[18px] h-[18px] shrink-0 ${
+              groupActive ? 'text-[#C8943A]' : 'text-[#A8C4B9] group-hover:text-white'
+            }`}
+          />
           <span className={`text-sm ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
             {group.name}
           </span>
         </span>
-        <i
-          className={`bi bi-chevron-down text-xs transition-transform ${
+        <ChevronDown
+          className={`w-4 h-4 shrink-0 text-[#A8C4B9] transition-transform duration-150 ${
             open ? 'rotate-180' : ''
           } ${collapsed ? 'lg:hidden' : ''}`}
-        ></i>
+        />
       </button>
+
       {open && !collapsed && (
-        <div className="space-y-1 pl-3 border-l border-[#D5DDD9] ml-3">
-          {group.items.map((item) => (
-            <Link
-              key={item.name}
-              href={item.href}
-              className={`flex items-center px-3 py-2 rounded-[8px] text-sm transition-colors duration-120 ${
-                isActive(item.href) ? ACTIVE : INACTIVE
-              }`}
-            >
-              <i className={`${item.icon} w-4 text-sm flex-shrink-0`}></i>
-              <span className="ml-2.5 truncate">{item.name}</span>
-            </Link>
-          ))}
+        <div className="space-y-1 pl-3 border-l border-white/15 ml-4 mt-1">
+          {group.items.map((item) => {
+            const Icon = getIcon(item.href);
+            const active = isActive(item.href);
+            return (
+              <Link
+                key={item.name}
+                href={item.href}
+                onClick={onMobileSelect}
+                className={`flex items-center px-3 py-2 rounded-xl text-[13px] transition-all duration-150 ${
+                  active ? ACTIVE : 'text-[#C6D9D1] hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <Icon
+                  className={`w-4 h-4 shrink-0 ${
+                    active ? 'text-[#B85C38]' : 'text-[#92B3A6]'
+                  }`}
+                />
+                <span className="ml-2.5 truncate">{item.name}</span>
+              </Link>
+            );
+          })}
         </div>
       )}
     </div>
@@ -124,56 +193,57 @@ function FlashToasts() {
       setItems((prev) =>
         prev.filter((it) => !incoming.some((n) => n.id === it.id))
       );
-    }, 4000);
+    }, 4200);
     return () => clearTimeout(timer);
   }, [flash]);
 
-  const style = {
+  const styles = {
     success: {
-      icon: 'bi-check-circle-fill',
-      text: 'text-[#00655A]',
-      bg: 'bg-[#CBECE6]',
-      border: 'border-[#00655A]/20',
+      Icon: CheckCircle2,
+      text: 'text-[#173D32]',
+      bg: 'bg-[#E8F1ED]',
+      border: 'border-[#173D32]/20',
     },
     error: {
-      icon: 'bi-x-octagon-fill',
-      text: 'text-[#BA1A1A]',
-      bg: 'bg-[#FFDAD6]',
-      border: 'border-[#BA1A1A]/20',
+      Icon: XCircle,
+      text: 'text-[#B91C1C]',
+      bg: 'bg-[#FEE2E2]',
+      border: 'border-[#B91C1C]/20',
     },
     warning: {
-      icon: 'bi-exclamation-triangle-fill',
-      text: 'text-[#9E3818]',
-      bg: 'bg-[#F7DCD3]',
-      border: 'border-[#9E3818]/20',
+      Icon: AlertTriangle,
+      text: 'text-[#B85C38]',
+      bg: 'bg-[#FAEDE7]',
+      border: 'border-[#B85C38]/20',
     },
   };
 
   return (
-    <div className="fixed top-4 right-4 z-[1000] max-w-[360px] space-y-2">
+    <div className="fixed top-5 right-5 z-[1000] max-w-[380px] space-y-2.5">
       {items.map((it) => {
-        const s = style[it.type];
+        const s = styles[it.type];
+        const Icon = s.Icon;
         return (
           <div
             key={it.id}
-            className="p-3.5 bg-white border border-[#D5DDD9] rounded-[12px] shadow-sm flex items-center justify-between space-x-3"
+            className="p-3.5 bg-white border border-[#E5DFD3] rounded-2xl shadow-lg flex items-center justify-between gap-3"
           >
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center gap-3">
               <div
-                className={`w-8 h-8 rounded-[8px] ${s.bg} flex items-center justify-center border ${s.border} flex-shrink-0`}
+                className={`w-9 h-9 rounded-xl ${s.bg} flex items-center justify-center border ${s.border} shrink-0`}
               >
-                <i className={`${s.icon} text-lg ${s.text}`}></i>
+                <Icon className={`w-4 h-4 ${s.text}`} />
               </div>
-              <p className="text-sm font-medium text-[#181D1B]">{it.message}</p>
+              <p className="text-sm font-medium text-[#1E1B18]">{it.message}</p>
             </div>
             <button
               onClick={() =>
                 setItems((prev) => prev.filter((x) => x.id !== it.id))
               }
-              className="p-1 rounded-full text-[#6E7976] hover:bg-[#F0F4F2] cursor-pointer"
+              className="p-1 rounded-lg text-[#8A8176] hover:bg-[#F2EDE4] hover:text-[#1E1B18] cursor-pointer"
               aria-label="Tutup"
             >
-              <i className="bi bi-x text-lg"></i>
+              <X className="w-4 h-4" />
             </button>
           </div>
         );
@@ -203,6 +273,19 @@ export default function AppLayout({ children, title, breadcrumb }) {
     [permissions]
   );
 
+  const todayLabel = useMemo(() => {
+    try {
+      return new Intl.DateTimeFormat('id-ID', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+      }).format(new Date());
+    } catch {
+      return '';
+    }
+  }, []);
+
   const toggleCollapsed = () => {
     setTooltip(null);
     setCollapsed((prev) => {
@@ -222,33 +305,34 @@ export default function AppLayout({ children, title, breadcrumb }) {
     setTooltip({
       label,
       top: rect.top + rect.height / 2,
-      left: rect.right + 10,
+      left: rect.right + 12,
     });
   };
 
   const hideTip = () => setTooltip(null);
 
   return (
-    <div className="min-h-screen bg-[#F6FAF8] text-[#181D1B]">
+    <div className="min-h-screen bg-[#F7F4EE] text-[#1E1B18]">
       {mobileOpen && (
         <div
-          className="fixed inset-0 bg-[#181D1B]/40 z-40 lg:hidden"
+          className="fixed inset-0 bg-[#1E1B18]/45 backdrop-blur-[1px] z-40 lg:hidden"
           onClick={() => setMobileOpen(false)}
           aria-hidden="true"
-        ></div>
+        />
       )}
 
-      {/* Left Sidebar (Collapsible) */}
+      {/* Deep Forest Green Culinary Studio Sidebar */}
       <aside
-        className={`fixed left-0 top-0 z-50 h-[100dvh] w-60 ${
-          collapsed ? 'lg:w-[72px]' : 'lg:w-60'
-        } overflow-y-auto bg-[#F0F4F2] border-r border-[#D5DDD9] text-[#3E4946] transition-all duration-200 flex flex-col justify-between ${
+        className={`fixed left-0 top-0 z-50 h-[100dvh] w-64 ${
+          collapsed ? 'lg:w-[76px]' : 'lg:w-64'
+        } overflow-y-auto bg-[#173D32] text-[#F7F4EE] border-r border-[#0F2A22] transition-all duration-200 flex flex-col justify-between ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
         <div>
+          {/* Brand Header */}
           <div
-            className={`h-16 px-4 border-b border-[#D5DDD9] bg-white flex items-center ${
+            className={`h-[72px] px-4 border-b border-white/10 flex items-center ${
               collapsed ? 'lg:justify-center lg:px-2' : 'justify-between'
             }`}
           >
@@ -258,25 +342,20 @@ export default function AppLayout({ children, title, breadcrumb }) {
                 collapsed && showTip('Pawon Tantia', e.currentTarget)
               }
               onMouseLeave={hideTip}
-              className="flex items-center gap-2.5 min-w-0"
+              className="flex items-center gap-3 min-w-0"
             >
-              <span className="w-9 h-9 rounded-[10px] bg-[#00655A] flex items-center justify-center text-white shrink-0">
-                <span
-                  className="material-symbols-outlined text-xl"
-                  aria-hidden="true"
-                >
-                  eco
-                </span>
+              <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C8943A] to-[#B85C38] flex items-center justify-center text-white shadow-sm shrink-0">
+                <Sparkles className="w-5 h-5" />
               </span>
               <div className={`flex flex-col min-w-0 ${collapsed ? 'lg:hidden' : ''}`}>
                 <span
-                  className="text-sm font-bold text-[#181D1B] leading-none truncate"
-                  style={{ fontFamily: "'Red Hat Text', sans-serif" }}
+                  className="text-lg font-bold text-white leading-tight truncate tracking-tight"
+                  style={{ fontFamily: "'Playfair', Georgia, serif" }}
                 >
                   Pawon Tantia
                 </span>
-                <span className="text-[11px] font-medium text-[#3E4946] mt-0.5 leading-none truncate">
-                  {tokoName || 'Catering POS'}
+                <span className="text-[11px] font-medium text-[#C8943A] leading-tight truncate">
+                  {tokoName || 'Culinary Studio'}
                 </span>
               </div>
             </Link>
@@ -284,13 +363,19 @@ export default function AppLayout({ children, title, breadcrumb }) {
             <button
               onClick={() => setMobileOpen(false)}
               aria-label="Tutup menu"
-              className="p-1.5 hover:bg-[#EBEFEC] rounded-[8px] lg:hidden cursor-pointer"
+              className="p-1.5 hover:bg-white/10 rounded-xl text-[#D4E2DC] lg:hidden cursor-pointer"
             >
-              <i className="bi bi-x-lg text-lg"></i>
+              <X className="w-5 h-5" />
             </button>
           </div>
 
-          <nav className="p-3 space-y-1">
+          {/* Navigation */}
+          <nav className="p-3 space-y-1.5">
+            {!collapsed && (
+              <p className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#88A99B]">
+                Menu Portal
+              </p>
+            )}
             {menus.single.map((item) => (
               <SidebarItem
                 key={item.name}
@@ -299,31 +384,38 @@ export default function AppLayout({ children, title, breadcrumb }) {
                 collapsed={collapsed}
                 onShowTip={showTip}
                 onHideTip={hideTip}
+                onMobileSelect={() => setMobileOpen(false)}
               />
             ))}
-            {menus.groups.map((group) => (
-              <SidebarGroup
-                key={group.name}
-                group={group}
-                isActive={isActive}
-                openByDefault={false}
-                collapsed={collapsed}
-                onExpandSidebar={() => {
-                  setCollapsed(false);
-                  try {
-                    localStorage.setItem('pawon_sidebar_collapsed', '0');
-                  } catch {
-                    // ignore
-                  }
-                }}
-                onShowTip={showTip}
-                onHideTip={hideTip}
-              />
-            ))}
+            {menus.groups.length > 0 && (
+              <div className="pt-2 space-y-1.5 border-t border-white/10 mt-2">
+                {menus.groups.map((group) => (
+                  <SidebarGroup
+                    key={group.name}
+                    group={group}
+                    isActive={isActive}
+                    openByDefault={false}
+                    collapsed={collapsed}
+                    onExpandSidebar={() => {
+                      setCollapsed(false);
+                      try {
+                        localStorage.setItem('pawon_sidebar_collapsed', '0');
+                      } catch {
+                        // ignore
+                      }
+                    }}
+                    onShowTip={showTip}
+                    onHideTip={hideTip}
+                    onMobileSelect={() => setMobileOpen(false)}
+                  />
+                ))}
+              </div>
+            )}
           </nav>
         </div>
 
-        <div className="p-3 border-t border-[#D5DDD9]">
+        {/* Sidebar Footer */}
+        <div className="p-3 border-t border-white/10 space-y-2">
           <Link
             href="/"
             onMouseEnter={(e) =>
@@ -331,10 +423,10 @@ export default function AppLayout({ children, title, breadcrumb }) {
             }
             onMouseLeave={hideTip}
             className={`flex items-center ${
-              collapsed ? 'lg:justify-center lg:px-0 px-3' : 'gap-2.5 px-3'
-            } py-2 rounded-[8px] text-xs font-medium text-[#3E4946] hover:bg-[#EBEFEC] hover:text-[#181D1B] transition-colors`}
+              collapsed ? 'lg:justify-center lg:px-0 px-3.5' : 'gap-2.5 px-3.5'
+            } py-2.5 rounded-xl text-xs font-medium text-[#D4E2DC] bg-white/5 hover:bg-white/10 hover:text-white transition-colors`}
           >
-            <i className="bi bi-globe2 text-sm flex-shrink-0"></i>
+            <ExternalLink className="w-4 h-4 shrink-0 text-[#C8943A]" />
             <span className={collapsed ? 'lg:hidden' : ''}>
               Lihat Landing Page
             </span>
@@ -347,7 +439,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
         <div
           role="tooltip"
           style={{ top: tooltip.top, left: tooltip.left }}
-          className="hidden lg:block fixed z-[100] -translate-y-1/2 px-2.5 py-1.5 rounded-[6px] bg-[#181D1B] text-white text-xs font-medium shadow-md whitespace-nowrap pointer-events-none"
+          className="hidden lg:block fixed z-[100] -translate-y-1/2 px-3 py-1.5 rounded-xl bg-[#1E1B18] text-[#FAF7F2] text-xs font-semibold shadow-lg border border-white/10 whitespace-nowrap pointer-events-none"
         >
           {tooltip.label}
         </div>
@@ -356,21 +448,22 @@ export default function AppLayout({ children, title, breadcrumb }) {
       {/* Main Content Area */}
       <div
         className={`ml-0 ${
-          collapsed ? 'lg:ml-[72px]' : 'lg:ml-60'
+          collapsed ? 'lg:ml-[76px]' : 'lg:ml-64'
         } min-h-screen flex flex-col transition-all duration-200`}
         role="main"
       >
+        {/* Warm Floating Topbar */}
         <header
-          className="h-16 bg-white border-b border-[#D5DDD9] sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between gap-4"
+          className="h-[72px] bg-[#FAF7F2]/90 backdrop-blur-md border-b border-[#E5DFD3] sticky top-0 z-30 px-4 sm:px-7 flex items-center justify-between gap-4"
           role="banner"
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
               aria-label="Buka menu"
-              className="p-2 hover:bg-[#F0F4F2] rounded-[8px] text-[#3E4946] lg:hidden cursor-pointer"
+              className="p-2 hover:bg-[#F2EDE4] rounded-xl text-[#1E1B18] lg:hidden cursor-pointer"
             >
-              <i className="bi bi-list text-xl"></i>
+              <MenuIcon className="w-5 h-5" />
             </button>
 
             <button
@@ -378,31 +471,36 @@ export default function AppLayout({ children, title, breadcrumb }) {
               onClick={toggleCollapsed}
               aria-label={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
               title={collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar'}
-              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-[8px] border border-[#D5DDD9] bg-[#F6FAF8] hover:bg-[#E7F3EF] hover:border-[#00655A] text-[#3E4946] hover:text-[#00655A] transition-colors cursor-pointer"
+              className="hidden lg:inline-flex items-center justify-center w-9 h-9 rounded-xl border border-[#E5DFD3] bg-white hover:bg-[#F2EDE4] hover:border-[#173D32]/30 text-[#5C554C] hover:text-[#173D32] transition-colors cursor-pointer"
             >
-              <i
-                className={`bi ${
-                  collapsed ? 'bi-layout-sidebar' : 'bi-layout-sidebar-inset'
-                } text-base`}
-              ></i>
+              {collapsed ? (
+                <PanelLeftOpen className="w-4 h-4" />
+              ) : (
+                <PanelLeftClose className="w-4 h-4" />
+              )}
             </button>
 
-            <div className="hidden sm:block text-sm font-medium text-[#3E4946]">
-              {breadcrumb || title || 'Operasional Catering'}
+            <div className="hidden sm:flex items-center gap-2.5 min-w-0">
+              <span className="text-sm font-semibold text-[#1E1B18] truncate">
+                {breadcrumb || title || 'Operasional Warung'}
+              </span>
+              {todayLabel && (
+                <>
+                  <span className="text-[#D4CBB8]">•</span>
+                  <span className="text-xs font-medium text-[#8A8176] truncate">
+                    {todayLabel}
+                  </span>
+                </>
+              )}
             </div>
           </div>
 
           <div className="flex items-center gap-3">
             <Link
               href="/kasir"
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-[8px] bg-[#00655A] hover:bg-[#158073] text-white text-xs sm:text-sm font-semibold transition-colors duration-120"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B85C38] hover:bg-[#9E4C2C] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
             >
-              <span
-                className="material-symbols-outlined text-base"
-                aria-hidden="true"
-              >
-                point_of_sale
-              </span>
+              <ShoppingBag className="w-4 h-4" />
               <span>Buka Kasir POS</span>
             </Link>
 
@@ -410,32 +508,47 @@ export default function AppLayout({ children, title, breadcrumb }) {
               <button
                 onClick={() => setUserMenuOpen((v) => !v)}
                 aria-expanded={userMenuOpen}
-                className="flex items-center gap-2.5 hover:bg-[#F0F4F2] rounded-full px-2.5 py-1 border border-transparent hover:border-[#D5DDD9] transition-colors cursor-pointer"
+                className="flex items-center gap-2.5 bg-white hover:bg-[#F2EDE4] rounded-xl px-2.5 py-1.5 border border-[#E5DFD3] transition-colors cursor-pointer"
               >
-                <div className="w-9 h-9 rounded-full bg-[#00655A] flex items-center justify-center text-white font-bold text-xs">
+                <div className="w-8 h-8 rounded-lg bg-[#173D32] text-[#F7F4EE] ring-2 ring-[#C8943A]/40 flex items-center justify-center font-bold text-xs">
                   {(user?.name ?? 'PT').substring(0, 2).toUpperCase()}
                 </div>
                 <div className="hidden md:block text-left">
-                  <p className="text-sm font-semibold text-[#181D1B] leading-tight">
+                  <p className="text-xs font-bold text-[#1E1B18] leading-tight">
                     {user?.name ?? 'Guest'}
                   </p>
-                  <p className="text-xs text-[#3E4946] capitalize leading-tight">
+                  <p className="text-[11px] text-[#8A8176] capitalize leading-tight">
                     {user?.role ?? '-'}
                   </p>
                 </div>
-                <i className="bi bi-chevron-down text-[#6E7976] text-xs"></i>
+                <ChevronDown className="w-3.5 h-3.5 text-[#8A8176]" />
               </button>
 
               {userMenuOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-[12px] border border-[#D5DDD9] py-1.5 shadow-sm z-50">
-                  <button
-                    onClick={() => router.post('/logout')}
-                    className="flex items-center w-full px-4 py-2 text-sm text-[#BA1A1A] hover:bg-[#FFDAD6]/40 cursor-pointer"
-                  >
-                    <i className="bi bi-box-arrow-right mr-2.5"></i>
-                    Keluar
-                  </button>
-                </div>
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setUserMenuOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl border border-[#E5DFD3] p-1.5 shadow-xl z-50">
+                    <div className="px-3 py-2 border-b border-[#E5DFD3] mb-1">
+                      <p className="text-xs font-bold text-[#1E1B18] truncate">
+                        {user?.name}
+                      </p>
+                      <p className="text-[11px] text-[#8A8176] truncate">
+                        {user?.email}
+                      </p>
+                    </div>
+                    <button
+                      onClick={() => router.post('/logout')}
+                      className="flex items-center gap-2.5 w-full px-3 py-2 rounded-xl text-sm font-medium text-[#B91C1C] hover:bg-[#FEE2E2]/60 cursor-pointer transition-colors"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      Keluar
+                    </button>
+                  </div>
+                </>
               )}
             </div>
           </div>

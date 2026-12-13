@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Head } from '@inertiajs/react';
+import CustomSelect from '@/Components/ui/select';
 
 const GALLERY_IMAGES = {
   interior: {
@@ -1142,21 +1143,21 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                           <label htmlFor="order-toko" className="text-xs font-semibold text-on-surface">
                             Pilih Cabang / Dapur
                           </label>
-                          <select
-                            id="order-toko"
+                          <CustomSelect
+                            ariaLabel="Pilih Cabang / Dapur"
                             value={orderForm.toko_id}
-                            onChange={(e) =>
-                              setOrderForm({ ...orderForm, toko_id: e.target.value })
+                            onChange={(val) =>
+                              setOrderForm({ ...orderForm, toko_id: val })
                             }
-                            className="rounded-xl border border-outline-variant bg-surface px-3 py-2 text-on-surface text-xs focus:border-primary focus:outline-none"
-                          >
-                            <option value="">Otomatis sesuai menu</option>
-                            {tokos.map((t) => (
-                              <option key={t.id} value={t.id}>
-                                {t.nama_toko}
-                              </option>
-                            ))}
-                          </select>
+                            triggerClassName="h-9 rounded-xl border-outline-variant bg-surface text-xs text-on-surface"
+                            options={[
+                              { value: '', label: 'Otomatis sesuai menu' },
+                              ...tokos.map((t) => ({
+                                value: String(t.id),
+                                label: t.nama_toko,
+                              })),
+                            ]}
+                          />
                         </div>
                       )}
 

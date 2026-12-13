@@ -78,7 +78,49 @@ class LaporanFakturPenjualanController extends Controller
     public function exportPdf(Request $request)
     {
         $ctx = $this->resolveReportFilters($request);
-        $fakturInvoices = $this->buildFakturs($ctx);
+        $rawFakturs = $this->buildFakturs($ctx);
+
+        $fakturInvoices = $rawFakturs->map(function ($faktur) {
+            $totalBruto = 0;
+            $totalNetto = 0;
+            $pdfItems = collect($faktur['items'])->values()->map(function ($row, $idx) use (&$totalBruto, &$totalNetto) {
+                $qty = max(1, (int) $row->jumlah_barang);
+                $hargaSatuan = (float) ($row->barang?->harga_jual ?? ($row->total_harga / $qty));
+                $bruto = $hargaSatuan * $qty;
+                $jumlah = (float) $row->total_harga;
+                $potonganItem = max(0, $bruto - $jumlah);
+                $hargaNettoUnit = $jumlah / $qty;
+
+                $totalBruto += $bruto;
+                $totalNetto += $jumlah;
+
+                return (object) [
+                    'no' => $idx + 1,
+                    'kode' => $row->barang?->kode_barang ?? '-',
+                    'nama_barang' => $row->barang?->nama_barang ?? '-',
+                    'qty' => $qty,
+                    'harga_satuan' => $hargaSatuan,
+                    'disc_value' => $potonganItem,
+                    'is_persen' => false,
+                    'harga_netto_display' => $hargaNettoUnit,
+                    'jumlah' => $jumlah,
+                ];
+            });
+
+            $diskonFaktur = (float) (collect($faktur['items'])->first()?->diskon ?? 0);
+            $totalPotongan = max($diskonFaktur, max(0, $totalBruto - $totalNetto));
+
+            return (object) [
+                'kode_transaksi' => $faktur['kode_transaksi'],
+                'nama_pelanggan' => $faktur['nama_pelanggan'],
+                'nama_toko' => $faktur['nama_toko'],
+                'created_at_faktur' => $faktur['created_at'],
+                'total_bruto' => $totalBruto,
+                'total_potongan' => $totalPotongan,
+                'total_netto' => $totalNetto,
+                'items' => $pdfItems,
+            ];
+        });
 
         $pdf = Pdf::loadView('pdf.laporan-faktur-penjualan-pdf', [
             'fakturInvoices' => $fakturInvoices,
@@ -86,10 +128,10 @@ class LaporanFakturPenjualanController extends Controller
             'dateTo' => $ctx['dateTo'],
             'tokoId' => $ctx['tokoId'],
             'selectedTokoDetail' => $ctx['selectedTokoDetail'],
-            'totalFaktur' => $fakturInvoices->count(),
-            'totalJumlahItem' => $fakturInvoices->sum('jumlah_item'),
-            'totalPendapatan' => $fakturInvoices->sum('total_harga'),
-            'totalKeuntungan' => $fakturInvoices->sum('keuntungan'),
+            'totalFaktur' => $rawFakturs->count(),
+            'totalJumlahItem' => $rawFakturs->sum('jumlah_item'),
+            'totalPendapatan' => $rawFakturs->sum('total_harga'),
+            'totalKeuntungan' => $rawFakturs->sum('keuntungan'),
             'printTime' => now()->format('d/m/Y H:i'),
         ]);
 

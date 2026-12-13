@@ -1,6 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  Banknote,
+  Bluetooth,
+  CheckCircle2,
+  Minus,
+  Plus,
+  Printer,
+  QrCode,
+  ReceiptText,
+  Search,
+  ShoppingBag,
+  Tag,
+  Trash2,
+  User,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
 import Modal from '@/Components/Modal';
+import CurrencyInput from '@/Components/CurrencyInput';
+import CustomSelect from '@/Components/ui/select';
 import { formatNumber, formatRupiah } from '@/Utils/format';
 import {
   clearSavedBluetoothPrinter,
@@ -11,8 +32,8 @@ import {
 } from '@/Utils/thermalPrinter';
 
 const PAYMENT_METHODS = [
-  { id: 'Tunai', label: 'Tunai', icon: 'payments' },
-  { id: 'QRIS', label: 'QRIS', icon: 'qr_code_scanner' },
+  { id: 'Tunai', label: 'Tunai', Icon: Banknote },
+  { id: 'QRIS', label: 'QRIS', Icon: QrCode },
 ];
 
 export default function Kasir({
@@ -34,7 +55,9 @@ export default function Kasir({
   const [printerModalOpen, setPrinterModalOpen] = useState(false);
   const [savedPrinter, setSavedPrinter] = useState(() => getSavedBluetoothPrinter());
   const [blePrinter, setBlePrinter] = useState(null);
-  const [autoPrint, setAutoPrint] = useState(() => localStorage.getItem('pawon_printer_autoprint') === '1');
+  const [autoPrint, setAutoPrint] = useState(
+    () => localStorage.getItem('pawon_printer_autoprint') === '1'
+  );
   const [printerStatus, setPrinterStatus] = useState(null);
   const [printingThermal, setPrintingThermal] = useState(false);
 
@@ -78,7 +101,10 @@ export default function Kasir({
         text: `Printer "${ble.saved.name}" berhasil disandingkan & disimpan.`,
       });
     } catch (err) {
-      setPrinterStatus({ ok: false, text: err.message || 'Gagal menghubungkan printer Bluetooth.' });
+      setPrinterStatus({
+        ok: false,
+        text: err.message || 'Gagal menghubungkan printer Bluetooth.',
+      });
     }
   };
 
@@ -89,7 +115,10 @@ export default function Kasir({
         const conn = await reconnectSavedBluetoothPrinter(savedPrinter);
         if (conn) {
           setBlePrinter(conn);
-          setPrinterStatus({ ok: true, text: `Terhubung kembali ke "${savedPrinter.name}".` });
+          setPrinterStatus({
+            ok: true,
+            text: `Terhubung kembali ke "${savedPrinter.name}".`,
+          });
           return conn;
         }
       }
@@ -99,7 +128,10 @@ export default function Kasir({
       setPrinterStatus({ ok: true, text: `Terhubung ke "${ble.saved.name}".` });
       return ble;
     } catch (err) {
-      setPrinterStatus({ ok: false, text: err.message || 'Gagal menyambung ulang printer.' });
+      setPrinterStatus({
+        ok: false,
+        text: err.message || 'Gagal menyambung ulang printer.',
+      });
       return null;
     }
   };
@@ -115,7 +147,10 @@ export default function Kasir({
     setBlePrinter(null);
     setSavedPrinter(null);
     clearSavedBluetoothPrinter();
-    setPrinterStatus({ ok: true, text: 'Data printer dihapus dari perangkat ini.' });
+    setPrinterStatus({
+      ok: true,
+      text: 'Data printer dihapus dari perangkat ini.',
+    });
   };
 
   const handlePrintThermal = async (targetReceipt) => {
@@ -135,13 +170,22 @@ export default function Kasir({
       }
       if (!activeConn?.characteristic) {
         setPrinterModalOpen(true);
-        setPrinterStatus({ ok: false, text: 'Silakan hubungkan printer Bluetooth terlebih dahulu.' });
+        setPrinterStatus({
+          ok: false,
+          text: 'Silakan hubungkan printer Bluetooth terlebih dahulu.',
+        });
         return;
       }
       await writeEscPosToBluetooth(activeConn, data);
-      setPrinterStatus({ ok: true, text: 'Struk berhasil dicetak ke printer Bluetooth.' });
+      setPrinterStatus({
+        ok: true,
+        text: 'Struk berhasil dicetak ke printer Bluetooth.',
+      });
     } catch (err) {
-      setPrinterStatus({ ok: false, text: err.message || 'Gagal mencetak struk thermal.' });
+      setPrinterStatus({
+        ok: false,
+        text: err.message || 'Gagal mencetak struk thermal.',
+      });
     } finally {
       setPrintingThermal(false);
     }
@@ -154,7 +198,9 @@ export default function Kasir({
       kode_transaksi: 'TEST-PRINT-001',
       created_at: new Date().toLocaleString('id-ID'),
       nama_pelanggan: 'Tes Koneksi Printer',
-      items: [{ nama_barang: 'Paket Tes Catering', qty: 1, harga: 25000, subtotal: 25000 }],
+      items: [
+        { nama_barang: 'Paket Tes Warung', qty: 1, harga: 25000, subtotal: 25000 },
+      ],
       diskon: 0,
       grand_total: 25000,
       uang_customer: 25000,
@@ -299,384 +345,458 @@ export default function Kasir({
   );
 
   const categories = [
-    {
-      id: 'all',
-      name: 'Semua',
-      count: listBarang.length,
-      icon: 'dinner_dining',
-      iconColor: 'text-[#00655A]',
-    },
+    { id: 'all', name: 'Semua', count: listBarang.length },
     ...listKategori.map((k) => ({
       id: String(k.id),
       name: k.nama_kategori,
       count: listBarang.filter((b) => String(b.kategori_id) === String(k.id)).length,
-      icon: k.ikon || 'restaurant',
-      iconColor: 'text-[#00655A]',
     })),
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6FAF8] text-[#181D1B]">
+    <div className="min-h-screen lg:h-screen flex flex-col bg-[#F7F4EE] text-[#1E1B18] lg:overflow-hidden">
       <Head title="Kasir POS — Pawon Tantia" />
 
-      {/* Main 2-Zone Full-Page POS Workspace */}
-      <div className="flex-1 flex flex-col lg:flex-row print:hidden">
-        {/* Zone 1: Center Main POS Area */}
-        <main className="flex-1 min-w-0 p-5 sm:p-6 flex flex-col gap-6">
+      {/* Minimalist Top POS Bar */}
+      <header className="h-16 bg-white border-b border-[#E5DFD3] px-4 sm:px-6 flex items-center justify-between gap-4 shrink-0 print:hidden">
+        <div className="flex items-center gap-3 min-w-0">
+          <Link
+            href="/dashboard"
+            className="w-9 h-9 rounded-xl border border-[#E5DFD3] bg-[#FAF7F2] hover:bg-[#F2EDE4] text-[#5C554C] hover:text-[#1E1B18] flex items-center justify-center transition-colors shrink-0"
+            title="Kembali ke Portal"
+            aria-label="Kembali ke Portal"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+
+          <div className="h-5 w-px bg-[#E5DFD3] hidden sm:block" />
+
+          <div className="min-w-0">
+            <div className="flex items-center gap-2">
+              <span
+                className="text-base sm:text-lg font-bold text-[#1E1B18] leading-none truncate"
+                style={{ fontFamily: "'Playfair', Georgia, serif" }}
+              >
+                Pawon Tantia
+              </span>
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#E8F1ED] text-[#173D32] text-[10px] font-bold uppercase tracking-wider">
+                POS
+              </span>
+            </div>
+            <p className="text-[11px] text-[#8A8176] mt-0.5 truncate">
+              {activeToko?.nama_toko ?? 'Dapur Utama'}
+            </p>
+          </div>
+        </div>
+
+        {/* Center Search Input */}
+        <form
+          onSubmit={handleSearchSubmit}
+          role="search"
+          className="hidden md:flex items-center flex-1 max-w-md h-10 bg-[#FAF7F2] border border-[#E5DFD3] rounded-xl px-3.5 focus-within:bg-white focus-within:border-[#173D32] focus-within:ring-2 focus-within:ring-[#173D32]/10 transition-all"
+        >
+          <Search className="w-4 h-4 text-[#8A8176] mr-2.5 shrink-0" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            aria-label="Cari menu atau scan kode"
+            placeholder="Cari menu atau scan kode..."
+            className="w-full bg-transparent border-0 p-0 text-sm text-[#1E1B18] placeholder:text-[#8A8176] focus:outline-none focus:ring-0"
+            autoFocus
+          />
+          {search && (
+            <button
+              type="button"
+              onClick={() => setSearch('')}
+              className="p-0.5 text-[#8A8176] hover:text-[#1E1B18] cursor-pointer"
+              aria-label="Bersihkan pencarian"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </form>
+
+        {/* Right Utility Controls */}
+        <div className="flex items-center gap-2.5 shrink-0">
+          {!isKasir && listToko.length > 1 && (
+            <CustomSelect
+              className="hidden sm:block w-44"
+              triggerClassName="h-9 bg-[#FAF7F2] text-xs font-semibold"
+              value={activeTokoId}
+              onChange={(val) => handleTokoChange(val)}
+              options={listToko.map((t) => ({
+                value: String(t.id),
+                label: t.nama_toko,
+              }))}
+            />
+          )}
+
+          <button
+            type="button"
+            onClick={() => setPrinterModalOpen(true)}
+            className={`inline-flex items-center gap-2 h-9 px-3 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
+              isPrinterConnected
+                ? 'bg-[#E8F1ED] border-[#173D32]/30 text-[#173D32]'
+                : savedPrinter
+                ? 'bg-[#FDF6E7] border-[#C8943A]/40 text-[#9A6B16]'
+                : 'bg-white border-[#E5DFD3] text-[#5C554C] hover:border-[#173D32] hover:text-[#173D32]'
+            }`}
+          >
+            <Bluetooth className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline max-w-[130px] truncate">
+              {isPrinterConnected
+                ? savedPrinter?.name || 'Terhubung'
+                : savedPrinter
+                ? savedPrinter.name
+                : 'Printer'}
+            </span>
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 ${
+                isPrinterConnected
+                  ? 'bg-[#15803D]'
+                  : savedPrinter
+                  ? 'bg-[#C8943A]'
+                  : 'bg-[#D4CBB8]'
+              }`}
+              aria-hidden="true"
+            />
+          </button>
+
+          <div className="hidden xl:flex items-center gap-2 pl-2 border-l border-[#E5DFD3]">
+            <div className="w-8 h-8 rounded-lg bg-[#173D32] text-[#F7F4EE] flex items-center justify-center text-xs font-bold">
+              {(user?.name ?? 'KS').substring(0, 2).toUpperCase()}
+            </div>
+            <span className="text-xs font-semibold text-[#1E1B18] max-w-[100px] truncate">
+              {user?.name ?? 'Kasir'}
+            </span>
+          </div>
+        </div>
+      </header>
+
+      {/* Main 2-Zone Full-Height POS Workspace */}
+      <div className="flex-1 min-h-0 flex flex-col lg:flex-row print:hidden">
+        {/* Left Zone: Clean Menu Selection Area */}
+        <main className="flex-1 min-w-0 lg:overflow-y-auto p-4 sm:p-6 flex flex-col gap-5">
+          {/* Mobile Search Bar */}
+          <form
+            onSubmit={handleSearchSubmit}
+            role="search"
+            className="flex md:hidden items-center h-10 bg-white border border-[#E5DFD3] rounded-xl px-3.5 focus-within:border-[#173D32]"
+          >
+            <Search className="w-4 h-4 text-[#8A8176] mr-2.5 shrink-0" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari menu atau scan kode..."
+              className="w-full bg-transparent border-0 p-0 text-sm text-[#1E1B18] placeholder:text-[#8A8176] focus:outline-none"
+            />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="p-0.5 text-[#8A8176]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </form>
+
+          {/* Flash Notifications */}
           {(flash?.success || flash?.error) && (
-            <div>
+            <div className="space-y-2">
               {flash?.success && (
-                <div className="p-3 rounded-[8px] bg-[#CBECE6] border border-[#00655A] text-[#181D1B] text-xs font-medium flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#00655A] text-lg">
-                    check_circle
-                  </span>
+                <div className="px-4 py-3 rounded-xl bg-[#E8F1ED] border border-[#173D32]/20 text-[#173D32] text-xs font-semibold flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
                   <span>{flash.success}</span>
                 </div>
               )}
               {flash?.error && (
-                <div className="p-3 rounded-[8px] bg-[#FFDAD6] border border-[#BA1A1A] text-[#93000A] text-xs font-medium flex items-center gap-2">
-                  <span className="material-symbols-outlined text-[#BA1A1A] text-lg">
-                    error
-                  </span>
+                <div className="px-4 py-3 rounded-xl bg-[#FEE2E2] border border-[#B91C1C]/20 text-[#B91C1C] text-xs font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{flash.error}</span>
                 </div>
               )}
             </div>
           )}
 
-          {/* Section 1: Daftar Menu & Kategori */}
-          <section className="flex flex-col gap-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-[8px] bg-white border border-[#D5DDD9] text-[#3E4946] hover:border-[#00655A] hover:text-[#00655A] transition-colors"
-                  title="Kembali ke Dashboard"
-                >
-                  <span className="material-symbols-outlined text-lg" aria-hidden="true">
-                    arrow_back
-                  </span>
-                </Link>
-                <div>
-                  <h1
-                    className="text-2xl font-bold text-[#181D1B] tracking-tight leading-none"
-                    style={{ fontFamily: "'Red Hat Text', sans-serif" }}
-                  >
-                    Daftar Menu Catering
-                  </h1>
-                  <span className="text-xs font-medium text-[#3E4946] tabular-nums">
-                    {activeToko?.nama_toko ?? 'Pawon Tantia'} • {filteredBarang.length} menu tersedia
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <form
-                  onSubmit={handleSearchSubmit}
-                  role="search"
-                  className="flex items-center w-full sm:w-64 bg-white border border-[#D5DDD9] rounded-[8px] px-3 py-1.5 focus-within:border-[#00655A] transition-colors duration-120"
-                >
-                  <span
-                    className="material-symbols-outlined text-lg text-[#3E4946] mr-2"
-                    aria-hidden="true"
-                  >
-                    search
-                  </span>
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    aria-label="Cari menu atau kode"
-                    placeholder="Cari menu atau scan kode..."
-                    className="w-full bg-transparent border-0 p-0 text-sm text-[#181D1B] placeholder:text-[#3E4946] focus:outline-none focus:ring-0"
-                    autoFocus
-                  />
-                </form>
-
-                {!isKasir && (
-                  <select
-                    value={activeTokoId}
-                    onChange={(e) => handleTokoChange(e.target.value)}
-                    className="px-3 py-1.5 rounded-[8px] border border-[#D5DDD9] bg-white text-xs font-semibold text-[#181D1B] focus:border-[#00655A] focus:outline-none"
-                  >
-                    {listToko.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.nama_toko}
-                      </option>
-                    ))}
-                  </select>
-                )}
-
+          {/* Minimalist Horizontal Category Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+            {categories.map((cat) => {
+              const isSelected = activeFilter === cat.id;
+              return (
                 <button
+                  key={cat.id}
                   type="button"
-                  onClick={() => setPrinterModalOpen(true)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] border text-xs font-semibold transition-colors cursor-pointer shrink-0 ${
-                    isPrinterConnected || savedPrinter
-                      ? 'bg-[#E7F3EF] border-[#00655A] text-[#00655A]'
-                      : 'bg-white border-[#D5DDD9] text-[#3E4946] hover:border-[#00655A] hover:text-[#00655A]'
+                  onClick={() => setActiveFilter(cat.id)}
+                  className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer shrink-0 ${
+                    isSelected
+                      ? 'bg-[#173D32] text-white shadow-xs'
+                      : 'bg-white text-[#5C554C] border border-[#E5DFD3] hover:border-[#173D32]/40 hover:text-[#1E1B18]'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-base" aria-hidden="true">
-                    bluetooth
-                  </span>
-                  <span className="hidden sm:inline">
-                    {isPrinterConnected
-                      ? savedPrinter?.name || 'Printer Terhubung'
-                      : savedPrinter
-                      ? `${savedPrinter.name} (Tersimpan)`
-                      : 'Hubungkan Printer'}
-                  </span>
-                  {isPrinterConnected && (
-                    <span className="w-2 h-2 rounded-full bg-[#15803D]" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
-            </div>
-
-            {/* Category Selector Cards */}
-            <div className="flex flex-wrap gap-2.5">
-              {categories.map((cat) => {
-                const isSelected = activeFilter === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setActiveFilter(cat.id)}
-                    className={`min-w-[130px] px-3 py-2.5 rounded-[12px] border flex items-center gap-2.5 text-left transition-colors duration-120 cursor-pointer ${
+                  <span>{cat.name}</span>
+                  <span
+                    className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
                       isSelected
-                        ? 'bg-[#E7F3EF] border-[#00655A]'
-                        : 'bg-white border-[#D5DDD9] hover:border-[#00655A]/50'
+                        ? 'bg-white/20 text-white'
+                        : 'bg-[#F2EDE4] text-[#5C554C]'
                     }`}
                   >
-                    <span
-                      className={`w-8 h-8 rounded-[8px] flex items-center justify-center shrink-0 ${
-                        isSelected ? 'bg-white' : 'bg-[#F0F4F2]'
-                      } ${cat.iconColor}`}
-                    >
-                      <span className="material-symbols-outlined text-base" aria-hidden="true">
-                        {cat.icon}
-                      </span>
-                    </span>
-                    <div className="min-w-0">
-                      <p className="text-xs font-semibold text-[#181D1B] truncate">
-                        {cat.name}
-                      </p>
-                      <p className="text-[11px] font-medium text-[#3E4946] tabular-nums">
-                        {cat.count} item
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+                    {cat.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Clean Product Grid */}
+          {filteredBarang.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-[#E5DFD3] text-center px-6">
+              <UtensilsCrossed className="w-10 h-10 text-[#8A8176]/50 mb-3" />
+              <p className="text-sm font-semibold text-[#1E1B18]">
+                Menu tidak ditemukan
+              </p>
+              <p className="text-xs text-[#8A8176] mt-1">
+                Coba kata kunci lain atau pilih kategori lainnya.
+              </p>
             </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+              {filteredBarang.map((barang) => {
+                const inCart = cart.find((c) => c.id === barang.id);
+                const qty = inCart?.qty ?? 0;
+                const maxStok = Number(barang.stok_barang);
+                const isLow = maxStok <= 5;
 
-            {/* 4-Column Menu Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-stretch">
-              {filteredBarang.length === 0 ? (
-                <div className="col-span-full bg-white rounded-[12px] border border-[#D5DDD9] p-12 text-center text-sm text-[#3E4946]">
-                  Tidak ada menu catering tersedia.
-                </div>
-              ) : (
-                filteredBarang.map((barang) => {
-                  const inCart = cart.find((c) => c.id === barang.id);
-                  const qty = inCart?.qty ?? 0;
-                  const maxStok = Number(barang.stok_barang);
+                return (
+                  <article
+                    key={barang.id}
+                    onClick={() => maxStok > qty && addToCart(barang)}
+                    className={`group relative rounded-2xl border overflow-hidden flex flex-col justify-between transition-all duration-150 select-none ${
+                      maxStok === 0
+                        ? 'opacity-50 cursor-not-allowed bg-white border-[#E5DFD3]'
+                        : qty > 0
+                        ? 'bg-white border-[#173D32] ring-1 ring-[#173D32] shadow-sm cursor-pointer'
+                        : 'bg-white border-[#E5DFD3] hover:border-[#173D32]/40 hover:shadow-sm cursor-pointer'
+                    }`}
+                  >
+                    {/* Thumbnail */}
+                    <div className="relative aspect-[4/3] bg-[#F2EDE4] overflow-hidden flex items-center justify-center">
+                      {barang.gambar ? (
+                        <img
+                          src={`/storage/${barang.gambar}`}
+                          alt={barang.nama_barang}
+                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        />
+                      ) : (
+                        <UtensilsCrossed className="w-7 h-7 text-[#8A8176]/40" />
+                      )}
 
-                  return (
-                    <article
-                      key={barang.id}
-                      className={`h-full p-3.5 rounded-[12px] border flex flex-col justify-between gap-3 transition-colors duration-120 ${
-                        qty > 0
-                          ? 'bg-[#E7F3EF] border-[#00655A]'
-                          : 'bg-white border-[#D5DDD9] hover:border-[#00655A]/50'
-                      }`}
-                    >
-                      <div className="flex flex-col gap-3">
-                        <div className="w-full aspect-square rounded-[8px] bg-[#F0F4F2] overflow-hidden flex items-center justify-center">
-                          {barang.gambar ? (
-                            <img
-                              src={`/storage/${barang.gambar}`}
-                              alt={barang.nama_barang}
-                              className="w-full h-full object-cover"
-                            />
-                          ) : (
-                            <span
-                              className="material-symbols-outlined text-4xl text-[#6E7976]/50"
-                              aria-hidden="true"
-                            >
-                              restaurant
-                            </span>
-                          )}
-                        </div>
+                      {qty > 0 && (
+                        <span
+                          className="absolute top-2.5 right-2.5 min-w-[26px] h-[26px] px-1.5 rounded-full bg-[#173D32] text-white text-xs font-bold flex items-center justify-center shadow-md tabular-nums"
+                          style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+                        >
+                          {qty}
+                        </span>
+                      )}
 
-                        <header className="flex flex-col gap-0.5">
-                          <span className="text-xs font-medium text-[#3E4946] tabular-nums">
-                            {formatNumber(maxStok)} porsi tersedia
-                          </span>
-                          <h3 className="text-[15px] font-semibold text-[#181D1B] leading-snug line-clamp-2">
-                            {barang.nama_barang}
-                          </h3>
-                        </header>
-                      </div>
+                      <span
+                        className={`absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold backdrop-blur-sm tabular-nums ${
+                          isLow
+                            ? 'bg-[#FAEDE7]/95 text-[#B85C38]'
+                            : 'bg-white/90 text-[#5C554C]'
+                        }`}
+                      >
+                        {formatNumber(maxStok)} porsi
+                      </span>
+                    </div>
 
-                      <footer className="flex items-center justify-between gap-2 pt-1">
-                        <span className="text-sm font-semibold text-[#181D1B] tabular-nums whitespace-nowrap">
+                    {/* Content */}
+                    <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                      <h3 className="text-[13px] sm:text-sm font-semibold text-[#1E1B18] leading-snug line-clamp-2">
+                        {barang.nama_barang}
+                      </h3>
+
+                      <div
+                        className="flex items-center justify-between gap-2 pt-1"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="text-sm font-bold text-[#173D32] tabular-nums whitespace-nowrap">
                           {formatRupiah(barang.harga_jual)}
                         </span>
 
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => updateCartQty(barang.id, -1)}
-                            disabled={qty === 0}
-                            aria-label={`Kurangi ${barang.nama_barang}`}
-                            className={`w-7 h-7 rounded-full border flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 ${
-                              qty > 0
-                                ? 'bg-white border-[#D5DDD9] text-[#181D1B] hover:bg-[#E5E9E7]'
-                                : 'bg-[#F0F4F2] border-[#D5DDD9] text-[#3E4946]'
-                            }`}
-                          >
-                            <span className="material-symbols-outlined text-sm">
-                              remove
-                            </span>
-                          </button>
-
-                          <span
-                            className="text-xs font-medium text-[#181D1B] tabular-nums min-w-[16px] text-center"
-                            style={{ fontFamily: "'Spline Sans Mono', monospace" }}
-                          >
-                            {qty}
-                          </span>
-
+                        {qty === 0 ? (
                           <button
                             type="button"
                             onClick={() => addToCart(barang)}
-                            disabled={qty >= maxStok}
+                            disabled={maxStok < 1}
                             aria-label={`Tambah ${barang.nama_barang}`}
-                            className="w-7 h-7 rounded-full bg-[#E7F3EF] text-[#00655A] border border-[#00655A]/40 flex items-center justify-center hover:bg-[#00655A] hover:text-white transition-colors duration-120 cursor-pointer disabled:opacity-40"
+                            className="w-7 h-7 rounded-lg bg-[#F2EDE4] text-[#173D32] hover:bg-[#173D32] hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
                           >
-                            <span className="material-symbols-outlined text-sm">
-                              add
-                            </span>
+                            <Plus className="w-4 h-4" />
                           </button>
-                        </div>
-                      </footer>
-                    </article>
-                  );
-                })
-              )}
+                        ) : (
+                          <div className="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-0.5">
+                            <button
+                              type="button"
+                              onClick={() => updateCartQty(barang.id, -1)}
+                              aria-label={`Kurangi ${barang.nama_barang}`}
+                              className="w-6 h-6 rounded-md bg-white hover:bg-[#F2EDE4] text-[#1E1B18] flex items-center justify-center transition-colors cursor-pointer"
+                            >
+                              <Minus className="w-3 h-3" />
+                            </button>
+                            <span
+                              className="text-xs font-bold text-[#1E1B18] tabular-nums min-w-[18px] text-center"
+                              style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+                            >
+                              {qty}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => addToCart(barang)}
+                              disabled={qty >= maxStok}
+                              aria-label={`Tambah ${barang.nama_barang}`}
+                              className="w-6 h-6 rounded-md bg-[#173D32] text-white hover:bg-[#1F5143] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+                            >
+                              <Plus className="w-3 h-3" />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-          </section>
+          )}
         </main>
 
-        {/* Zone 2: Right Order & Payment Summary Panel (360px) */}
-        <aside className="w-full lg:w-[370px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-[#D5DDD9] lg:sticky lg:top-0 lg:h-screen flex flex-col">
+        {/* Right Zone: Minimalist Order & Payment Panel */}
+        <aside className="w-full lg:w-[400px] shrink-0 bg-white border-t lg:border-t-0 lg:border-l border-[#E5DFD3] flex flex-col lg:h-full">
           {/* Panel Header */}
-          <div className="px-5 py-4 border-b border-[#D5DDD9] flex items-center justify-between shrink-0">
-            <h2
-              className="text-lg font-bold text-[#181D1B]"
-              style={{ fontFamily: "'Red Hat Text', sans-serif" }}
-            >
-              Ringkasan Pesanan
-            </h2>
+          <div className="px-5 py-4 border-b border-[#E5DFD3] flex items-center justify-between shrink-0">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-base font-bold text-[#1E1B18]">
+                Ringkasan Pesanan
+              </h2>
+              <span
+                className="px-2 py-0.5 rounded-full bg-[#F2EDE4] text-[#173D32] text-[11px] font-bold tabular-nums"
+                style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+              >
+                {totalQty}
+              </span>
+            </div>
+
             {cart.length > 0 && (
               <button
                 type="button"
                 onClick={() => setCart([])}
-                className="px-2.5 py-1 rounded-full bg-[#FFDAD6]/60 text-[#BA1A1A] hover:bg-[#FFDAD6] text-xs font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8A8176] hover:text-[#B91C1C] transition-colors cursor-pointer"
               >
+                <Trash2 className="w-3.5 h-3.5" />
                 Kosongkan
               </button>
             )}
           </div>
 
-          {/* Customer & Discount */}
-          <div className="px-5 py-3.5 border-b border-[#D5DDD9] bg-[#F6FAF8]/60 grid grid-cols-2 gap-3 shrink-0">
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#3E4946] mb-1">
-                Pelanggan
-              </label>
+          {/* Compact Customer & Discount Row */}
+          <div className="px-5 py-3 border-b border-[#E5DFD3] bg-[#FAF7F2] grid grid-cols-2 gap-2.5 shrink-0">
+            <div className="relative">
+              <User className="w-3.5 h-3.5 text-[#8A8176] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={form.data.nama_pelanggan}
-                onChange={(e) =>
-                  form.setData('nama_pelanggan', e.target.value)
-                }
-                className="w-full px-3 py-1.5 rounded-[8px] border border-[#D5DDD9] bg-white text-sm text-[#181D1B] focus:border-[#00655A] focus:outline-none"
+                onChange={(e) => form.setData('nama_pelanggan', e.target.value)}
+                placeholder="Nama pelanggan"
+                aria-label="Nama Pelanggan"
+                className="w-full h-9 pl-8 pr-2.5 rounded-xl border border-[#E5DFD3] bg-white text-xs font-medium text-[#1E1B18] focus:border-[#173D32] focus:outline-none"
                 required
               />
             </div>
-            <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wide text-[#3E4946] mb-1">
-                Diskon (Rp)
-              </label>
-              <input
-                type="number"
-                min="0"
+            <div className="relative">
+              <Tag className="w-3.5 h-3.5 text-[#8A8176] absolute left-3 top-1/2 -translate-y-1/2 z-10" />
+              <CurrencyInput
+                showPrefix={false}
                 value={form.data.diskon}
-                onChange={(e) => form.setData('diskon', e.target.value)}
-                className="w-full px-3 py-1.5 rounded-[8px] border border-[#D5DDD9] bg-white text-sm text-[#181D1B] tabular-nums focus:border-[#00655A] focus:outline-none"
+                onValueChange={(val) => form.setData('diskon', val || '0')}
+                placeholder="Diskon (Rp)"
+                aria-label="Diskon Rupiah"
+                className="h-9 pl-8 pr-2.5 text-xs"
               />
             </div>
           </div>
 
-          {/* Ordered Items List (Scrollable middle area) */}
-          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h3
-                className="text-sm font-semibold text-[#181D1B]"
-                style={{ fontFamily: "'Red Hat Text', sans-serif" }}
-              >
-                Item Pesanan
-              </h3>
-              <span
-                className="px-2 py-0.5 rounded-full bg-[#E7F3EF] text-[#00655A] text-xs font-semibold tabular-nums"
-                style={{ fontFamily: "'Spline Sans Mono', monospace" }}
-              >
-                {String(totalQty).padStart(2, '0')} item
-              </span>
-            </div>
-
+          {/* Cart Items (Scrollable Middle) */}
+          <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3">
             {cart.length === 0 ? (
-              <div className="flex-1 flex flex-col items-center justify-center py-8 text-center rounded-[12px] bg-[#F6FAF8] border border-dashed border-[#D5DDD9] px-4">
-                <span className="material-symbols-outlined text-3xl text-[#6E7976]/60 mb-1.5">
-                  shopping_bag
-                </span>
-                <p className="text-xs text-[#3E4946]">
-                  Belum ada menu dipilih. Tekan tombol <strong>+</strong> pada kartu menu.
+              <div className="h-full min-h-[180px] flex flex-col items-center justify-center text-center px-4">
+                <div className="w-12 h-12 rounded-2xl bg-[#F7F4EE] border border-[#E5DFD3] flex items-center justify-center text-[#8A8176] mb-3">
+                  <ShoppingBag className="w-5 h-5" />
+                </div>
+                <p className="text-sm font-semibold text-[#1E1B18]">
+                  Keranjang masih kosong
+                </p>
+                <p className="text-xs text-[#8A8176] mt-1 max-w-[220px]">
+                  Klik kartu menu di sebelah kiri untuk menambahkan ke pesanan.
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-[#D5DDD9]/60">
+              <ul className="divide-y divide-[#E5DFD3]/70">
                 {cart.map((item) => (
                   <li
                     key={item.id}
-                    className="py-2.5 flex items-center justify-between gap-2 text-sm group"
+                    className="py-3 flex items-center justify-between gap-3 group"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="px-1.5 py-0.5 rounded bg-[#F0F4F2] text-xs font-semibold text-[#00655A] tabular-nums shrink-0"
-                        style={{ fontFamily: "'Spline Sans Mono', monospace" }}
-                      >
-                        {item.qty}x
-                      </span>
-                      <span className="text-[#181D1B] font-medium truncate">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm font-semibold text-[#1E1B18] truncate">
                         {item.nama_barang}
-                      </span>
+                      </p>
+                      <p className="text-[11px] text-[#8A8176] tabular-nums mt-0.5">
+                        {formatRupiah(item.harga_jual)} × {item.qty}
+                      </p>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <span className="font-semibold text-[#181D1B] tabular-nums text-xs sm:text-sm">
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => updateCartQty(item.id, -1)}
+                          aria-label={`Kurangi ${item.nama_barang}`}
+                          className="w-5 h-5 rounded bg-white hover:bg-[#F2EDE4] text-[#5C554C] flex items-center justify-center cursor-pointer"
+                        >
+                          <Minus className="w-3 h-3" />
+                        </button>
+                        <span
+                          className="text-xs font-bold text-[#1E1B18] tabular-nums min-w-[16px] text-center"
+                          style={{ fontFamily: "'Spline Sans Mono', monospace" }}
+                        >
+                          {item.qty}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => updateCartQty(item.id, 1)}
+                          disabled={item.qty >= item.stok_barang}
+                          aria-label={`Tambah ${item.nama_barang}`}
+                          className="w-5 h-5 rounded bg-white hover:bg-[#F2EDE4] text-[#173D32] flex items-center justify-center cursor-pointer disabled:opacity-40"
+                        >
+                          <Plus className="w-3 h-3" />
+                        </button>
+                      </div>
+
+                      <span className="text-xs font-bold text-[#1E1B18] tabular-nums w-[76px] text-right">
                         {formatRupiah(item.harga_jual * item.qty)}
                       </span>
+
                       <button
                         type="button"
                         onClick={() => updateCartQty(item.id, -item.qty)}
                         title="Hapus item"
-                        className="p-0.5 rounded text-[#6E7976] hover:text-[#BA1A1A] hover:bg-[#FFDAD6]/50 transition-colors cursor-pointer"
+                        className="p-1 rounded-md text-[#8A8176] hover:text-[#B91C1C] hover:bg-[#FEE2E2]/50 transition-colors cursor-pointer"
                       >
-                        <span className="material-symbols-outlined text-base">
-                          close
-                        </span>
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </li>
@@ -685,115 +805,90 @@ export default function Kasir({
             )}
           </div>
 
-          {/* Payment Summary & Checkout Action (Pinned bottom) */}
+          {/* Checkout Dock (Pinned Bottom) */}
           <form
             onSubmit={handleCheckout}
-            className="px-5 py-4 border-t border-[#D5DDD9] bg-[#F6FAF8]/50 flex flex-col gap-3.5 shrink-0"
+            className="px-5 py-4 border-t border-[#E5DFD3] bg-[#FAF7F2] flex flex-col gap-3.5 shrink-0"
           >
-            <div className="flex flex-col gap-1.5 text-sm">
-              <div className="flex items-center justify-between text-xs text-[#3E4946]">
+            {/* Totals */}
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs text-[#5C554C]">
                 <span>Subtotal</span>
-                <span className="text-[#181D1B] font-medium tabular-nums">
+                <span className="font-medium text-[#1E1B18] tabular-nums">
                   {formatRupiah(subtotal)}
                 </span>
               </div>
 
               {diskonNum > 0 && (
-                <div className="flex items-center justify-between text-xs text-[#BA1A1A]">
+                <div className="flex items-center justify-between text-xs text-[#B85C38]">
                   <span>Diskon</span>
-                  <span className="tabular-nums">-{formatRupiah(diskonNum)}</span>
+                  <span className="font-semibold tabular-nums">
+                    -{formatRupiah(diskonNum)}
+                  </span>
                 </div>
               )}
 
-              <div className="flex items-center justify-between pt-2 border-t border-[#D5DDD9]">
-                <span
-                  className="text-sm font-bold text-[#181D1B]"
-                  style={{ fontFamily: "'Red Hat Text', sans-serif" }}
-                >
+              <div className="flex items-baseline justify-between pt-2 border-t border-[#E5DFD3]">
+                <span className="text-sm font-bold text-[#1E1B18]">
                   Total Bayar
                 </span>
-                <span
-                  className="text-xl font-bold text-[#00655A] tabular-nums"
-                  style={{ fontFamily: "'Red Hat Text', sans-serif" }}
-                >
+                <span className="text-2xl font-bold text-[#173D32] tabular-nums tracking-tight">
                   {formatRupiah(grandTotal)}
                 </span>
               </div>
             </div>
 
-            {/* Metode Pembayaran */}
-            <div className="grid grid-cols-2 gap-2">
-              {PAYMENT_METHODS.map((pm) => {
-                const active = payMethod === pm.id;
+            {/* Segmented Payment Toggle (Tunai / QRIS) */}
+            <div className="grid grid-cols-2 p-1 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3]">
+              {PAYMENT_METHODS.map(({ id, label, Icon }) => {
+                const active = payMethod === id;
                 return (
                   <button
-                    key={pm.id}
+                    key={id}
                     type="button"
-                    onClick={() => setPayMethod(pm.id)}
-                    className={`flex items-center justify-center gap-1.5 px-3 py-2 rounded-[8px] border text-xs font-medium transition-colors duration-120 cursor-pointer ${
+                    onClick={() => setPayMethod(id)}
+                    className={`flex items-center justify-center gap-1.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                       active
-                        ? 'bg-[#E7F3EF] border-[#00655A] text-[#00655A] font-semibold'
-                        : 'bg-white border-[#D5DDD9] text-[#3E4946] hover:bg-[#F0F4F2]'
+                        ? 'bg-white text-[#173D32] shadow-xs'
+                        : 'text-[#5C554C] hover:text-[#1E1B18]'
                     }`}
                   >
-                    <span className="material-symbols-outlined text-base">
-                      {pm.icon}
-                    </span>
-                    <span>{pm.label}</span>
+                    <Icon className="w-3.5 h-3.5" />
+                    <span>{label}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Nominal Tunai (jika metode Tunai) */}
+            {/* Tunai Input + Quick Denominations */}
             {payMethod === 'Tunai' && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between text-xs">
-                  <label className="font-medium text-[#3E4946]">
-                    Uang Diterima (Rp)
-                  </label>
-                  <span className="font-semibold text-[#00655A] tabular-nums">
+                  <span className="font-medium text-[#5C554C]">Uang Diterima</span>
+                  <span className="font-bold text-[#173D32] tabular-nums">
                     Kembali: {formatRupiah(kembalian)}
                   </span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="0"
-                    value={form.data.uang_customer}
-                    onChange={(e) =>
-                      form.setData('uang_customer', e.target.value)
-                    }
-                    placeholder="Nominal tunai..."
-                    className="flex-1 px-3 py-2 rounded-[8px] border border-[#D5DDD9] bg-white text-sm font-semibold text-[#181D1B] tabular-nums focus:border-[#00655A] focus:outline-none"
-                    required
-                  />
-                  {grandTotal > 0 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        form.setData('uang_customer', String(grandTotal))
-                      }
-                      className="px-3 py-2 rounded-[8px] bg-[#E7F3EF] border border-[#00655A]/30 hover:bg-[#00655A] hover:text-white text-xs font-semibold text-[#00655A] transition-colors cursor-pointer shrink-0"
-                    >
-                      Pas
-                    </button>
-                  )}
-                </div>
+                <CurrencyInput
+                  value={form.data.uang_customer}
+                  onValueChange={(val) => form.setData('uang_customer', val)}
+                  placeholder="0"
+                  className="font-bold"
+                  required
+                />
                 {grandTotal > 0 && (
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="grid grid-cols-4 gap-1.5">
                     {[
-                      { label: 'Rp 20rb', val: 20000 },
-                      { label: 'Rp 50rb', val: 50000 },
-                      { label: 'Rp 100rb', val: 100000 },
+                      { label: 'Pas', val: grandTotal },
+                      { label: '20rb', val: 20000 },
+                      { label: '50rb', val: 50000 },
+                      { label: '100rb', val: 100000 },
                     ].map((preset) => (
                       <button
                         key={preset.label}
                         type="button"
-                        onClick={() =>
-                          form.setData('uang_customer', String(preset.val))
-                        }
-                        className="px-2.5 py-1 rounded-full bg-white border border-[#D5DDD9] hover:border-[#00655A] text-[11px] font-medium text-[#181D1B] cursor-pointer"
+                        onClick={() => form.setData('uang_customer', String(preset.val))}
+                        className="py-1.5 rounded-lg bg-white border border-[#E5DFD3] hover:border-[#173D32] hover:text-[#173D32] text-[11px] font-semibold text-[#5C554C] transition-colors cursor-pointer"
                       >
                         {preset.label}
                       </button>
@@ -803,7 +898,7 @@ export default function Kasir({
               </div>
             )}
 
-            {/* Primary Pay CTA */}
+            {/* Primary Checkout Button */}
             <button
               type="submit"
               disabled={
@@ -811,15 +906,13 @@ export default function Kasir({
                 form.processing ||
                 (payMethod === 'Tunai' && uangBayar < grandTotal)
               }
-              className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[8px] bg-[#00655A] hover:bg-[#158073] text-white text-sm font-semibold tabular-nums transition-colors duration-120 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+              className="w-full h-12 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-[#173D32] hover:bg-[#1F5143] text-white text-sm font-semibold tabular-nums shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
             >
-              <span className="material-symbols-outlined text-lg" aria-hidden="true">
-                receipt_long
-              </span>
+              <ReceiptText className="w-4 h-4" />
               <span>
                 {form.processing
                   ? 'Memproses...'
-                  : `Bayar Sekarang — ${formatRupiah(grandTotal)}`}
+                  : `Bayar Sekarang • ${formatRupiah(grandTotal)}`}
               </span>
             </button>
           </form>
@@ -830,28 +923,29 @@ export default function Kasir({
       <Modal
         open={Boolean(receipt)}
         onClose={() => setReceipt(null)}
-        title="Struk Transaksi Catering"
+        title="Struk Transaksi Warung"
         maxWidth="max-w-md"
+        variant="center"
       >
         {receipt && (
           <div className="space-y-4 text-xs">
-            <div className="text-center border-b border-dashed border-[#D5DDD9] pb-3">
-              <p className="font-bold text-base text-[#181D1B]">
+            <div className="text-center border-b border-dashed border-[#E5DFD3] pb-3">
+              <p className="font-bold text-base text-[#1E1B18]">
                 {receipt.toko_nama}
               </p>
               {receipt.toko_alamat && (
-                <p className="text-[#3E4946]">{receipt.toko_alamat}</p>
+                <p className="text-[#5C554C]">{receipt.toko_alamat}</p>
               )}
               {receipt.toko_nomor && (
-                <p className="text-[#3E4946]">Telp/WA: {receipt.toko_nomor}</p>
+                <p className="text-[#5C554C]">Telp/WA: {receipt.toko_nomor}</p>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-y-1 gap-x-4 text-[#3E4946] border-b border-dashed border-[#D5DDD9] pb-3">
+            <div className="grid grid-cols-2 gap-y-1 gap-x-4 text-[#5C554C] border-b border-dashed border-[#E5DFD3] pb-3">
               <div>
                 <span>No. Nota: </span>
                 <span
-                  className="font-semibold text-[#00655A]"
+                  className="font-semibold text-[#173D32]"
                   style={{ fontFamily: "'Spline Sans Mono', monospace" }}
                 >
                   {receipt.kode_transaksi}
@@ -860,47 +954,47 @@ export default function Kasir({
               <div className="text-right">{receipt.created_at}</div>
               <div>
                 <span>Pelanggan: </span>
-                <span className="font-semibold text-[#181D1B]">
+                <span className="font-semibold text-[#1E1B18]">
                   {receipt.nama_pelanggan}
                 </span>
               </div>
               <div className="text-right">
                 <span>Kasir: </span>
-                <span className="font-semibold text-[#181D1B]">
+                <span className="font-semibold text-[#1E1B18]">
                   {receipt.kasir_nama || 'Kasir'}
                 </span>
               </div>
               <div className="col-span-2">
                 <span>Metode Bayar: </span>
-                <span className="px-2 py-0.5 rounded-full bg-[#E7F3EF] text-[#00655A] font-semibold">
+                <span className="px-2 py-0.5 rounded-full bg-[#E8F1ED] text-[#173D32] font-semibold">
                   {receipt.metode_pembayaran || 'Tunai'}
                 </span>
               </div>
             </div>
 
-            <div className="overflow-x-auto border-b border-dashed border-[#D5DDD9] pb-3">
+            <div className="overflow-x-auto border-b border-dashed border-[#E5DFD3] pb-3">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="text-[11px] uppercase text-[#3E4946] border-b border-[#D5DDD9]">
+                  <tr className="text-[11px] uppercase text-[#5C554C] border-b border-[#E5DFD3]">
                     <th className="py-1.5 font-semibold">Menu</th>
                     <th className="py-1.5 font-semibold text-center">Qty</th>
                     <th className="py-1.5 font-semibold text-right">Harga</th>
                     <th className="py-1.5 font-semibold text-right">Subtotal</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#D5DDD9]/50">
+                <tbody className="divide-y divide-[#E5DFD3]/50">
                   {receipt.items?.map((it, idx) => (
                     <tr key={idx}>
-                      <td className="py-2 pr-2 font-medium text-[#181D1B]">
+                      <td className="py-2 pr-2 font-medium text-[#1E1B18]">
                         {it.nama_barang}
                       </td>
                       <td className="py-2 px-1 text-center tabular-nums">
                         {it.qty}
                       </td>
-                      <td className="py-2 px-1 text-right tabular-nums text-[#3E4946]">
+                      <td className="py-2 px-1 text-right tabular-nums text-[#5C554C]">
                         {formatRupiah(it.harga)}
                       </td>
-                      <td className="py-2 pl-1 text-right font-semibold tabular-nums text-[#181D1B]">
+                      <td className="py-2 pl-1 text-right font-semibold tabular-nums text-[#1E1B18]">
                         {formatRupiah(it.subtotal)}
                       </td>
                     </tr>
@@ -910,33 +1004,33 @@ export default function Kasir({
             </div>
 
             <div className="space-y-1.5">
-              <div className="flex justify-between text-[#3E4946]">
+              <div className="flex justify-between text-[#5C554C]">
                 <span>Subtotal</span>
                 <span className="tabular-nums">
                   {formatRupiah(receipt.subtotal ?? receipt.grand_total)}
                 </span>
               </div>
               {receipt.diskon > 0 && (
-                <div className="flex justify-between text-[#BA1A1A]">
+                <div className="flex justify-between text-[#B85C38]">
                   <span>Diskon</span>
                   <span className="tabular-nums">
                     -{formatRupiah(receipt.diskon)}
                   </span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-sm text-[#181D1B] pt-1.5 border-t border-[#D5DDD9]">
+              <div className="flex justify-between font-bold text-sm text-[#1E1B18] pt-1.5 border-t border-[#E5DFD3]">
                 <span>TOTAL BAYAR</span>
-                <span className="tabular-nums text-[#00655A]">
+                <span className="tabular-nums text-[#173D32]">
                   {formatRupiah(receipt.grand_total)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#3E4946]">
+              <div className="flex justify-between text-[#5C554C]">
                 <span>Dibayar</span>
                 <span className="tabular-nums">
                   {formatRupiah(receipt.uang_customer)}
                 </span>
               </div>
-              <div className="flex justify-between text-[#00655A] font-semibold">
+              <div className="flex justify-between text-[#173D32] font-semibold">
                 <span>Kembali</span>
                 <span className="tabular-nums">
                   {formatRupiah(receipt.kembalian)}
@@ -944,17 +1038,17 @@ export default function Kasir({
               </div>
             </div>
 
-            <div className="text-center text-[11px] text-[#6E7976] pt-2 border-t border-dashed border-[#D5DDD9]">
+            <div className="text-center text-[11px] text-[#8A8176] pt-2 border-t border-dashed border-[#E5DFD3]">
               <p>Terima kasih telah memesan di Pawon Tantia</p>
-              <p>@pawontantia.id</p>
+              <p>@pawon_tantia</p>
             </div>
 
             {printerStatus && (
               <div
-                className={`p-2.5 rounded-[8px] text-xs font-medium print:hidden ${
+                className={`p-2.5 rounded-xl text-xs font-medium print:hidden ${
                   printerStatus.ok
-                    ? 'bg-[#CBECE6] text-[#00655A]'
-                    : 'bg-[#FFDAD6] text-[#93000A]'
+                    ? 'bg-[#E8F1ED] text-[#173D32]'
+                    : 'bg-[#FEE2E2] text-[#B91C1C]'
                 }`}
               >
                 {printerStatus.text}
@@ -965,8 +1059,9 @@ export default function Kasir({
               type="button"
               onClick={() => handlePrintThermal(receipt)}
               disabled={printingThermal}
-              className="w-full py-2.5 px-3 text-xs font-sans font-semibold text-white bg-[#00655A] hover:bg-[#158073] rounded-[8px] cursor-pointer disabled:opacity-50 print:hidden"
+              className="w-full h-10 inline-flex items-center justify-center gap-2 px-3 text-xs font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] rounded-xl cursor-pointer disabled:opacity-50 print:hidden transition-colors"
             >
+              <Printer className="w-4 h-4" />
               {printingThermal ? 'Mencetak...' : 'Cetak Thermal'}
             </button>
           </div>
@@ -979,18 +1074,19 @@ export default function Kasir({
         onClose={() => setPrinterModalOpen(false)}
         title="Printer Thermal Bluetooth"
         maxWidth="max-w-md"
+        variant="center"
       >
         <div className="space-y-4 text-sm">
           {savedPrinter && (
-            <div className="p-3.5 rounded-[12px] bg-[#E7F3EF] border border-[#00655A]/30 flex items-center justify-between gap-3">
+            <div className="p-3.5 rounded-2xl bg-[#E8F1ED] border border-[#173D32]/25 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-xs font-semibold text-[#00655A]">
+                <p className="text-xs font-semibold text-[#173D32]">
                   Printer Tersimpan di Browser
                 </p>
-                <p className="text-sm font-bold text-[#181D1B] truncate">
+                <p className="text-sm font-bold text-[#1E1B18] truncate">
                   {savedPrinter.name}
                 </p>
-                <p className="text-[11px] text-[#3E4946]">
+                <p className="text-[11px] text-[#5C554C]">
                   Status: {isPrinterConnected ? 'Terhubung' : 'Siap disambungkan'}
                 </p>
               </div>
@@ -998,7 +1094,7 @@ export default function Kasir({
                 <button
                   type="button"
                   onClick={handleReconnectSaved}
-                  className="px-3 py-1.5 rounded-[8px] bg-[#00655A] hover:bg-[#158073] text-white text-xs font-semibold cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-[#173D32] hover:bg-[#1F5143] text-white text-xs font-semibold cursor-pointer shrink-0"
                 >
                   Sambungkan
                 </button>
@@ -1006,19 +1102,23 @@ export default function Kasir({
             </div>
           )}
 
-          <div className="space-y-3 p-4 rounded-[12px] bg-[#F6FAF8] border border-[#D5DDD9]">
-            <p className="text-xs text-[#3E4946]">
-              Sandingkan printer thermal Bluetooth (58mm/80mm). Data perangkat disimpan di browser (<code className="font-mono">localStorage</code>).
+          <div className="space-y-3 p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5DFD3]">
+            <p className="text-xs text-[#5C554C]">
+              Sandingkan printer thermal Bluetooth (58mm/80mm). Data perangkat disimpan di browser (
+              <code className="font-mono">localStorage</code>).
             </p>
-            <p className="text-[11px] text-[#6E7976]">
+            <p className="text-[11px] text-[#8A8176]">
               Tips Chrome: Agar tersambung otomatis tanpa pilih ulang setelah refresh halaman, aktifkan{' '}
-              <code className="font-mono text-[#00655A]">chrome://flags/#enable-web-bluetooth-new-permissions-backend</code>.
+              <code className="font-mono text-[#173D32]">
+                chrome://flags/#enable-web-bluetooth-new-permissions-backend
+              </code>
+              .
             </p>
             <div className="flex gap-2">
               <button
                 type="button"
                 onClick={handleConnectBle}
-                className="flex-1 py-2 px-3 rounded-[8px] bg-[#00655A] hover:bg-[#158073] text-white text-xs font-semibold cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-xl bg-[#173D32] hover:bg-[#1F5143] text-white text-xs font-semibold cursor-pointer transition-colors"
               >
                 {savedPrinter ? 'Ganti Printer Bluetooth' : 'Scan & Hubungkan Bluetooth'}
               </button>
@@ -1026,7 +1126,7 @@ export default function Kasir({
                 <button
                   type="button"
                   onClick={handleDisconnectPrinter}
-                  className="py-2 px-3 rounded-[8px] bg-[#FFDAD6] text-[#93000A] text-xs font-semibold cursor-pointer"
+                  className="py-2.5 px-3 rounded-xl bg-[#FEE2E2] text-[#B91C1C] hover:bg-[#FECACA] text-xs font-semibold cursor-pointer transition-colors"
                 >
                   Hapus
                 </button>
@@ -1034,7 +1134,7 @@ export default function Kasir({
             </div>
           </div>
 
-          <label className="flex items-center gap-2 text-xs text-[#181D1B] cursor-pointer">
+          <label className="flex items-center gap-2.5 text-xs text-[#1E1B18] cursor-pointer">
             <input
               type="checkbox"
               checked={autoPrint}
@@ -1043,36 +1143,36 @@ export default function Kasir({
                 setAutoPrint(val);
                 localStorage.setItem('pawon_printer_autoprint', val ? '1' : '0');
               }}
-              className="rounded border-[#D5DDD9] text-[#00655A]"
+              className="rounded border-[#E5DFD3] text-[#173D32]"
             />
             <span>Otomatis cetak struk thermal setelah pembayaran berhasil</span>
           </label>
 
           {printerStatus && (
             <div
-              className={`p-3 rounded-[8px] text-xs font-medium ${
+              className={`p-3 rounded-xl text-xs font-medium ${
                 printerStatus.ok
-                  ? 'bg-[#CBECE6] text-[#00655A]'
-                  : 'bg-[#FFDAD6] text-[#93000A]'
+                  ? 'bg-[#E8F1ED] text-[#173D32]'
+                  : 'bg-[#FEE2E2] text-[#B91C1C]'
               }`}
             >
               {printerStatus.text}
             </div>
           )}
 
-          <div className="flex justify-end gap-2 pt-2 border-t border-[#D5DDD9]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E5DFD3]">
             <button
               type="button"
               onClick={handleTestPrint}
               disabled={!isPrinterConnected || printingThermal}
-              className="px-4 py-2 rounded-[8px] border border-[#00655A] text-[#00655A] hover:bg-[#E7F3EF] text-xs font-semibold disabled:opacity-40 cursor-pointer"
+              className="px-4 py-2 rounded-xl border border-[#173D32] text-[#173D32] hover:bg-[#E8F1ED] text-xs font-semibold disabled:opacity-40 cursor-pointer transition-colors"
             >
               {printingThermal ? 'Mencetak...' : 'Tes Cetak'}
             </button>
             <button
               type="button"
               onClick={() => setPrinterModalOpen(false)}
-              className="px-4 py-2 rounded-[8px] bg-[#F0F4F2] text-[#181D1B] text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-[#F2EDE4] text-[#1E1B18] hover:bg-[#E8E0D2] text-xs font-semibold cursor-pointer transition-colors"
             >
               Tutup
             </button>

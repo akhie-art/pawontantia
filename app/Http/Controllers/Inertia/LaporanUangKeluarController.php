@@ -63,6 +63,7 @@ class LaporanUangKeluarController extends Controller
             'dateTo' => $ctx['dateTo'],
             'tokoId' => $ctx['tokoId'],
             'selectedTokoDetail' => $ctx['selectedTokoDetail'],
+            'totalTransaksi' => $uangKeluarList->count(),
             'totalPengeluaran' => $uangKeluarList->sum(fn ($x) => (int) $x->jumlah_keluar),
             'printTime' => now()->format('d/m/Y H:i'),
         ]);

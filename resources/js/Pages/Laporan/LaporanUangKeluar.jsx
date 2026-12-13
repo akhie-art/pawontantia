@@ -19,8 +19,8 @@ export default function LaporanUangKeluar({ rows, summary, listToko, isKasir, fi
         { label: 'Total Pengeluaran', value: formatRupiah(summary?.totalPengeluaran), color: 'text-rose-700' },
       ]}
     >
-      <table className="min-w-full divide-y divide-[#D5DDD9] text-sm">
-        <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
+      <table className="min-w-full divide-y divide-[#E5DFD3] text-sm">
+        <thead className="bg-[#F2EDE4] text-xs font-semibold text-[#5C554C] uppercase">
           <tr>
             <th className="p-4 text-left">Toko</th>
             <th className="p-4 text-left">Keterangan</th>
@@ -28,20 +28,20 @@ export default function LaporanUangKeluar({ rows, summary, listToko, isKasir, fi
             <th className="p-4 text-left">Tanggal</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#D5DDD9]">
+        <tbody className="divide-y divide-[#E5DFD3]">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={4} className="p-8 text-center text-[#6E7976]">
+              <td colSpan={4} className="p-8 text-center text-[#8A8176]">
                 Tidak ada data uang keluar pada periode ini.
               </td>
             </tr>
           ) : (
             data.map((item) => (
-              <tr key={item.id} className="hover:bg-[#F6FAF8] transition-colors">
-                <td className="p-4 font-semibold text-[#181D1B]">{item.toko?.nama_toko ?? '-'}</td>
-                <td className="p-4 text-[#3E4946]">{item.keterangan}</td>
+              <tr key={item.id} className="hover:bg-[#F7F4EE] transition-colors">
+                <td className="p-4 font-semibold text-[#1E1B18]">{item.toko?.nama_toko ?? '-'}</td>
+                <td className="p-4 text-[#5C554C]">{item.keterangan}</td>
                 <td className="p-4 text-right font-bold text-rose-700">{formatRupiah(item.jumlah_keluar)}</td>
-                <td className="p-4 text-xs text-[#6E7976]">{formatDateTime(item.created_at)}</td>
+                <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(item.created_at)}</td>
               </tr>
             ))
           )}

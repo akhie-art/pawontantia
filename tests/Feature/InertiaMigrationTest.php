@@ -210,8 +210,55 @@ class InertiaMigrationTest extends TestCase
             'toko_id' => $toko->id,
             'nama_pelanggan' => 'Ibu Rina',
             'no_telepon' => '081234567899',
+            'catatan' => 'Tidak terlalu pedas',
             'total_harga' => 300000,
             'status' => 'menunggu',
         ]);
+    }
+
+    public function test_owner_can_export_all_report_pdfs(): void
+    {
+        $owner = $this->createOwner();
+        $toko = Toko::create([
+            'nama_toko' => 'Dapur PDF',
+            'alamat_toko' => 'Jl. Merdeka No. 2',
+            'nomor_toko' => '081234567891',
+        ]);
+        $menu = Barang::create([
+            'toko_id' => $toko->id,
+            'kode_barang' => 4001,
+            'nama_barang' => 'Nasi Kuning Box',
+            'harga_beli' => '20000',
+            'harga_jual' => '35000',
+            'stok_barang' => '25',
+        ]);
+
+        \App\Models\Penjualan::create([
+            'kode_transaksi' => 'TRX-PDF-001',
+            'toko_id' => $toko->id,
+            'barang_id' => $menu->id,
+            'nama_pelanggan' => 'Budi',
+            'harga_barang' => 35000,
+            'jumlah_barang' => 2,
+            'total_harga' => 70000,
+            'uang_customer' => 100000,
+            'kembalian' => 30000,
+            'diskon' => 0,
+        ]);
+
+        \App\Models\UangKeluar::create([
+            'toko_id' => $toko->id,
+            'keterangan' => 'Belanja sayur',
+            'jumlah_keluar' => 50000,
+        ]);
+
+        foreach ([
+            '/laporan-penjualan/pdf',
+            '/laporan-faktur-penjualan/pdf',
+            '/laporan-gudang/pdf',
+            '/laporan-uang-keluar/pdf',
+        ] as $url) {
+            $this->actingAs($owner)->get($url)->assertOk();
+        }
     }
 }

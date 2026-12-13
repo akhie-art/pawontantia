@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import PageHeader from '../Components/PageHeader';
+import CurrencyInput from '../Components/CurrencyInput';
 import Modal from '../Components/Modal';
 import ConfirmModal from '../Components/ConfirmModal';
 import Pagination from '../Components/Pagination';
+import CustomSelect from '../Components/ui/select';
 import { usePermission } from '../Utils/usePermission';
 import { formatDateTime, formatRupiah } from '../Utils/format';
 
@@ -90,7 +92,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
   const allSelected = rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6">
+    <div className="p-5 sm:p-7 max-w-[1440px] mx-auto">
       <Head title="Uang Keluar" />
 
       <PageHeader
@@ -102,7 +104,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
               <button
                 type="button"
                 onClick={() => setBulkDeleteOpen(true)}
-                className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-[8px] hover:bg-red-700 cursor-pointer"
+                className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-red-600 rounded-xl hover:bg-red-700 cursor-pointer"
               >
                 <i className="bi bi-trash mr-2"></i>
                 Hapus Terpilih ({selectedIds.length})
@@ -112,7 +114,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
               <button
                 type="button"
                 onClick={openCreate}
-                className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#00655A] hover:bg-[#005249] transition-colors rounded-[8px] cursor-pointer"
+                className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] transition-colors rounded-xl cursor-pointer"
               >
                 <i className="bi bi-plus-lg mr-2"></i>
                 Tambah Pengeluaran
@@ -122,8 +124,8 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
         }
       />
 
-      <div className="bg-white rounded-[12px] border border-[#D5DDD9] overflow-hidden">
-        <div className="p-4 border-b border-[#D5DDD9] flex flex-col sm:flex-row gap-3 justify-between">
+      <div className="bg-white rounded-2xl border border-[#E5DFD3] overflow-hidden">
+        <div className="p-4 border-b border-[#E5DFD3] flex flex-col sm:flex-row gap-3 justify-between">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -136,38 +138,35 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari keterangan pengeluaran..."
-              className="flex-1 px-3 py-2 text-sm border border-[#D5DDD9] rounded-[8px] form-input"
+              className="flex-1 px-3 py-2 text-sm border border-[#E5DFD3] rounded-xl form-input"
             />
             <button
               type="submit"
-              className="px-3.5 py-2 text-sm font-medium bg-[#F0F4F2] hover:bg-[#E7F3EF] text-[#3E4946] rounded-[8px] cursor-pointer"
+              className="px-3.5 py-2 text-sm font-medium bg-[#F2EDE4] hover:bg-[#E8F1ED] text-[#5C554C] rounded-xl cursor-pointer"
             >
               Cari
             </button>
           </form>
 
           {!isKasir && (
-            <select
+            <CustomSelect
+              className="sm:w-52"
               value={tokoId}
-              onChange={(e) => {
-                setTokoId(e.target.value);
-                applyFilters({ toko_id: e.target.value });
+              onChange={(val) => {
+                setTokoId(val);
+                applyFilters({ toko_id: val });
               }}
-              className="px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-select"
-            >
-              <option value="">Semua Toko</option>
-              {listToko.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.nama_toko}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'Semua Toko' },
+                ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+              ]}
+            />
           )}
         </div>
 
         <div className="overflow-x-auto">
-          <table className="min-w-full divide-y divide-[#D5DDD9]">
-            <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
+          <table className="min-w-full divide-y divide-[#E5DFD3]">
+            <thead className="bg-[#F2EDE4] text-xs font-semibold text-[#5C554C] uppercase">
               <tr>
                 <th className="p-4 w-10">
                   <input
@@ -176,7 +175,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
                     onChange={(e) =>
                       setSelectedIds(e.target.checked ? rows.map((r) => r.id) : [])
                     }
-                    className="rounded border-[#D5DDD9] text-[#00655A]"
+                    className="rounded border-[#E5DFD3] text-[#173D32]"
                   />
                 </th>
                 <th className="p-4 text-left">Toko</th>
@@ -186,16 +185,16 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
                 <th className="p-4 text-right">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#D5DDD9] text-sm">
+            <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#6E7976]">
+                  <td colSpan={6} className="p-8 text-center text-[#8A8176]">
                     Tidak ada data uang keluar.
                   </td>
                 </tr>
               ) : (
                 rows.map((item) => (
-                  <tr key={item.id} className="hover:bg-[#F6FAF8] transition-colors">
+                  <tr key={item.id} className="hover:bg-[#F7F4EE] transition-colors">
                     <td className="p-4">
                       <input
                         type="checkbox"
@@ -207,23 +206,23 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
                               : prev.filter((id) => id !== item.id)
                           )
                         }
-                        className="rounded border-[#D5DDD9] text-[#00655A]"
+                        className="rounded border-[#E5DFD3] text-[#173D32]"
                       />
                     </td>
-                    <td className="p-4 font-semibold text-[#181D1B]">
+                    <td className="p-4 font-semibold text-[#1E1B18]">
                       {item.toko?.nama_toko ?? '-'}
                     </td>
-                    <td className="p-4 text-[#3E4946]">{item.keterangan}</td>
+                    <td className="p-4 text-[#5C554C]">{item.keterangan}</td>
                     <td className="p-4 text-right font-bold text-rose-700">
                       {formatRupiah(item.jumlah_keluar)}
                     </td>
-                    <td className="p-4 text-xs text-[#6E7976]">{formatDateTime(item.created_at)}</td>
+                    <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(item.created_at)}</td>
                     <td className="p-4 text-right space-x-2">
                       {can('edit') && (
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-[#00655A] bg-[#E7F3EF] rounded-[8px] hover:bg-[#D5EBE3] cursor-pointer"
+                          className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-[#173D32] bg-[#E8F1ED] rounded-xl hover:bg-[#D4E5DD] cursor-pointer"
                         >
                           <i className="bi bi-pencil"></i>
                         </button>
@@ -232,7 +231,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(item)}
-                          className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-[8px] hover:bg-red-100 cursor-pointer"
+                          className="inline-flex items-center px-2.5 py-1.5 text-xs font-medium text-red-700 bg-red-50 rounded-xl hover:bg-red-100 cursor-pointer"
                         >
                           <i className="bi bi-trash"></i>
                         </button>
@@ -255,60 +254,53 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
       >
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">Toko</label>
-            <select
-              value={form.data.toko_id}
+            <label className="block text-sm font-medium text-[#5C554C] mb-1">Toko</label>
+            <CustomSelect
               disabled={isKasir}
-              onChange={(e) => form.setData('toko_id', e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-select disabled:bg-gray-100"
-              required
-            >
-              <option value="">Pilih Toko</option>
-              {listToko.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.nama_toko}
-                </option>
-              ))}
-            </select>
+              value={form.data.toko_id}
+              onChange={(val) => form.setData('toko_id', val)}
+              placeholder="Pilih Toko"
+              options={[
+                { value: '', label: 'Pilih Toko' },
+                ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+              ]}
+            />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">
-              Jumlah Keluar (Rp)
+            <label className="block text-sm font-medium text-[#5C554C] mb-1">
+              Jumlah Keluar
             </label>
-            <input
-              type="number"
-              min="1"
+            <CurrencyInput
               value={form.data.jumlah_keluar}
-              onChange={(e) => form.setData('jumlah_keluar', e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-input"
+              onValueChange={(val) => form.setData('jumlah_keluar', val)}
               required
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-[#3E4946] mb-1">Keterangan</label>
+            <label className="block text-sm font-medium text-[#5C554C] mb-1">Keterangan</label>
             <textarea
               rows={3}
               value={form.data.keterangan}
               onChange={(e) => form.setData('keterangan', e.target.value)}
-              className="w-full px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-input"
+              className="w-full px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm form-input"
               required
             />
           </div>
 
-          <div className="flex justify-end gap-2 pt-3 border-t border-[#D5DDD9]">
+          <div className="flex justify-end gap-2 pt-3 border-t border-[#E5DFD3]">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-[#3E4946] bg-white border border-[#D5DDD9] rounded-[8px] hover:bg-[#F6FAF8] cursor-pointer"
+              className="px-4 py-2 text-sm font-medium text-[#5C554C] bg-white border border-[#E5DFD3] rounded-xl hover:bg-[#F7F4EE] cursor-pointer"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={form.processing}
-              className="px-4 py-2 text-sm font-semibold text-white bg-[#00655A] hover:bg-[#005249] transition-colors rounded-[8px] disabled:opacity-50 cursor-pointer"
+              className="px-4 py-2 text-sm font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] transition-colors rounded-xl disabled:opacity-50 cursor-pointer"
             >
               {form.processing ? 'Menyimpan...' : 'Simpan'}
             </button>

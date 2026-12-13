@@ -1,7 +1,16 @@
 import { useState } from 'react';
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { FileDown, FileText, Package, ReceiptText, Search, Wallet } from 'lucide-react';
 import PageHeader from './PageHeader';
 import Pagination from './Pagination';
+import CustomSelect from './ui/select';
+
+const REPORT_TABS = [
+  { href: '/laporan-penjualan', label: 'Penjualan', icon: ReceiptText },
+  { href: '/laporan-faktur-penjualan', label: 'Faktur', icon: FileText },
+  { href: '/laporan-gudang', label: 'Stok Menu', icon: Package },
+  { href: '/laporan-uang-keluar', label: 'Uang Keluar', icon: Wallet },
+];
 
 export default function ReportLayout({
   title,
@@ -46,10 +55,11 @@ export default function ReportLayout({
   };
 
   return (
-    <div className="px-4 sm:px-6 lg:px-8 py-6">
+    <div className="p-5 sm:p-7 max-w-[1440px] mx-auto space-y-6">
       <Head title={title} />
 
       <PageHeader
+        eyebrow="Hub Analitik & Laporan"
         title={title}
         subtitle={subtitle}
         actions={
@@ -57,20 +67,59 @@ export default function ReportLayout({
             href={buildPdfUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-[8px]"
+            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-[#B85C38] hover:bg-[#9E4C2C] rounded-xl transition-colors shadow-xs"
           >
-            <i className="bi bi-file-earmark-pdf mr-2"></i>
+            <FileDown className="w-4 h-4" />
             Ekspor PDF
           </a>
         }
       />
 
+      {/* Unified Report Hub Tabs */}
+      <div className="flex flex-wrap items-center gap-2 p-1.5 bg-[#F2EDE4] rounded-2xl border border-[#E5DFD3] w-fit">
+        {REPORT_TABS.map((tab) => {
+          const Icon = tab.icon;
+          const active = routePath === tab.href;
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                active
+                  ? 'bg-[#173D32] text-white shadow-xs'
+                  : 'text-[#5C554C] hover:text-[#1E1B18] hover:bg-white/70'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+
       {summaryCards.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {summaryCards.map((card, i) => (
-            <div key={i} className="bg-white rounded-[12px] p-5 border border-[#D5DDD9]">
-              <p className="text-xs font-semibold uppercase text-[#6E7976]">{card.label}</p>
-              <p className={`mt-2 text-xl sm:text-2xl font-extrabold ${card.color ?? 'text-[#181D1B]'}`}>
+            <div
+              key={i}
+              className={`rounded-2xl p-5 border ${
+                i === 0
+                  ? 'bg-[#173D32] text-white border-[#173D32]'
+                  : 'bg-white text-[#1E1B18] border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)]'
+              }`}
+            >
+              <p
+                className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
+                  i === 0 ? 'text-[#C8943A]' : 'text-[#8A8176]'
+                }`}
+              >
+                {card.label}
+              </p>
+              <p
+                className={`mt-2.5 text-xl sm:text-2xl font-bold tabular-nums ${
+                  i === 0 ? 'text-white' : card.color ?? 'text-[#1E1B18]'
+                }`}
+              >
                 {card.value}
               </p>
             </div>
@@ -78,8 +127,8 @@ export default function ReportLayout({
         </div>
       )}
 
-      <div className="bg-white rounded-[12px] border border-[#D5DDD9] overflow-hidden">
-        <div className="p-4 border-b border-[#D5DDD9] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
+      <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)] overflow-hidden">
+        <div className="p-4 border-b border-[#E5DFD3] bg-[#FAF7F2]/60 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-3">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -87,37 +136,37 @@ export default function ReportLayout({
             }}
             className={`flex items-center gap-2 ${showDateRange ? 'lg:col-span-2' : 'lg:col-span-4'}`}
           >
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari data..."
-              className="flex-1 px-3 py-2 text-sm border border-[#D5DDD9] rounded-[8px] form-input"
-            />
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-[#8A8176] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Cari data laporan..."
+                className="w-full h-10 pl-9 pr-3 text-sm border border-[#E5DFD3] bg-white rounded-xl form-input"
+              />
+            </div>
             <button
               type="submit"
-              className="px-3.5 py-2 text-sm font-medium bg-[#F0F4F2] hover:bg-[#E7F3EF] text-[#3E4946] rounded-[8px] cursor-pointer"
+              className="h-10 px-4 text-sm font-semibold bg-[#F2EDE4] hover:bg-[#E8E0D2] text-[#1E1B18] rounded-xl cursor-pointer transition-colors"
             >
               Cari
             </button>
           </form>
 
           {!isKasir && (
-            <select
+            <CustomSelect
               value={tokoId}
-              onChange={(e) => {
-                setTokoId(e.target.value);
-                applyFilters({ toko_id: e.target.value });
+              onChange={(val) => {
+                setTokoId(val);
+                applyFilters({ toko_id: val });
               }}
-              className="px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm form-select"
-            >
-              <option value="">Semua Toko</option>
-              {listToko.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.nama_toko}
-                </option>
-              ))}
-            </select>
+              options={[
+                { value: '', label: 'Semua Cabang' },
+                ...listToko.map((t) => ({ value: String(t.id), label: t.nama_toko })),
+              ]}
+              placeholder="Semua Cabang"
+            />
           )}
 
           {showDateRange && (
@@ -129,7 +178,7 @@ export default function ReportLayout({
                   setDateFrom(e.target.value);
                   applyFilters({ date_from: e.target.value });
                 }}
-                className="px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm"
+                className="h-10 px-3 border border-[#E5DFD3] bg-white rounded-xl text-sm text-[#1E1B18]"
               />
               <input
                 type="date"
@@ -138,7 +187,7 @@ export default function ReportLayout({
                   setDateTo(e.target.value);
                   applyFilters({ date_to: e.target.value });
                 }}
-                className="px-3 py-2 border border-[#D5DDD9] rounded-[8px] text-sm"
+                className="h-10 px-3 border border-[#E5DFD3] bg-white rounded-xl text-sm text-[#1E1B18]"
               />
             </>
           )}

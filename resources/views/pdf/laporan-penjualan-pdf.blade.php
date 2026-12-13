@@ -295,9 +295,9 @@
             return 'Rp ' . number_format($amount, 0, ',', '.');
         }
 
-        $defaultName = 'ABIYYAH GROUB';
-        $defaultAddress = '';
-        $defaultContact = '082324287429';
+        $defaultName = 'PAWON TANTIA';
+        $defaultAddress = 'Jl. Nusa Indah RT 03 / RW 02, Kunden Timur, Wirosari, Jawa Tengah, Indonesia';
+        $defaultContact = '087833206312';
 
         if (!empty($tokoId) && is_object($selectedTokoDetail)) {
             $headerName = $selectedTokoDetail->nama_toko;

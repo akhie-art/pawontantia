@@ -9,8 +9,8 @@
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
   'Segoe UI Symbol', 'Noto Color Emoji';
-  --color-primary-solid: #00655A;
-  --color-primary-dark: #005249;
+  --color-primary-solid: #173D32;
+  --color-primary-dark: #1F5143;
 
   /* Rasa Nusantara Design System */
   --color-deep-forest-green: #173D32;
@@ -40,15 +40,18 @@
   --color-outline: #78776F;
   --color-outline-variant: #C9C6BD;
 
-  /* Tasty Station POS Tokens */
-  --color-ts-primary: #00655A;
-  --color-ts-primary-container: #158073;
-  --color-ts-primary-tint: #E7F3EF;
-  --color-ts-surface: #F6FAF8;
-  --color-ts-surface-low: #F0F4F2;
-  --color-ts-outline-variant: #D5DDD9;
-  --color-ts-on-surface: #181D1B;
-  --color-ts-on-surface-variant: #3E4946;
+  /* Pawon Tantia Culinary Studio Portal Tokens */
+  --color-ts-primary: #173D32;
+  --color-ts-primary-container: #1F5143;
+  --color-ts-primary-tint: #E8F1ED;
+  --color-ts-accent: #B85C38;
+  --color-ts-accent-tint: #FAEDE7;
+  --color-ts-gold: #C8943A;
+  --color-ts-surface: #F7F4EE;
+  --color-ts-surface-low: #F2EDE4;
+  --color-ts-outline-variant: #E5DFD3;
+  --color-ts-on-surface: #1E1B18;
+  --color-ts-on-surface-variant: #5C554C;
 
   --font-display: 'Playfair', Georgia, serif;
   --font-headline: 'Playfair', Georgia, serif;
@@ -60,10 +63,10 @@
 
 @layer base {
   :root {
-    --primary-color: #00655A;
-    --primary-dark: #005249;
-    --soft-border: #D5DDD9;
-    --sidebar-hover-bg: #F6FAF8;
+    --primary-color: #173D32;
+    --primary-dark: #1F5143;
+    --soft-border: #E5DFD3;
+    --sidebar-hover-bg: #F7F4EE;
   }
 
   * {
@@ -71,8 +74,8 @@
   }
 
   body {
-    background-color: #F6FAF8;
-    color: #181D1B;
+    background-color: #F7F4EE;
+    color: #1E1B18;
   }
 }
 
@@ -89,21 +92,21 @@
 }
 
 @layer utilities {
-  .bg-primary-solid { background-color: #00655A !important; }
-  .bg-primary-hover:hover { background-color: #005249 !important; }
-  .text-primary-solid { color: #00655A !important; }
+  .bg-primary-solid { background-color: #173D32 !important; }
+  .bg-primary-hover:hover { background-color: #1F5143 !important; }
+  .text-primary-solid { color: #173D32 !important; }
 
-  .card-clean { border: 1px solid var(--soft-border); background-color: #fff; box-shadow: none !important; }
+  .card-clean { border: 1px solid var(--soft-border); background-color: #fff; box-shadow: 0 1px 2px rgba(30, 27, 24, 0.04) !important; }
   .card-hover:hover { border-color: var(--primary-color) !important; }
 
   .table-row { border-bottom: 1px solid var(--soft-border); }
-  .table-row:hover { background-color: var(--sidebar-hover-bg); }
+  .table-row:hover { background-color: #FAF7F2; }
 
   .form-control:focus,
   .form-input:focus,
   .form-select:focus {
     border-color: var(--primary-color) !important;
-    box-shadow: 0 0 0 3px rgba(0, 101, 90, 0.15) !important;
+    box-shadow: 0 0 0 3px rgba(23, 61, 50, 0.14) !important;
     outline: none;
   }
 }

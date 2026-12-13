@@ -14,12 +14,12 @@ export default function LaporanFakturPenjualan({ fakturs = [], summary, listToko
       summaryCards={[
         { label: 'Total Faktur', value: formatNumber(summary?.totalFaktur) },
         { label: 'Total Item', value: formatNumber(summary?.totalJumlahItem) },
-        { label: 'Total Pendapatan', value: formatRupiah(summary?.totalPendapatan), color: 'text-[#00655A]' },
+        { label: 'Total Pendapatan', value: formatRupiah(summary?.totalPendapatan), color: 'text-[#173D32]' },
         { label: 'Total Keuntungan', value: formatRupiah(summary?.totalKeuntungan), color: 'text-emerald-700' },
       ]}
     >
-      <table className="min-w-full divide-y divide-[#D5DDD9] text-sm">
-        <thead className="bg-[#F0F4F2] text-xs font-semibold text-[#3E4946] uppercase">
+      <table className="min-w-full divide-y divide-[#E5DFD3] text-sm">
+        <thead className="bg-[#F2EDE4] text-xs font-semibold text-[#5C554C] uppercase">
           <tr>
             <th className="p-4 text-left">No. Faktur</th>
             <th className="p-4 text-left">Pelanggan</th>
@@ -30,23 +30,23 @@ export default function LaporanFakturPenjualan({ fakturs = [], summary, listToko
             <th className="p-4 text-left">Tanggal</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-[#D5DDD9]">
+        <tbody className="divide-y divide-[#E5DFD3]">
           {fakturs.length === 0 ? (
             <tr>
-              <td colSpan={7} className="p-8 text-center text-[#6E7976]">
+              <td colSpan={7} className="p-8 text-center text-[#8A8176]">
                 Tidak ada faktur pada periode ini.
               </td>
             </tr>
           ) : (
             fakturs.map((f) => (
-              <tr key={f.kode_transaksi} className="hover:bg-[#F6FAF8] transition-colors">
-                <td className="p-4 font-mono text-xs font-bold text-[#00655A]">{f.kode_transaksi}</td>
+              <tr key={f.kode_transaksi} className="hover:bg-[#F7F4EE] transition-colors">
+                <td className="p-4 font-mono text-xs font-bold text-[#173D32]">{f.kode_transaksi}</td>
                 <td className="p-4 text-gray-800">{f.nama_pelanggan}</td>
-                <td className="p-4 text-[#3E4946]">{f.nama_toko}</td>
+                <td className="p-4 text-[#5C554C]">{f.nama_toko}</td>
                 <td className="p-4 text-right">{formatNumber(f.jumlah_item)}</td>
-                <td className="p-4 text-right font-bold text-[#181D1B]">{formatRupiah(f.total_harga)}</td>
+                <td className="p-4 text-right font-bold text-[#1E1B18]">{formatRupiah(f.total_harga)}</td>
                 <td className="p-4 text-right font-semibold text-emerald-700">{formatRupiah(f.keuntungan)}</td>
-                <td className="p-4 text-xs text-[#6E7976]">{formatDateTime(f.created_at)}</td>
+                <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(f.created_at)}</td>
               </tr>
             ))
           )}
