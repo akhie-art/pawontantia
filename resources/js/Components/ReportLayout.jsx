@@ -4,6 +4,7 @@ import { FileDown, FileText, Package, ReceiptText, Search, Wallet } from 'lucide
 import PageHeader from './PageHeader';
 import Pagination from './Pagination';
 import CustomSelect from './ui/select';
+import CustomDatePicker from './ui/date-picker';
 
 const REPORT_TABS = [
   { href: '/laporan-penjualan', label: 'Penjualan', icon: ReceiptText },
@@ -174,23 +175,25 @@ export default function ReportLayout({
 
           {showDateRange && (
             <>
-              <input
-                type="date"
+              <CustomDatePicker
+                ariaLabel="Dari tanggal"
+                placeholder="Dari tanggal"
                 value={dateFrom}
-                onChange={(e) => {
-                  setDateFrom(e.target.value);
-                  applyFilters({ date_from: e.target.value });
+                onChange={(val) => {
+                  setDateFrom(val);
+                  applyFilters({ date_from: val });
                 }}
-                className="h-10 px-3 border border-[#E5DFD3] bg-white rounded-xl text-sm text-[#1E1B18]"
+                triggerClassName="h-10"
               />
-              <input
-                type="date"
+              <CustomDatePicker
+                ariaLabel="Sampai tanggal"
+                placeholder="Sampai tanggal"
                 value={dateTo}
-                onChange={(e) => {
-                  setDateTo(e.target.value);
-                  applyFilters({ date_to: e.target.value });
+                onChange={(val) => {
+                  setDateTo(val);
+                  applyFilters({ date_to: val });
                 }}
-                className="h-10 px-3 border border-[#E5DFD3] bg-white rounded-xl text-sm text-[#1E1B18]"
+                triggerClassName="h-10"
               />
             </>
           )}

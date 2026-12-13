@@ -22,6 +22,7 @@ import {
 import Modal from '@/Components/Modal';
 import CurrencyInput from '@/Components/CurrencyInput';
 import CustomSelect from '@/Components/ui/select';
+import PortalAppearanceWidget from '@/Components/PortalAppearanceWidget';
 import { formatNumber, formatRupiah } from '@/Utils/format';
 import {
   clearSavedBluetoothPrinter,
@@ -1190,6 +1191,7 @@ export default function Kasir({
           </div>
         </div>
       </Modal>
+      <PortalAppearanceWidget positionClass="bottom-20 left-5 lg:bottom-5 lg:left-5 lg:right-auto items-start" />
     </div>
   );
 }

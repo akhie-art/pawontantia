@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, router, usePage } from '@inertiajs/react';
+import PortalAppearanceWidget from '../Components/PortalAppearanceWidget';
 import {
   AlertTriangle,
   BarChart3,
@@ -563,6 +564,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
       </div>
 
       <FlashToasts />
+      <PortalAppearanceWidget />
     </div>
   );
 }

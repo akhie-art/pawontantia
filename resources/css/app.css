@@ -94,6 +94,75 @@
     font-size: 1.0625rem;
     line-height: 1.55;
   }
+
+  .portal-root[data-portal-font="sedang"] {
+    --text-xs: 0.8125rem;
+    --text-sm: 0.9375rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.1875rem;
+    --text-xl: 1.3125rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .portal-root[data-portal-font="ekstra"] {
+    --text-xs: 1.0625rem;
+    --text-sm: 1.1875rem;
+    --text-base: 1.3125rem;
+    --text-lg: 1.4375rem;
+    --text-xl: 1.625rem;
+    --text-2xl: 1.9375rem;
+    --text-3xl: 2.375rem;
+    font-size: 1.1875rem;
+  }
+
+  /* Portal Color Themes */
+  .portal-root[data-portal-theme="terang"],
+  .portal-root[data-portal-theme="terang"] body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+  .portal-root[data-portal-theme="terang"] .bg-\[\#F7F4EE\] { background-color: #F8FAFC !important; }
+  .portal-root[data-portal-theme="terang"] .bg-\[\#F2EDE4\],
+  .portal-root[data-portal-theme="terang"] .bg-\[\#FAF7F2\] { background-color: #F1F5F9 !important; }
+  .portal-root[data-portal-theme="terang"] .text-\[\#1E1B18\] { color: #0F172A !important; }
+  .portal-root[data-portal-theme="terang"] .text-\[\#5C554C\] { color: #334155 !important; }
+  .portal-root[data-portal-theme="terang"] .border-\[\#E5DFD3\] { border-color: #CBD5E1 !important; }
+
+  .portal-root[data-portal-theme="sepia"],
+  .portal-root[data-portal-theme="sepia"] body {
+    background-color: #EFE4CE;
+    color: #2C2217;
+  }
+  .portal-root[data-portal-theme="sepia"] .bg-\[\#F7F4EE\] { background-color: #EFE4CE !important; }
+  .portal-root[data-portal-theme="sepia"] .bg-white { background-color: #FBF6EC !important; }
+  .portal-root[data-portal-theme="sepia"] .bg-\[\#F2EDE4\],
+  .portal-root[data-portal-theme="sepia"] .bg-\[\#FAF7F2\] { background-color: #E8DAC0 !important; }
+  .portal-root[data-portal-theme="sepia"] .text-\[\#1E1B18\] { color: #2C2217 !important; }
+  .portal-root[data-portal-theme="sepia"] .text-\[\#5C554C\] { color: #5C4A35 !important; }
+  .portal-root[data-portal-theme="sepia"] .border-\[\#E5DFD3\] { border-color: #D9C8AA !important; }
+
+  .portal-root[data-portal-theme="gelap"],
+  .portal-root[data-portal-theme="gelap"] body {
+    background-color: #111614;
+    color: #F3F1EC;
+  }
+  .portal-root[data-portal-theme="gelap"] .bg-\[\#F7F4EE\] { background-color: #111614 !important; }
+  .portal-root[data-portal-theme="gelap"] .bg-white { background-color: #1B2320 !important; }
+  .portal-root[data-portal-theme="gelap"] .bg-\[\#F2EDE4\],
+  .portal-root[data-portal-theme="gelap"] .bg-\[\#FAF7F2\] { background-color: #222C28 !important; }
+  .portal-root[data-portal-theme="gelap"] .text-\[\#1E1B18\] { color: #F3F1EC !important; }
+  .portal-root[data-portal-theme="gelap"] .text-\[\#5C554C\],
+  .portal-root[data-portal-theme="gelap"] .text-\[\#8A8176\] { color: #B5B0A4 !important; }
+  .portal-root[data-portal-theme="gelap"] .text-\[\#173D32\] { color: #6EE7B7 !important; }
+  .portal-root[data-portal-theme="gelap"] .border-\[\#E5DFD3\] { border-color: #2F3D37 !important; }
+  .portal-root[data-portal-theme="gelap"] input,
+  .portal-root[data-portal-theme="gelap"] textarea {
+    background-color: #161D1A !important;
+    color: #F3F1EC !important;
+    border-color: #2F3D37 !important;
+  }
 }
 
 .material-symbols-outlined {
