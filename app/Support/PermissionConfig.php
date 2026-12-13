@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Aksi;
 use App\Models\Menu;
+use Illuminate\Support\Facades\Cache;
 
 /**
  * Menyediakan konfigurasi menu dan aksi berdasarkan role pengguna.
@@ -37,8 +38,9 @@ class PermissionConfig
 
     public static function allowedActionNames(string $role): array
     {
-        $config = Aksi::where('role', $role)->first();
-        $names = $config?->action_names ?? [];
+        $names = Cache::remember("rbac_aksi_{$role}", 3600, function () use ($role) {
+            return Aksi::where('role', $role)->value('action_names') ?? [];
+        });
 
         return array_map(
             fn (string $name) => $name === 'View Detail' ? 'Lihat Detail' : $name,
@@ -58,8 +60,9 @@ class PermissionConfig
 
     public static function menusFor(string $role): array
     {
-        $config = Menu::where('role', $role)->first();
-        $allowed = $config?->menu_names ?? [];
+        $allowed = Cache::remember("rbac_menu_{$role}", 3600, function () use ($role) {
+            return Menu::where('role', $role)->value('menu_names') ?? [];
+        });
         $items = [];
 
         foreach (static::MENU_MAP as $name => $mapping) {
@@ -86,5 +89,14 @@ class PermissionConfig
     public static function can(string $role, string $actionName): bool
     {
         return in_array($actionName, static::allowedActionNames($role), true);
+    }
+
+    public static function clearCache(?string $role = null): void
+    {
+        $roles = $role ? [$role] : ['owner', 'kasir'];
+        foreach ($roles as $r) {
+            Cache::forget("rbac_aksi_{$r}");
+            Cache::forget("rbac_menu_{$r}");
+        }
     }
 }

@@ -2,8 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Toko;
 use App\Support\PermissionConfig;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Middleware;
 
 class HandleInertiaRequests extends Middleware
@@ -35,7 +37,9 @@ class HandleInertiaRequests extends Middleware
                     'email' => $user->email,
                     'role' => $user->role,
                     'toko_id' => $user->toko_id,
-                    'toko' => $user->toko?->only(['id', 'nama_toko']),
+                    'toko' => $user->toko_id
+                        ? Cache::remember("toko_summary_{$user->toko_id}", 600, fn () => Toko::select(['id', 'nama_toko'])->find($user->toko_id)?->toArray())
+                        : null,
                 ] : null,
             ],
             'permissions' => [

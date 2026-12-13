@@ -27,6 +27,32 @@ class DashboardController extends Controller
             $request->input('end_date')
         );
 
+        if ($isKasir) {
+            return Inertia::render('Dashboard', [
+                'userRole' => $user->role ?? 'kasir',
+                'isKasir' => true,
+                'stats' => [
+                    'totalPenjualan' => 0,
+                    'totalTransaksi' => 0,
+                    'totalPorsiTerjual' => 0,
+                    'totalUangKeluar' => 0,
+                    'totalMenu' => 0,
+                    'totalPorsiTersedia' => 0,
+                ],
+                'salesData' => ['labels' => [], 'values' => []],
+                'recentOrders' => null,
+                'bestSeller' => null,
+                'stokMenipis' => [],
+                'listToko' => [],
+                'filters' => [
+                    'period' => $period,
+                    'toko_id' => $tokoId ? (string) $tokoId : '',
+                    'start_date' => $startDate->format('Y-m-d'),
+                    'end_date' => $endDate->format('Y-m-d'),
+                ],
+            ]);
+        }
+
         $penjualanQuery = Penjualan::whereBetween('created_at', [$startDate, $endDate]);
         $uangKeluarQuery = UangKeluar::whereBetween('created_at', [$startDate, $endDate]);
         $barangQuery = Barang::with('toko');
@@ -39,12 +65,21 @@ class DashboardController extends Controller
             $recentBaseQuery->where('toko_id', $tokoId);
         }
 
-        $totalPenjualan = (int) (clone $penjualanQuery)->sum('total_harga');
-        $totalTransaksi = (clone $penjualanQuery)->distinct('kode_transaksi')->count('kode_transaksi');
-        $totalPorsiTerjual = (int) (clone $penjualanQuery)->sum('jumlah_barang');
+        $penjualanStats = (clone $penjualanQuery)
+            ->selectRaw('COALESCE(SUM(total_harga), 0) as total_penjualan, COUNT(DISTINCT kode_transaksi) as total_transaksi, COALESCE(SUM(jumlah_barang), 0) as total_porsi')
+            ->first();
+
+        $totalPenjualan = (int) ($penjualanStats->total_penjualan ?? 0);
+        $totalTransaksi = (int) ($penjualanStats->total_transaksi ?? 0);
+        $totalPorsiTerjual = (int) ($penjualanStats->total_porsi ?? 0);
         $totalUangKeluar = (int) $uangKeluarQuery->sum('jumlah_keluar');
-        $totalMenu = (clone $barangQuery)->count();
-        $totalPorsiTersedia = (int) (clone $barangQuery)->sum('stok_barang');
+
+        $barangStats = (clone $barangQuery)
+            ->selectRaw('COUNT(*) as total_menu, COALESCE(SUM(stok_barang), 0) as total_porsi_tersedia')
+            ->first();
+
+        $totalMenu = (int) ($barangStats->total_menu ?? 0);
+        $totalPorsiTersedia = (int) ($barangStats->total_porsi_tersedia ?? 0);
 
         $stokMenipis = (clone $barangQuery)
             ->where('stok_barang', '<=', 5)

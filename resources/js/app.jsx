@@ -1,11 +1,12 @@
 import './bootstrap';
+import { lazy, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
-import AppLayout from './Layouts/AppLayout';
 import PwaInstallButton from './Components/PwaInstallButton';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Pawon Tantia';
+const AppLayout = lazy(() => import('./Layouts/AppLayout'));
+const appName = import.meta.env.VITE_APP_NAME || 'Warung Pawon Tantia';
 
 createInertiaApp({
   title: (title) => (title ? `${title} - ${appName}` : appName),
@@ -15,7 +16,12 @@ createInertiaApp({
       import.meta.glob('./Pages/**/*.jsx')
     );
     page.default.layout =
-      page.default.layout || ((el) => <AppLayout>{el}</AppLayout>);
+      page.default.layout ||
+      ((el) => (
+        <Suspense fallback={<div className="min-h-screen bg-[#F7F4EE]" />}>
+          <AppLayout>{el}</AppLayout>
+        </Suspense>
+      ));
     return page;
   },
   setup({ el, App, props }) {

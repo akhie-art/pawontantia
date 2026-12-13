@@ -62,6 +62,8 @@ class RbacController extends Controller
             );
         });
 
+        PermissionConfig::clearCache($validated['role']);
+
         return redirect()->back()->with('success', 'Konfigurasi RBAC untuk role ' . ucfirst($validated['role']) . ' berhasil disimpan.');
     }
 
@@ -75,6 +77,8 @@ class RbacController extends Controller
             Menu::where('role', $role)->delete();
             Aksi::where('role', $role)->delete();
         });
+
+        PermissionConfig::clearCache($role);
 
         return redirect()->back()->with('success', 'Konfigurasi RBAC untuk role ' . ucfirst($role) . ' berhasil dihapus.');
     }

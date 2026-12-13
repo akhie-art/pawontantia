@@ -18,4 +18,13 @@ export default defineConfig({
       '@': path.resolve(__dirname, 'resources/js'),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          vendor: ['react', 'react-dom', '@inertiajs/react', 'axios'],
+        },
+      },
+    },
+  },
 });

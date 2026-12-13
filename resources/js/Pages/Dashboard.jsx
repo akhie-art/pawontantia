@@ -64,7 +64,7 @@ export default function Dashboard({
 
         <div className="relative overflow-hidden rounded-3xl bg-[#173D32] text-white p-8 sm:p-12 shadow-lg">
           <img
-            src="/images/hero-banner.jpg"
+            src="/images/hero-banner.webp"
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity"

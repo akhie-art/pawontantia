@@ -26,7 +26,7 @@ export default function Login() {
       {/* Left Editorial Brand Showcase */}
       <div className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#173D32] text-[#F7F4EE] p-12 flex-col justify-between">
         <img
-          src="/images/hero-banner.jpg"
+          src="/images/hero-banner.webp"
           alt="Hidangan Pawon Tantia"
           className="absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-luminosity"
         />

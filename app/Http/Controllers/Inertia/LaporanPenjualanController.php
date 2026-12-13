@@ -37,11 +37,31 @@ class LaporanPenjualanController extends Controller
     public function index(Request $request)
     {
         $ctx = $this->resolveReportFilters($request);
-        $all = $this->buildQuery($ctx)->get();
 
-        $totalPendapatan = $all->sum(fn ($x) => (int) $x->total_harga);
-        $totalBarangTerjual = $all->sum(fn ($x) => (int) $x->jumlah_barang);
-        $totalModal = $all->sum(fn ($x) => (int) ($x->barang?->harga_beli ?? 0) * (int) $x->jumlah_barang);
+        $summaryQuery = Penjualan::query()
+            ->leftJoin('barangs', 'penjualans.barang_id', '=', 'barangs.id')
+            ->whereBetween('penjualans.created_at', [$ctx['startAt'], $ctx['endAt']]);
+
+        if ($ctx['tokoId'] !== '') {
+            $summaryQuery->where('penjualans.toko_id', $ctx['tokoId']);
+        }
+
+        if ($ctx['search'] !== '') {
+            $s = $ctx['search'];
+            $summaryQuery->where(function ($q) use ($s) {
+                $q->where('penjualans.kode_transaksi', 'like', "%{$s}%")
+                    ->orWhere('penjualans.nama_pelanggan', 'like', "%{$s}%")
+                    ->orWhere('barangs.nama_barang', 'like', "%{$s}%");
+            });
+        }
+
+        $agg = $summaryQuery->selectRaw(
+            'COUNT(*) as total_transaksi, COALESCE(SUM(penjualans.total_harga), 0) as total_pendapatan, COALESCE(SUM(penjualans.jumlah_barang), 0) as total_barang_terjual, COALESCE(SUM(COALESCE(barangs.harga_beli, 0) * penjualans.jumlah_barang), 0) as total_modal'
+        )->first();
+
+        $totalPendapatan = (int) ($agg->total_pendapatan ?? 0);
+        $totalBarangTerjual = (int) ($agg->total_barang_terjual ?? 0);
+        $totalModal = (int) ($agg->total_modal ?? 0);
         $totalKeuntungan = $totalPendapatan - $totalModal;
 
         $rows = $this->buildQuery($ctx)->paginate($ctx['perPage'])->withQueryString();
@@ -49,7 +69,7 @@ class LaporanPenjualanController extends Controller
         return Inertia::render('Laporan/LaporanPenjualan', [
             'rows' => $rows,
             'summary' => [
-                'totalTransaksi' => $all->count(),
+                'totalTransaksi' => (int) ($agg->total_transaksi ?? 0),
                 'totalBarangTerjual' => $totalBarangTerjual,
                 'totalPendapatan' => $totalPendapatan,
                 'totalModal' => $totalModal,

@@ -4,30 +4,30 @@ import CustomSelect from '@/Components/ui/select';
 
 const GALLERY_IMAGES = {
   interior: {
-    src: '/images/gallery-interior.jpg',
+    src: '/images/gallery-interior.webp',
     caption: 'Suasana Hangat Ruang Makan Pawon Tantia',
     label: 'Lihat Interior',
   },
   sate: {
-    src: '/images/gallery-sate.jpg',
+    src: '/images/gallery-sate.webp',
     caption: 'Sate Ayam Madura dengan Bumbu Kacang Panggang',
     label: 'Sate Ayam Madura',
   },
   spices: {
-    src: '/images/gallery-spices.jpg',
+    src: '/images/gallery-spices.webp',
     caption: 'Ragam Rempah Asli Pilihan Nusantara',
     label: 'Rempah Pilihan',
   },
   betutu: {
-    src: '/images/ayam-betutu.jpg',
+    src: '/images/ayam-betutu.webp',
     caption: 'Ayam Betutu Bali dengan Sambal Matah',
     label: 'Ayam Betutu Bali',
   },
 };
 
-const HERO_IMG = '/images/hero-banner.jpg';
+const HERO_IMG = '/images/hero-banner.webp';
 
-const STORY_IMG = '/images/story-kitchen.jpg';
+const STORY_IMG = '/images/story-kitchen.webp';
 
 const NAV_LINKS = [
   { href: '#beranda', label: 'Beranda' },
@@ -488,6 +488,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                 <img
                   src={HERO_IMG}
                   alt="Sajian lengkap Rendang Padang, Nasi Liwet, sambal, dan lauk tradisional Nusantara"
+                  fetchPriority="high"
+                  decoding="async"
                   className="w-full aspect-[4/3] object-cover"
                 />
               </div>
@@ -568,6 +570,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                         <img
                           src={dish.image}
                           alt={dish.name}
+                          loading="lazy"
+                          decoding="async"
                           className="w-full h-full object-cover transition-transform duration-400 group-hover:scale-105"
                         />
                       ) : (
@@ -626,6 +630,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                 <img
                   src={STORY_IMG}
                   alt="Proses mengulek rempah segar di dapur tradisional Pawon Tantia"
+                  loading="lazy"
+                  decoding="async"
                   className="w-full aspect-[4/3] object-cover"
                 />
               </div>
@@ -739,6 +745,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                 <img
                   src={GALLERY_IMAGES.interior.src}
                   alt={GALLERY_IMAGES.interior.caption}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-64 lg:h-full lg:min-h-96 object-cover transition-transform duration-400 group-hover:scale-105"
                 />
                 <span className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-dark-charcoal/80 text-warm-cream text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
@@ -755,6 +763,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                   <img
                     src={GALLERY_IMAGES.sate.src}
                     alt={GALLERY_IMAGES.sate.caption}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-400 group-hover:scale-105"
                   />
                   <span className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-dark-charcoal/80 text-warm-cream text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
@@ -770,6 +780,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                   <img
                     src={GALLERY_IMAGES.spices.src}
                     alt={GALLERY_IMAGES.spices.caption}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-400 group-hover:scale-105"
                   />
                   <span className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-dark-charcoal/80 text-warm-cream text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
@@ -785,6 +797,8 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
                   <img
                     src={GALLERY_IMAGES.betutu.src}
                     alt={GALLERY_IMAGES.betutu.caption}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover transition-transform duration-400 group-hover:scale-105"
                   />
                   <span className="absolute bottom-4 left-4 px-3 py-1 rounded-full bg-dark-charcoal/80 text-warm-cream text-xs font-medium opacity-0 group-hover:opacity-100 transition-opacity">
