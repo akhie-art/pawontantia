@@ -262,7 +262,7 @@ export default function Pesanan({
   const cancelledRows = rows.filter((r) => r.status === 'dibatalkan');
 
   return (
-    <div className="p-5 sm:p-7 max-w-[1440px] mx-auto space-y-6">
+    <div className="p-4 sm:p-7 max-w-[1440px] mx-auto space-y-5 sm:space-y-6">
       <Head title="Pesanan Warung" />
 
       <PageHeader
@@ -270,13 +270,13 @@ export default function Pesanan({
         title="Pesanan Warung"
         subtitle="Pantau alur persiapan dapur, pengiriman acara, dan komunikasi pelanggan"
         actions={
-          <>
+          <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2">
             {/* Board vs Table Switcher */}
             <div className="inline-flex items-center p-1 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3]">
               <button
                 type="button"
                 onClick={() => setViewMode('board')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'board'
                     ? 'bg-[#173D32] text-white shadow-xs'
                     : 'text-[#5C554C] hover:text-[#1E1B18]'
@@ -288,7 +288,7 @@ export default function Pesanan({
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'table'
                     ? 'bg-[#173D32] text-white shadow-xs'
                     : 'text-[#5C554C] hover:text-[#1E1B18]'
@@ -299,32 +299,34 @@ export default function Pesanan({
               </button>
             </div>
 
-            {selectedIds.length > 0 && can('delete') && (
-              <Button variant="destructive" onClick={() => setBulkDeleteOpen(true)}>
-                <Trash2 className="w-4 h-4" />
-                Hapus ({selectedIds.length})
-              </Button>
-            )}
-            {can('create') && (
-              <Button onClick={openCreate}>
-                <Plus className="w-4 h-4" />
-                Buat Pesanan
-              </Button>
-            )}
-          </>
+            <div className="flex items-center gap-2">
+              {selectedIds.length > 0 && can('delete') && (
+                <Button variant="destructive" size="sm" className="h-9 sm:h-10 sm:px-4" onClick={() => setBulkDeleteOpen(true)}>
+                  <Trash2 className="w-4 h-4" />
+                  Hapus ({selectedIds.length})
+                </Button>
+              )}
+              {can('create') && (
+                <Button size="sm" className="h-9 sm:h-10 sm:px-4" onClick={openCreate}>
+                  <Plus className="w-4 h-4" />
+                  <span>Buat Pesanan</span>
+                </Button>
+              )}
+            </div>
+          </div>
         }
       />
 
       {/* Pipeline Summary + Filter Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap no-scrollbar">
           <button
             type="button"
             onClick={() => {
               setStatus('');
               applyFilters({ status: '' });
             }}
-            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
               status === ''
                 ? 'bg-[#173D32] text-white shadow-xs'
                 : 'bg-white border border-[#E5DFD3] text-[#5C554C] hover:border-[#173D32]'
@@ -340,21 +342,21 @@ export default function Pesanan({
                 setStatus(key);
                 applyFilters({ status: key });
               }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 transition-all cursor-pointer ${
                 status === key
                   ? 'bg-[#173D32] text-white shadow-xs'
                   : 'bg-white border border-[#E5DFD3] text-[#5C554C] hover:border-[#173D32]'
               }`}
             >
               <span
-                className={`w-2 h-2 rounded-full ${status === key ? 'bg-[#C8943A]' : meta.dot}`}
+                className={`w-2 h-2 rounded-full shrink-0 ${status === key ? 'bg-[#C8943A]' : meta.dot}`}
               />
               {meta.label} ({statusCounts[key] ?? 0})
             </button>
           ))}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -372,14 +374,14 @@ export default function Pesanan({
                 className="pl-9 h-9 text-xs"
               />
             </div>
-            <Button type="submit" variant="secondary" size="sm" className="h-9">
+            <Button type="submit" variant="secondary" size="sm" className="h-9 shrink-0">
               Cari
             </Button>
           </form>
 
           {!isKasir && (
             <CustomSelect
-              className="w-44"
+              className="w-full sm:w-44"
               triggerClassName="h-9 text-xs"
               value={tokoId}
               onChange={(val) => {
@@ -409,7 +411,7 @@ export default function Pesanan({
               </p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
+            <div className="flex overflow-x-auto gap-4 pb-3 -mx-4 px-4 sm:mx-0 sm:px-0 snap-x snap-mandatory 2xl:grid 2xl:grid-cols-4 2xl:overflow-visible 2xl:pb-0 items-start">
               {KANBAN_STAGES.map((stageKey) => {
                 const meta = STATUS_META[stageKey];
                 const stageItems = rows.filter((r) => r.status === stageKey);
@@ -438,7 +440,7 @@ export default function Pesanan({
                         handleStatusChange(droppedId, stageKey);
                       }
                     }}
-                    className={`rounded-2xl border p-3.5 space-y-3 min-h-[220px] transition-all ${
+                    className={`w-[84vw] sm:w-[300px] lg:w-[295px] 2xl:w-auto shrink-0 snap-start rounded-2xl border p-3.5 space-y-3 min-h-[220px] transition-all ${
                       isDropTarget
                         ? 'bg-[#E8F1ED]/80 border-[#173D32] ring-2 ring-[#173D32]/25'
                         : 'bg-[#F2EDE4]/70 border-[#E5DFD3]'
@@ -579,9 +581,9 @@ export default function Pesanan({
                               )}
 
                               {/* Footer Actions */}
-                              <div className="pt-2.5 border-t border-[#E5DFD3] flex items-center justify-between gap-2">
+                              <div className="pt-2.5 border-t border-[#E5DFD3] flex flex-wrap items-center justify-between gap-2">
                                 <CustomSelect
-                                  className="w-auto"
+                                  className="w-auto min-w-0"
                                   triggerClassName={`h-7 px-2.5 py-1 rounded-lg text-[11px] font-bold border-0 ${meta.bg} ${meta.text}`}
                                   value={item.status}
                                   onChange={(val) => handleStatusChange(item.id, val)}
@@ -592,7 +594,7 @@ export default function Pesanan({
                                   }))}
                                 />
 
-                                <div className="flex items-center gap-1">
+                                <div className="flex items-center gap-1 shrink-0">
                                   <button
                                     type="button"
                                     title="Kirim Pesan WhatsApp"

@@ -164,12 +164,12 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
         title="Daftar Menu Warung"
         subtitle="Kelola foto hidangan, kategori, harga modal, harga jual, dan kuota porsi per dapur"
         actions={
-          <>
+          <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2">
             <div className="inline-flex items-center p-1 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3]">
               <button
                 type="button"
                 onClick={() => setViewMode('grid')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'grid'
                     ? 'bg-[#173D32] text-white shadow-xs'
                     : 'text-[#5C554C] hover:text-[#1E1B18]'
@@ -181,7 +181,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
                   viewMode === 'table'
                     ? 'bg-[#173D32] text-white shadow-xs'
                     : 'text-[#5C554C] hover:text-[#1E1B18]'
@@ -192,50 +192,52 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               </button>
             </div>
 
-            {selectedIds.length > 0 && can('delete') && (
-              <Button variant="destructive" onClick={() => setBulkDeleteOpen(true)}>
-                <Trash2 className="w-4 h-4" />
-                Hapus ({selectedIds.length})
-              </Button>
-            )}
-            {can('create') && (
-              <Button onClick={openCreate}>
-                <Plus className="w-4 h-4" />
-                Tambah Menu
-              </Button>
-            )}
-          </>
+            <div className="flex items-center gap-2">
+              {selectedIds.length > 0 && can('delete') && (
+                <Button variant="destructive" size="sm" className="h-9 sm:h-10 sm:px-4" onClick={() => setBulkDeleteOpen(true)}>
+                  <Trash2 className="w-4 h-4" />
+                  Hapus ({selectedIds.length})
+                </Button>
+              )}
+              {can('create') && (
+                <Button size="sm" className="h-9 sm:h-10 sm:px-4" onClick={openCreate}>
+                  <Plus className="w-4 h-4" />
+                  Tambah Menu
+                </Button>
+              )}
+            </div>
+          </div>
         }
       />
 
       {/* Filter Bar */}
-      <Card className="p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              applyFilters({ search });
-            }}
-            className="flex items-center gap-2 sm:w-80"
-          >
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
-              <Input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Cari nama menu..."
-                className="pl-9 h-9 text-xs"
-              />
-            </div>
-            <Button type="submit" variant="secondary" size="sm" className="h-9">
-              Cari
-            </Button>
-          </form>
+      <Card className="p-3.5 sm:p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-3">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            applyFilters({ search });
+          }}
+          className="flex items-center gap-2 w-full lg:w-80"
+        >
+          <div className="relative flex-1">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
+            <Input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Cari nama menu..."
+              className="pl-9 h-9 text-xs"
+            />
+          </div>
+          <Button type="submit" variant="secondary" size="sm" className="h-9 shrink-0">
+            Cari
+          </Button>
+        </form>
 
+        <div className="flex items-center justify-between sm:justify-end gap-2.5">
           {!isKasir && (
             <CustomSelect
-              className="sm:w-44"
+              className="flex-1 sm:flex-none sm:w-44"
               triggerClassName="h-9 text-xs"
               value={tokoId}
               onChange={(val) => {
@@ -248,25 +250,25 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               ]}
             />
           )}
-        </div>
 
-        <div className="flex items-center gap-2 text-xs font-medium text-[#5C554C]">
-          <span>Tampilkan</span>
-          <CustomSelect
-            className="w-20"
-            triggerClassName="h-9 text-xs"
-            value={String(perPage)}
-            onChange={(val) => {
-              const num = Number(val);
-              setPerPage(num);
-              applyFilters({ perPage: num });
-            }}
-            options={[10, 25, 50, 100].map((n) => ({
-              value: String(n),
-              label: String(n),
-            }))}
-          />
-          <span>menu</span>
+          <div className="flex items-center gap-1.5 text-xs font-medium text-[#5C554C] shrink-0">
+            <span className="hidden sm:inline">Tampilkan</span>
+            <CustomSelect
+              className="w-[70px]"
+              triggerClassName="h-9 text-xs"
+              value={String(perPage)}
+              onChange={(val) => {
+                const num = Number(val);
+                setPerPage(num);
+                applyFilters({ perPage: num });
+              }}
+              options={[10, 25, 50, 100].map((n) => ({
+                value: String(n),
+                label: String(n),
+              }))}
+            />
+            <span>menu</span>
+          </div>
         </div>
       </Card>
 
@@ -281,15 +283,15 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               </p>
             </Card>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
               {rows.map((item) => {
                 const margin = Number(item.harga_jual ?? 0) - Number(item.harga_beli ?? 0);
                 return (
                   <div
                     key={item.id}
-                    className="group rounded-2xl bg-white border border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)] hover:border-[#173D32]/40 overflow-hidden flex flex-col transition-all"
+                    className="group rounded-xl sm:rounded-2xl bg-white border border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)] hover:border-[#173D32]/40 overflow-hidden flex flex-col transition-all"
                   >
-                    <div className="relative aspect-[4/3] bg-[#F2EDE4] overflow-hidden flex items-center justify-center">
+                    <div className="relative aspect-square sm:aspect-[4/3] bg-[#F2EDE4] overflow-hidden flex items-center justify-center">
                       {item.gambar ? (
                         <img
                           src={`/storage/${item.gambar}`}
@@ -297,19 +299,19 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
-                        <div className="flex flex-col items-center gap-1.5 text-[#8A8176]">
-                          <UtensilsCrossed className="w-8 h-8 opacity-50" />
-                          <span className="text-[11px] font-medium">Belum ada foto</span>
+                        <div className="flex flex-col items-center gap-1 text-[#8A8176]">
+                          <UtensilsCrossed className="w-6 h-6 sm:w-8 sm:h-8 opacity-50" />
+                          <span className="hidden sm:inline text-[11px] font-medium">Belum ada foto</span>
                         </div>
                       )}
-                      <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-                        {item.kategori && (
+                      {item.kategori && (
+                        <div className="hidden sm:flex absolute top-3 left-3 flex-wrap gap-1.5">
                           <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#173D32] text-[11px] font-bold shadow-xs">
                             {item.kategori.nama_kategori}
                           </span>
-                        )}
-                      </div>
-                      <div className="absolute top-3 right-3">
+                        </div>
+                      )}
+                      <div className="absolute bottom-1.5 left-1.5 sm:bottom-auto sm:left-auto sm:top-3 sm:right-3">
                         <Badge
                           variant={
                             Number(item.stok_barang) > 10
@@ -318,34 +320,34 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                               ? 'warning'
                               : 'destructive'
                           }
-                          className="shadow-xs"
+                          className="shadow-xs text-[9px] sm:text-xs px-1.5 py-0.5 sm:px-2.5"
                         >
                           {formatNumber(item.stok_barang)} porsi
                         </Badge>
                       </div>
                     </div>
 
-                    <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                    <div className="p-2 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
                       <div>
-                        <p className="text-[11px] font-medium text-[#8A8176] truncate">
+                        <p className="hidden sm:block text-[11px] font-medium text-[#8A8176] truncate">
                           {item.toko?.nama_toko ?? '-'}
                         </p>
-                        <h3 className="text-base font-bold text-[#1E1B18] mt-1 line-clamp-2">
+                        <h3 className="text-xs sm:text-base font-bold text-[#1E1B18] sm:mt-1 line-clamp-2 leading-snug">
                           {item.nama_barang}
                         </h3>
                       </div>
 
-                      <div className="space-y-3">
-                        <div className="flex items-baseline justify-between pt-2 border-t border-[#E5DFD3]">
+                      <div className="space-y-2 sm:space-y-3">
+                        <div className="flex items-baseline justify-between pt-1.5 sm:pt-2 border-t border-[#E5DFD3]">
                           <div>
-                            <p className="text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
+                            <p className="hidden sm:block text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
                               Harga Jual
                             </p>
-                            <p className="text-base font-bold text-[#173D32] tabular-nums">
+                            <p className="text-xs sm:text-base font-bold text-[#173D32] tabular-nums">
                               {formatRupiah(item.harga_jual)}
                             </p>
                           </div>
-                          <div className="text-right">
+                          <div className="hidden sm:block text-right">
                             <p className="text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
                               Margin
                             </p>
@@ -355,16 +357,17 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                           </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1 sm:gap-1.5">
                           {can('view') && (
                             <Button
                               size="sm"
                               variant="outline"
                               onClick={() => setViewItem(item)}
-                              className="flex-1"
+                              title="Detail"
+                              className="flex-1 h-7 sm:h-8 px-1.5 sm:px-3"
                             >
-                              <Eye className="w-3.5 h-3.5" />
-                              Detail
+                              <Eye className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                              <span className="hidden sm:inline">Detail</span>
                             </Button>
                           )}
                           {can('edit') && (
@@ -372,10 +375,11 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                               size="sm"
                               variant="secondary"
                               onClick={() => openEdit(item)}
-                              className="flex-1"
+                              title="Edit"
+                              className="flex-1 h-7 sm:h-8 px-1.5 sm:px-3"
                             >
-                              <Pencil className="w-3.5 h-3.5" />
-                              Edit
+                              <Pencil className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+                              <span className="hidden sm:inline">Edit</span>
                             </Button>
                           )}
                           {can('delete') && (
@@ -384,8 +388,9 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                               variant="outline"
                               onClick={() => setDeleteTarget(item)}
                               title="Hapus Menu"
+                              className="flex-1 sm:flex-none h-7 sm:h-8 px-1.5 sm:px-2.5"
                             >
-                              <Trash2 className="w-3.5 h-3.5 text-[#B91C1C]" />
+                              <Trash2 className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#B91C1C]" />
                             </Button>
                           )}
                         </div>

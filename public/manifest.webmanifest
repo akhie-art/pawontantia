@@ -1,0 +1,26 @@
+{
+  "name": "Pawon Tantia — Warung & POS Portal",
+  "short_name": "Pawon Tantia",
+  "description": "Sistem manajemen warung, pesanan, dan kasir POS Pawon Tantia",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F7F4EE",
+  "theme_color": "#173D32",
+  "lang": "id",
+  "icons": [
+    {
+      "src": "/icons/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
