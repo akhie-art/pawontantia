@@ -44,7 +44,7 @@ export default function Login() {
         </div>
 
         <div className="relative z-10 max-w-md space-y-4">
-          <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#C8943A]">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-[0.14em] text-[#C8943A]">
             Warisan Rasa Nusantara
           </span>
           <h1
@@ -85,7 +85,7 @@ export default function Login() {
 
           <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-[0_8px_30px_rgba(30,27,24,0.06)] p-7 sm:p-9">
             <div className="mb-7">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B85C38]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B85C38]">
                 Akses Portal Staf
               </p>
               <h2
@@ -105,7 +105,7 @@ export default function Login() {
                   Email
                 </label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 text-[#8A8176] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Mail className="w-4 h-4 text-[#5C554C] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="email"
                     type="email"
@@ -113,7 +113,7 @@ export default function Login() {
                     required
                     value={data.email}
                     onChange={(e) => setData('email', e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 border border-[#E5DFD3] bg-[#FAF7F2]/60 rounded-xl text-sm text-[#1E1B18] placeholder:text-[#8A8176] focus:bg-white focus:ring-2 focus:ring-[#173D32]/15 focus:border-[#173D32] focus:outline-none transition-colors"
+                    className="w-full h-11 pl-10 pr-3.5 border border-[#E5DFD3] bg-[#FAF7F2]/60 rounded-xl text-sm text-[#1E1B18] placeholder:text-[#5C554C] focus:bg-white focus:ring-2 focus:ring-[#173D32]/15 focus:border-[#173D32] focus:outline-none transition-colors"
                     placeholder="nama@pawontantia.id"
                   />
                 </div>
@@ -127,7 +127,7 @@ export default function Login() {
                   Password
                 </label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 text-[#8A8176] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="w-4 h-4 text-[#5C554C] absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     id="password"
                     type="password"
@@ -135,7 +135,7 @@ export default function Login() {
                     required
                     value={data.password}
                     onChange={(e) => setData('password', e.target.value)}
-                    className="w-full h-11 pl-10 pr-3.5 border border-[#E5DFD3] bg-[#FAF7F2]/60 rounded-xl text-sm text-[#1E1B18] placeholder:text-[#8A8176] focus:bg-white focus:ring-2 focus:ring-[#173D32]/15 focus:border-[#173D32] focus:outline-none transition-colors"
+                    className="w-full h-11 pl-10 pr-3.5 border border-[#E5DFD3] bg-[#FAF7F2]/60 rounded-xl text-sm text-[#1E1B18] placeholder:text-[#5C554C] focus:bg-white focus:ring-2 focus:ring-[#173D32]/15 focus:border-[#173D32] focus:outline-none transition-colors"
                     placeholder="••••••••"
                   />
                 </div>

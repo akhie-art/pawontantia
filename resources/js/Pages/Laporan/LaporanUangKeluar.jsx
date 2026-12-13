@@ -31,7 +31,7 @@ export default function LaporanUangKeluar({ rows, summary, listToko, isKasir, fi
         <tbody className="divide-y divide-[#E5DFD3]">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={4} className="p-8 text-center text-[#8A8176]">
+              <td colSpan={4} className="p-8 text-center text-[#5C554C]">
                 Tidak ada data uang keluar pada periode ini.
               </td>
             </tr>
@@ -41,7 +41,7 @@ export default function LaporanUangKeluar({ rows, summary, listToko, isKasir, fi
                 <td className="p-4 font-semibold text-[#1E1B18]">{item.toko?.nama_toko ?? '-'}</td>
                 <td className="p-4 text-[#5C554C]">{item.keterangan}</td>
                 <td className="p-4 text-right font-bold text-rose-700">{formatRupiah(item.jumlah_keluar)}</td>
-                <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(item.created_at)}</td>
+                <td className="p-4 text-xs text-[#5C554C]">{formatDateTime(item.created_at)}</td>
               </tr>
             ))
           )}

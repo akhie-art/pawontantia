@@ -137,7 +137,7 @@ export default function CustomSelect({
                     aria-selected={isSelected}
                     onClick={() => handleSelect(opt.value)}
                     className={cn(
-                      'flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2 text-left text-xs sm:text-sm transition-colors cursor-pointer',
+                      'flex w-full items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-left text-sm transition-colors cursor-pointer',
                       isSelected
                         ? 'bg-[#E8F1ED] text-[#173D32] font-semibold'
                         : 'text-[#1E1B18] hover:bg-[#FAF7F2]'

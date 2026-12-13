@@ -220,7 +220,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
           className="flex items-center gap-2 w-full lg:w-80"
         >
           <div className="relative flex-1">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C554C]" />
             <Input
               type="text"
               value={search}
@@ -277,7 +277,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
         <div className="space-y-5">
           {rows.length === 0 ? (
             <Card className="p-12 text-center">
-              <UtensilsCrossed className="w-10 h-10 mx-auto mb-3 text-[#8A8176]/60" />
+              <UtensilsCrossed className="w-10 h-10 mx-auto mb-3 text-[#5C554C]/60" />
               <p className="text-sm font-semibold text-[#1E1B18]">
                 Belum ada menu warung terdaftar.
               </p>
@@ -299,14 +299,14 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
-                        <div className="flex flex-col items-center gap-1 text-[#8A8176]">
+                        <div className="flex flex-col items-center gap-1 text-[#5C554C]">
                           <UtensilsCrossed className="w-6 h-6 sm:w-8 sm:h-8 opacity-50" />
-                          <span className="hidden sm:inline text-[11px] font-medium">Belum ada foto</span>
+                          <span className="hidden sm:inline text-xs font-medium">Belum ada foto</span>
                         </div>
                       )}
                       {item.kategori && (
                         <div className="hidden sm:flex absolute top-3 left-3 flex-wrap gap-1.5">
-                          <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#173D32] text-[11px] font-bold shadow-xs">
+                          <span className="px-2.5 py-1 rounded-full bg-white/95 text-[#173D32] text-xs font-bold shadow-xs">
                             {item.kategori.nama_kategori}
                           </span>
                         </div>
@@ -329,7 +329,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
 
                     <div className="p-2 sm:p-4 flex-1 flex flex-col justify-between gap-2 sm:gap-3">
                       <div>
-                        <p className="hidden sm:block text-[11px] font-medium text-[#8A8176] truncate">
+                        <p className="hidden sm:block text-xs font-medium text-[#5C554C] truncate">
                           {item.toko?.nama_toko ?? '-'}
                         </p>
                         <h3 className="text-xs sm:text-base font-bold text-[#1E1B18] sm:mt-1 line-clamp-2 leading-snug">
@@ -340,7 +340,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                       <div className="space-y-2 sm:space-y-3">
                         <div className="flex items-baseline justify-between pt-1.5 sm:pt-2 border-t border-[#E5DFD3]">
                           <div>
-                            <p className="hidden sm:block text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
+                            <p className="hidden sm:block text-xs uppercase tracking-wider text-[#5C554C] font-semibold">
                               Harga Jual
                             </p>
                             <p className="text-xs sm:text-base font-bold text-[#173D32] tabular-nums">
@@ -348,7 +348,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                             </p>
                           </div>
                           <div className="hidden sm:block text-right">
-                            <p className="text-[10px] uppercase tracking-wider text-[#8A8176] font-semibold">
+                            <p className="text-xs uppercase tracking-wider text-[#5C554C] font-semibold">
                               Margin
                             </p>
                             <p className="text-xs font-bold text-[#B85C38] tabular-nums">
@@ -411,7 +411,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[#E5DFD3]">
-              <thead className="bg-[#F2EDE4] text-[11px] font-bold text-[#5C554C] uppercase tracking-wider">
+              <thead className="bg-[#F2EDE4] text-xs font-bold text-[#5C554C] uppercase tracking-wider">
                 <tr>
                   <th className="p-4 w-10">
                     <input
@@ -454,8 +454,8 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               <tbody className="divide-y divide-[#E5DFD3] text-sm">
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-10 text-center text-[#8A8176]">
-                      <UtensilsCrossed className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/50" />
+                    <td colSpan={7} className="p-10 text-center text-[#5C554C]">
+                      <UtensilsCrossed className="w-8 h-8 mx-auto mb-2 text-[#5C554C]/50" />
                       Belum ada menu warung terdaftar.
                     </td>
                   </tr>
@@ -485,7 +485,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                               className="w-11 h-11 rounded-xl object-cover border border-[#E5DFD3] shrink-0"
                             />
                           ) : (
-                            <div className="w-11 h-11 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3] flex items-center justify-center text-[#8A8176] shrink-0">
+                            <div className="w-11 h-11 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3] flex items-center justify-center text-[#5C554C] shrink-0">
                               <UtensilsCrossed className="w-4 h-4" />
                             </div>
                           )}
@@ -608,7 +608,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
 
           <div>
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
-              Foto Menu <span className="normal-case font-normal text-[#8A8176]">(Opsional, maks. 2 MB)</span>
+              Foto Menu <span className="normal-case font-normal text-[#5C554C]">(Opsional, maks. 2 MB)</span>
             </label>
             <div className="flex items-center gap-4 p-3 rounded-xl bg-[#FAF7F2] border border-[#E5DFD3]">
               {previewUrl ? (
@@ -618,7 +618,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                   className="w-16 h-16 rounded-xl object-cover border border-[#E5DFD3] shrink-0"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-xl bg-white border border-dashed border-[#D4CBB8] flex items-center justify-center text-[#8A8176] shrink-0">
+                <div className="w-16 h-16 rounded-xl bg-white border border-dashed border-[#D4CBB8] flex items-center justify-center text-[#5C554C] shrink-0">
                   <ImagePlus className="w-6 h-6" />
                 </div>
               )}
@@ -710,27 +710,27 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
             )}
             <div className="grid grid-cols-2 gap-4 bg-[#FAF7F2] p-5 rounded-2xl border border-[#E5DFD3]">
               <div className="col-span-2">
-                <p className="text-[#8A8176] text-xs">Nama Menu</p>
+                <p className="text-[#5C554C] text-xs">Nama Menu</p>
                 <p className="font-bold text-[#1E1B18] text-base mt-0.5">{viewItem.nama_barang}</p>
               </div>
               <div>
-                <p className="text-[#8A8176] text-xs">Kategori</p>
+                <p className="text-[#5C554C] text-xs">Kategori</p>
                 <p className="font-bold text-[#1E1B18] mt-0.5">{viewItem.kategori?.nama_kategori ?? '-'}</p>
               </div>
               <div>
-                <p className="text-[#8A8176] text-xs">Cabang / Dapur</p>
+                <p className="text-[#5C554C] text-xs">Cabang / Dapur</p>
                 <p className="font-bold text-[#1E1B18] mt-0.5">{viewItem.toko?.nama_toko ?? '-'}</p>
               </div>
               <div>
-                <p className="text-[#8A8176] text-xs">Harga Modal</p>
+                <p className="text-[#5C554C] text-xs">Harga Modal</p>
                 <p className="font-semibold text-[#5C554C] mt-0.5 tabular-nums">{formatRupiah(viewItem.harga_beli)}</p>
               </div>
               <div>
-                <p className="text-[#8A8176] text-xs">Harga Jual</p>
+                <p className="text-[#5C554C] text-xs">Harga Jual</p>
                 <p className="font-bold text-[#173D32] mt-0.5 tabular-nums">{formatRupiah(viewItem.harga_jual)}</p>
               </div>
               <div>
-                <p className="text-[#8A8176] text-xs">Kuota Porsi Tersedia</p>
+                <p className="text-[#5C554C] text-xs">Kuota Porsi Tersedia</p>
                 <p className="font-bold text-[#B85C38] mt-0.5 tabular-nums">{formatNumber(viewItem.stok_barang)} porsi</p>
               </div>
             </div>

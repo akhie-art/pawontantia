@@ -125,7 +125,7 @@ export default function Kategori({ kategoris, filters }) {
             className="flex items-center gap-2 sm:w-80"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C554C]" />
               <Input
                 type="text"
                 value={search}
@@ -164,7 +164,7 @@ export default function Kategori({ kategoris, filters }) {
               {rows.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="p-10 text-center text-[#5C554C]">
-                    <Tag className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/50" />
+                    <Tag className="w-8 h-8 mx-auto mb-2 text-[#5C554C]/50" />
                     Belum ada kategori menu warung.
                   </td>
                 </tr>
@@ -258,7 +258,7 @@ export default function Kategori({ kategoris, filters }) {
 
           <div>
             <label className="block text-sm font-medium text-[#1E1B18] mb-1">
-              Keterangan <span className="text-xs text-[#8A8176]">(Opsional)</span>
+              Keterangan <span className="text-xs text-[#5C554C]">(Opsional)</span>
             </label>
             <Input
               type="text"

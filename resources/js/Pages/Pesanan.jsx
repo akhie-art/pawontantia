@@ -365,7 +365,7 @@ export default function Pesanan({
             className="flex items-center gap-2 w-full sm:w-72"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#5C554C]" />
               <Input
                 type="text"
                 value={search}
@@ -402,11 +402,11 @@ export default function Pesanan({
         <div className="space-y-5">
           {rows.length === 0 ? (
             <Card className="p-12 text-center">
-              <ClipboardList className="w-10 h-10 mx-auto mb-3 text-[#8A8176]/60" />
+              <ClipboardList className="w-10 h-10 mx-auto mb-3 text-[#5C554C]/60" />
               <p className="text-sm font-semibold text-[#1E1B18]">
                 Belum ada pesanan warung
               </p>
-              <p className="text-xs text-[#8A8176] mt-1">
+              <p className="text-xs text-[#5C554C] mt-1">
                 Pesanan dari landing page atau input manual akan muncul di papan ini.
               </p>
             </Card>
@@ -462,7 +462,7 @@ export default function Pesanan({
                           className={`rounded-xl border border-dashed p-5 text-center text-xs transition-colors ${
                             isDropTarget
                               ? 'border-[#173D32] text-[#173D32] bg-white/70 font-semibold'
-                              : 'border-[#D4CBB8] text-[#8A8176]'
+                              : 'border-[#D4CBB8] text-[#5C554C]'
                           }`}
                         >
                           {isDropTarget ? `Lepaskan untuk pindah ke ${meta.label}` : 'Tidak ada pesanan'}
@@ -496,11 +496,11 @@ export default function Pesanan({
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-1.5 min-w-0">
                                   <GripVertical
-                                    className="w-3.5 h-3.5 text-[#8A8176]/60 group-hover:text-[#5C554C] shrink-0 transition-colors"
+                                    className="w-3.5 h-3.5 text-[#5C554C]/60 group-hover:text-[#5C554C] shrink-0 transition-colors"
                                     aria-hidden="true"
                                   />
                                   <span
-                                    className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E5DFD3] text-[10px] font-bold text-[#B85C38] truncate"
+                                    className="px-2 py-0.5 rounded-md bg-[#FAF7F2] border border-[#E5DFD3] text-xs font-bold text-[#B85C38] truncate"
                                     style={{ fontFamily: "'Spline Sans Mono', monospace" }}
                                   >
                                     {item.kode_pesanan}
@@ -517,22 +517,22 @@ export default function Pesanan({
                                   {item.nama_pelanggan}
                                 </h4>
 
-                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5C554C]">
+                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#5C554C]">
                                   <span className="inline-flex items-center gap-1 font-medium">
                                     <Calendar className="w-3 h-3 text-[#B85C38] shrink-0" />
                                     {formatDate(item.tanggal_acara)}
                                   </span>
                                   {item.no_telepon && (
                                     <span className="inline-flex items-center gap-1 tabular-nums">
-                                      <Phone className="w-3 h-3 text-[#8A8176] shrink-0" />
+                                      <Phone className="w-3 h-3 text-[#5C554C] shrink-0" />
                                       {item.no_telepon}
                                     </span>
                                   )}
                                 </div>
 
                                 {item.alamat_pengiriman && (
-                                  <p className="flex items-start gap-1 text-[11px] text-[#8A8176] leading-snug">
-                                    <MapPin className="w-3 h-3 text-[#8A8176] shrink-0 mt-0.5" />
+                                  <p className="flex items-start gap-1 text-xs text-[#5C554C] leading-snug">
+                                    <MapPin className="w-3 h-3 text-[#5C554C] shrink-0 mt-0.5" />
                                     <span className="line-clamp-2">{item.alamat_pengiriman}</span>
                                   </p>
                                 )}
@@ -541,7 +541,7 @@ export default function Pesanan({
                               {/* Separate Menu Dipesan Section */}
                               {menuItems.length > 0 && (
                                 <div className="rounded-xl bg-[#FAF7F2] border border-[#E5DFD3] p-2.5 space-y-1.5">
-                                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#173D32] flex items-center gap-1">
+                                  <p className="text-xs font-bold uppercase tracking-wider text-[#173D32] flex items-center gap-1">
                                     <UtensilsCrossed className="w-3 h-3 text-[#B85C38]" />
                                     Menu Dipesan
                                   </p>
@@ -557,7 +557,7 @@ export default function Pesanan({
                                           </span>{' '}
                                           {m.nama}
                                         </span>
-                                        <span className="text-[11px] font-semibold text-[#5C554C] tabular-nums shrink-0">
+                                        <span className="text-xs font-semibold text-[#5C554C] tabular-nums shrink-0">
                                           {m.subtotal != null
                                             ? formatRupiah(m.subtotal)
                                             : m.subtotalText ?? ''}
@@ -570,8 +570,8 @@ export default function Pesanan({
 
                               {/* Separate Customer Note Section */}
                               {note && (
-                                <div className="bg-[#FDF6E7]/70 border-l-2 border-[#C8943A] rounded-r-lg px-2.5 py-2 text-[11px] text-[#5C554C]">
-                                  <span className="block text-[10px] font-bold uppercase tracking-wider text-[#9A6B16] mb-0.5">
+                                <div className="bg-[#FDF6E7]/70 border-l-2 border-[#C8943A] rounded-r-lg px-2.5 py-2 text-xs text-[#5C554C]">
+                                  <span className="block text-xs font-bold uppercase tracking-wider text-[#9A6B16] mb-0.5">
                                     Catatan
                                   </span>
                                   <p className="leading-relaxed line-clamp-3 whitespace-pre-line">
@@ -584,7 +584,7 @@ export default function Pesanan({
                               <div className="pt-2.5 border-t border-[#E5DFD3] flex flex-wrap items-center justify-between gap-2">
                                 <CustomSelect
                                   className="w-auto min-w-0"
-                                  triggerClassName={`h-7 px-2.5 py-1 rounded-lg text-[11px] font-bold border-0 ${meta.bg} ${meta.text}`}
+                                  triggerClassName={`h-7 px-2.5 py-1 rounded-lg text-xs font-bold border-0 ${meta.bg} ${meta.text}`}
                                   value={item.status}
                                   onChange={(val) => handleStatusChange(item.id, val)}
                                   options={Object.entries(STATUS_META).map(([k, m]) => ({
@@ -652,7 +652,7 @@ export default function Pesanan({
                       <p className="text-xs font-bold text-[#1E1B18] truncate">
                         {item.kode_pesanan} • {item.nama_pelanggan}
                       </p>
-                      <p className="text-[11px] text-[#8A8176]">
+                      <p className="text-xs text-[#5C554C]">
                         {formatDate(item.tanggal_acara)} • {formatRupiah(item.total_harga)}
                       </p>
                     </div>
@@ -689,7 +689,7 @@ export default function Pesanan({
         <Card className="overflow-hidden">
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-[#E5DFD3]">
-              <thead className="bg-[#F2EDE4] text-[11px] font-bold text-[#5C554C] uppercase tracking-wider">
+              <thead className="bg-[#F2EDE4] text-xs font-bold text-[#5C554C] uppercase tracking-wider">
                 <tr>
                   <th className="p-4 w-10">
                     <input
@@ -713,8 +713,8 @@ export default function Pesanan({
               <tbody className="divide-y divide-[#E5DFD3] text-sm">
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="p-10 text-center text-[#8A8176]">
-                      <ClipboardList className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/50" />
+                    <td colSpan={8} className="p-10 text-center text-[#5C554C]">
+                      <ClipboardList className="w-8 h-8 mx-auto mb-2 text-[#5C554C]/50" />
                       Belum ada pesanan warung ditemukan.
                     </td>
                   </tr>
@@ -746,7 +746,7 @@ export default function Pesanan({
                         <td className="p-4">
                           <p className="font-semibold text-[#1E1B18]">{item.nama_pelanggan}</p>
                           {item.no_telepon && (
-                            <p className="text-xs text-[#8A8176]">{item.no_telepon}</p>
+                            <p className="text-xs text-[#5C554C]">{item.no_telepon}</p>
                           )}
                         </td>
                         <td className="p-4 text-[#1E1B18]">

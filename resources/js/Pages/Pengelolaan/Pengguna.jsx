@@ -134,7 +134,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
             className="flex items-center gap-2 w-full sm:w-80"
           >
             <div className="relative flex-1">
-              <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#8A8176]"></i>
+              <i className="bi bi-search absolute left-3 top-1/2 -translate-y-1/2 text-[#5C554C]"></i>
               <input
                 type="text"
                 value={search}
@@ -194,7 +194,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
             <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#8A8176]">
+                  <td colSpan={6} className="p-8 text-center text-[#5C554C]">
                     Tidak ada data pengguna ditemukan.
                   </td>
                 </tr>
@@ -319,7 +319,7 @@ export default function Pengguna({ users, listToko = [], filters }) {
 
           <div>
             <label className="block text-sm font-medium text-[#5C554C] mb-1">
-              Password {editing && <span className="text-xs text-[#8A8176]">(kosongkan jika tidak diubah)</span>}
+              Password {editing && <span className="text-xs text-[#5C554C]">(kosongkan jika tidak diubah)</span>}
             </label>
             <input
               type="password"

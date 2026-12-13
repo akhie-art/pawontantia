@@ -39,7 +39,7 @@ export default function Modal({
             <button
               type="button"
               onClick={onClose}
-              className="p-1.5 rounded-xl text-[#8A8176] hover:bg-[#F2EDE4] hover:text-[#1E1B18] cursor-pointer transition-colors"
+              className="p-1.5 rounded-xl text-[#5C554C] hover:bg-[#F2EDE4] hover:text-[#1E1B18] cursor-pointer transition-colors"
               aria-label="Tutup"
             >
               <X className="w-4 h-4" />
@@ -62,7 +62,7 @@ export default function Modal({
       >
         <div className="flex items-center justify-between px-6 py-5 border-b border-[#E5DFD3] bg-[#FAF7F2] shrink-0">
           <div>
-            <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B85C38]">
+            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B85C38]">
               Pawon Tantia Studio
             </p>
             <h3

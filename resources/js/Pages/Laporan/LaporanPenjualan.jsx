@@ -36,7 +36,7 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
         <tbody className="divide-y divide-[#E5DFD3]">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={7} className="p-8 text-center text-[#8A8176]">
+              <td colSpan={7} className="p-8 text-center text-[#5C554C]">
                 Tidak ada data penjualan pada periode ini.
               </td>
             </tr>
@@ -49,7 +49,7 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
                 <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
                 <td className="p-4 text-right">{formatNumber(item.jumlah_barang)}</td>
                 <td className="p-4 text-right font-bold text-[#1E1B18]">{formatRupiah(item.total_harga)}</td>
-                <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(item.created_at)}</td>
+                <td className="p-4 text-xs text-[#5C554C]">{formatDateTime(item.created_at)}</td>
               </tr>
             ))
           )}

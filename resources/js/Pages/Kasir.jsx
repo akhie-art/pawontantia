@@ -379,11 +379,11 @@ export default function Kasir({
               >
                 Pawon Tantia
               </span>
-              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#E8F1ED] text-[#173D32] text-[10px] font-bold uppercase tracking-wider">
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-md bg-[#E8F1ED] text-[#173D32] text-xs font-bold uppercase tracking-wider">
                 POS
               </span>
             </div>
-            <p className="text-[11px] text-[#8A8176] mt-0.5 truncate">
+            <p className="text-xs text-[#5C554C] mt-0.5 truncate">
               {activeToko?.nama_toko ?? 'Dapur Utama'}
             </p>
           </div>
@@ -395,21 +395,21 @@ export default function Kasir({
           role="search"
           className="hidden md:flex items-center flex-1 max-w-md h-10 bg-[#FAF7F2] border border-[#E5DFD3] rounded-xl px-3.5 focus-within:bg-white focus-within:border-[#173D32] focus-within:ring-2 focus-within:ring-[#173D32]/10 transition-all"
         >
-          <Search className="w-4 h-4 text-[#8A8176] mr-2.5 shrink-0" />
+          <Search className="w-4 h-4 text-[#5C554C] mr-2.5 shrink-0" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             aria-label="Cari menu atau scan kode"
             placeholder="Cari menu atau scan kode..."
-            className="w-full bg-transparent border-0 p-0 text-sm text-[#1E1B18] placeholder:text-[#8A8176] focus:outline-none focus:ring-0"
+            className="w-full bg-transparent border-0 p-0 text-sm text-[#1E1B18] placeholder:text-[#5C554C] focus:outline-none focus:ring-0"
             autoFocus
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
-              className="p-0.5 text-[#8A8176] hover:text-[#1E1B18] cursor-pointer"
+              className="p-0.5 text-[#5C554C] hover:text-[#1E1B18] cursor-pointer"
               aria-label="Bersihkan pencarian"
             >
               <X className="w-3.5 h-3.5" />
@@ -484,19 +484,19 @@ export default function Kasir({
             role="search"
             className="flex md:hidden items-center h-10 bg-white border border-[#E5DFD3] rounded-xl px-3.5 focus-within:border-[#173D32]"
           >
-            <Search className="w-4 h-4 text-[#8A8176] mr-2.5 shrink-0" />
+            <Search className="w-4 h-4 text-[#5C554C] mr-2.5 shrink-0" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari menu atau scan kode..."
-              className="w-full bg-transparent border-0 p-0 text-sm text-[#1E1B18] placeholder:text-[#8A8176] focus:outline-none"
+              className="w-full bg-transparent border-0 p-0 text-sm text-[#1E1B18] placeholder:text-[#5C554C] focus:outline-none"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch('')}
-                className="p-0.5 text-[#8A8176]"
+                className="p-0.5 text-[#5C554C]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -538,7 +538,7 @@ export default function Kasir({
                 >
                   <span>{cat.name}</span>
                   <span
-                    className={`px-1.5 py-0.5 rounded-full text-[10px] tabular-nums ${
+                    className={`px-1.5 py-0.5 rounded-full text-xs tabular-nums ${
                       isSelected
                         ? 'bg-white/20 text-white'
                         : 'bg-[#F2EDE4] text-[#5C554C]'
@@ -554,11 +554,11 @@ export default function Kasir({
           {/* Clean Product Grid */}
           {filteredBarang.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center py-16 bg-white rounded-2xl border border-[#E5DFD3] text-center px-6">
-              <UtensilsCrossed className="w-10 h-10 text-[#8A8176]/50 mb-3" />
+              <UtensilsCrossed className="w-10 h-10 text-[#5C554C]/50 mb-3" />
               <p className="text-sm font-semibold text-[#1E1B18]">
                 Menu tidak ditemukan
               </p>
-              <p className="text-xs text-[#8A8176] mt-1">
+              <p className="text-xs text-[#5C554C] mt-1">
                 Coba kata kunci lain atau pilih kategori lainnya.
               </p>
             </div>
@@ -591,7 +591,7 @@ export default function Kasir({
                           className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
                         />
                       ) : (
-                        <UtensilsCrossed className="w-7 h-7 text-[#8A8176]/40" />
+                        <UtensilsCrossed className="w-7 h-7 text-[#5C554C]/40" />
                       )}
 
                       {qty > 0 && (
@@ -604,7 +604,7 @@ export default function Kasir({
                       )}
 
                       <span
-                        className={`absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-semibold backdrop-blur-sm tabular-nums ${
+                        className={`absolute bottom-2 left-2 px-2 py-0.5 rounded-md text-xs font-semibold backdrop-blur-sm tabular-nums ${
                           isLow
                             ? 'bg-[#FAEDE7]/95 text-[#B85C38]'
                             : 'bg-white/90 text-[#5C554C]'
@@ -616,7 +616,7 @@ export default function Kasir({
 
                     {/* Content */}
                     <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
-                      <h3 className="text-[13px] sm:text-sm font-semibold text-[#1E1B18] leading-snug line-clamp-2">
+                      <h3 className="text-sm sm:text-sm font-semibold text-[#1E1B18] leading-snug line-clamp-2">
                         {barang.nama_barang}
                       </h3>
 
@@ -683,7 +683,7 @@ export default function Kasir({
                 Ringkasan Pesanan
               </h2>
               <span
-                className="px-2 py-0.5 rounded-full bg-[#F2EDE4] text-[#173D32] text-[11px] font-bold tabular-nums"
+                className="px-2 py-0.5 rounded-full bg-[#F2EDE4] text-[#173D32] text-xs font-bold tabular-nums"
                 style={{ fontFamily: "'Spline Sans Mono', monospace" }}
               >
                 {totalQty}
@@ -694,7 +694,7 @@ export default function Kasir({
               <button
                 type="button"
                 onClick={() => setCart([])}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#8A8176] hover:text-[#B91C1C] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#5C554C] hover:text-[#B91C1C] transition-colors cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 Kosongkan
@@ -705,7 +705,7 @@ export default function Kasir({
           {/* Compact Customer & Discount Row */}
           <div className="px-5 py-3 border-b border-[#E5DFD3] bg-[#FAF7F2] grid grid-cols-2 gap-2.5 shrink-0">
             <div className="relative">
-              <User className="w-3.5 h-3.5 text-[#8A8176] absolute left-3 top-1/2 -translate-y-1/2" />
+              <User className="w-3.5 h-3.5 text-[#5C554C] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={form.data.nama_pelanggan}
@@ -717,7 +717,7 @@ export default function Kasir({
               />
             </div>
             <div className="relative">
-              <Tag className="w-3.5 h-3.5 text-[#8A8176] absolute left-3 top-1/2 -translate-y-1/2 z-10" />
+              <Tag className="w-3.5 h-3.5 text-[#5C554C] absolute left-3 top-1/2 -translate-y-1/2 z-10" />
               <CurrencyInput
                 showPrefix={false}
                 value={form.data.diskon}
@@ -733,13 +733,13 @@ export default function Kasir({
           <div className="flex-1 min-h-0 overflow-y-auto px-5 py-3">
             {cart.length === 0 ? (
               <div className="h-full min-h-[180px] flex flex-col items-center justify-center text-center px-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#F7F4EE] border border-[#E5DFD3] flex items-center justify-center text-[#8A8176] mb-3">
+                <div className="w-12 h-12 rounded-2xl bg-[#F7F4EE] border border-[#E5DFD3] flex items-center justify-center text-[#5C554C] mb-3">
                   <ShoppingBag className="w-5 h-5" />
                 </div>
                 <p className="text-sm font-semibold text-[#1E1B18]">
                   Keranjang masih kosong
                 </p>
-                <p className="text-xs text-[#8A8176] mt-1 max-w-[220px]">
+                <p className="text-xs text-[#5C554C] mt-1 max-w-[220px]">
                   Klik kartu menu di sebelah kiri untuk menambahkan ke pesanan.
                 </p>
               </div>
@@ -754,7 +754,7 @@ export default function Kasir({
                       <p className="text-sm font-semibold text-[#1E1B18] truncate">
                         {item.nama_barang}
                       </p>
-                      <p className="text-[11px] text-[#8A8176] tabular-nums mt-0.5">
+                      <p className="text-xs text-[#5C554C] tabular-nums mt-0.5">
                         {formatRupiah(item.harga_jual)} × {item.qty}
                       </p>
                     </div>
@@ -794,7 +794,7 @@ export default function Kasir({
                         type="button"
                         onClick={() => updateCartQty(item.id, -item.qty)}
                         title="Hapus item"
-                        className="p-1 rounded-md text-[#8A8176] hover:text-[#B91C1C] hover:bg-[#FEE2E2]/50 transition-colors cursor-pointer"
+                        className="p-1 rounded-md text-[#5C554C] hover:text-[#B91C1C] hover:bg-[#FEE2E2]/50 transition-colors cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -888,7 +888,7 @@ export default function Kasir({
                         key={preset.label}
                         type="button"
                         onClick={() => form.setData('uang_customer', String(preset.val))}
-                        className="py-1.5 rounded-lg bg-white border border-[#E5DFD3] hover:border-[#173D32] hover:text-[#173D32] text-[11px] font-semibold text-[#5C554C] transition-colors cursor-pointer"
+                        className="py-1.5 rounded-lg bg-white border border-[#E5DFD3] hover:border-[#173D32] hover:text-[#173D32] text-xs font-semibold text-[#5C554C] transition-colors cursor-pointer"
                       >
                         {preset.label}
                       </button>
@@ -975,7 +975,7 @@ export default function Kasir({
             <div className="overflow-x-auto border-b border-dashed border-[#E5DFD3] pb-3">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="text-[11px] uppercase text-[#5C554C] border-b border-[#E5DFD3]">
+                  <tr className="text-xs uppercase text-[#5C554C] border-b border-[#E5DFD3]">
                     <th className="py-1.5 font-semibold">Menu</th>
                     <th className="py-1.5 font-semibold text-center">Qty</th>
                     <th className="py-1.5 font-semibold text-right">Harga</th>
@@ -1038,9 +1038,8 @@ export default function Kasir({
               </div>
             </div>
 
-            <div className="text-center text-[11px] text-[#8A8176] pt-2 border-t border-dashed border-[#E5DFD3]">
+            <div className="text-center text-xs text-[#5C554C] pt-2 border-t border-dashed border-[#E5DFD3]">
               <p>Terima kasih telah memesan di Pawon Tantia</p>
-              <p>@pawon_tantia</p>
             </div>
 
             {printerStatus && (
@@ -1086,7 +1085,7 @@ export default function Kasir({
                 <p className="text-sm font-bold text-[#1E1B18] truncate">
                   {savedPrinter.name}
                 </p>
-                <p className="text-[11px] text-[#5C554C]">
+                <p className="text-xs text-[#5C554C]">
                   Status: {isPrinterConnected ? 'Terhubung' : 'Siap disambungkan'}
                 </p>
               </div>
@@ -1107,7 +1106,7 @@ export default function Kasir({
               Sandingkan printer thermal Bluetooth (58mm/80mm). Data perangkat disimpan di browser (
               <code className="font-mono">localStorage</code>).
             </p>
-            <p className="text-[11px] text-[#8A8176]">
+            <p className="text-xs text-[#5C554C]">
               Tips Chrome: Agar tersambung otomatis tanpa pilih ulang setelah refresh halaman, aktifkan{' '}
               <code className="font-mono text-[#173D32]">
                 chrome://flags/#enable-web-bluetooth-new-permissions-backend

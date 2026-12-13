@@ -855,6 +855,77 @@ export default function Landing({ menus = [], categories = [], tokos = [] }) {
             </div>
           </div>
         </section>
+
+        {/* SECTION 7B: LOKASI & PETA */}
+        <section id="lokasi" className="pb-16 lg:pb-24 px-6 lg:px-8">
+          <div className="max-w-7xl mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch rounded-2xl bg-surface-container-low border border-outline-variant p-6 lg:p-10">
+              <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+                <div className="flex flex-col gap-3">
+                  <span className="text-xs font-semibold uppercase tracking-widest text-secondary">
+                    LOKASI KAMI
+                  </span>
+                  <h2 className="font-headline text-2xl lg:text-3xl font-bold text-on-surface text-balance">
+                    Kunjungi Warung Pawon Tantia
+                  </h2>
+                  <p className="text-sm lg:text-base text-on-surface-variant text-pretty">
+                    Kami siap menyambut Anda dengan hidangan hangat khas Nusantara langsung dari dapur kami.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-4 border-t border-outline-variant pt-5">
+                  <div className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-primary mt-0.5" aria-hidden="true">
+                      location_on
+                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-sm font-semibold text-on-surface">Alamat</span>
+                      <span className="text-sm text-on-surface-variant">
+                        Jl. Nusa Indah RT 03 / RW 02, Kunden Timur, Wirosari, Kabupaten Grobogan, Jawa Tengah 58192
+                      </span>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <span className="material-symbols-outlined text-primary mt-0.5" aria-hidden="true">
+                      schedule
+                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-sm font-semibold text-on-surface">Jam Buka</span>
+                      <span className="text-sm text-on-surface-variant">
+                        Setiap Hari: 11.00 – 22.00 WIB
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <a
+                    href="https://maps.app.goo.gl/bYf2D6f8cysct94f9?g_st=awb"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-on-primary text-sm font-semibold hover:bg-secondary transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-base" aria-hidden="true">
+                      directions
+                    </span>
+                    <span>Buka di Google Maps</span>
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 min-h-[300px] lg:min-h-[360px] rounded-xl overflow-hidden border border-outline-variant bg-surface">
+                <iframe
+                  title="Lokasi Warung Pawon Tantia"
+                  src="https://www.google.com/maps?q=-7.0797358,111.0813347&z=16&output=embed"
+                  className="w-full h-full min-h-[300px] lg:min-h-[360px] border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                />
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* SECTION 8: FOOTER */}

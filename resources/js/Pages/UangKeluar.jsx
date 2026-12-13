@@ -188,7 +188,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
             <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="p-8 text-center text-[#8A8176]">
+                  <td colSpan={6} className="p-8 text-center text-[#5C554C]">
                     Tidak ada data uang keluar.
                   </td>
                 </tr>
@@ -216,7 +216,7 @@ export default function UangKeluar({ uangKeluars, listToko = [], isKasir, filter
                     <td className="p-4 text-right font-bold text-rose-700">
                       {formatRupiah(item.jumlah_keluar)}
                     </td>
-                    <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(item.created_at)}</td>
+                    <td className="p-4 text-xs text-[#5C554C]">{formatDateTime(item.created_at)}</td>
                     <td className="p-4 text-right space-x-2">
                       {can('edit') && (
                         <button

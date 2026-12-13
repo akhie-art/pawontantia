@@ -109,8 +109,8 @@ export default function ReportLayout({
               }`}
             >
               <p
-                className={`text-[11px] font-bold uppercase tracking-[0.12em] ${
-                  i === 0 ? 'text-[#C8943A]' : 'text-[#8A8176]'
+                className={`text-xs font-bold uppercase tracking-[0.12em] ${
+                  i === 0 ? 'text-[#C8943A]' : 'text-[#5C554C]'
                 }`}
               >
                 {card.label}
@@ -137,7 +137,7 @@ export default function ReportLayout({
             className={`flex items-center gap-2 ${showDateRange ? 'lg:col-span-2' : 'lg:col-span-4'}`}
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-[#8A8176] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#5C554C] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={search}

@@ -84,7 +84,7 @@ function SidebarItem({ item, isActive, collapsed, onShowTip, onHideTip, onMobile
           active ? 'text-[#B85C38]' : 'text-[#A8C4B9] group-hover:text-white'
         }`}
       />
-      <span className={`text-sm ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
+      <span className={`text-[15px] ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
         {item.name}
       </span>
     </Link>
@@ -138,7 +138,7 @@ function SidebarGroup({
               groupActive ? 'text-[#C8943A]' : 'text-[#A8C4B9] group-hover:text-white'
             }`}
           />
-          <span className={`text-sm ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
+          <span className={`text-[15px] ml-3 truncate ${collapsed ? 'lg:hidden' : ''}`}>
             {group.name}
           </span>
         </span>
@@ -159,7 +159,7 @@ function SidebarGroup({
                 key={item.name}
                 href={item.href}
                 onClick={onMobileSelect}
-                className={`flex items-center px-3 py-2 rounded-xl text-[13px] transition-all duration-150 ${
+                className={`flex items-center px-3 py-2 rounded-xl text-sm transition-all duration-150 ${
                   active ? ACTIVE : 'text-[#C6D9D1] hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -240,7 +240,7 @@ function FlashToasts() {
               onClick={() =>
                 setItems((prev) => prev.filter((x) => x.id !== it.id))
               }
-              className="p-1 rounded-lg text-[#8A8176] hover:bg-[#F2EDE4] hover:text-[#1E1B18] cursor-pointer"
+              className="p-1 rounded-lg text-[#5C554C] hover:bg-[#F2EDE4] hover:text-[#1E1B18] cursor-pointer"
               aria-label="Tutup"
             >
               <X className="w-4 h-4" />
@@ -354,7 +354,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
                 >
                   Pawon Tantia
                 </span>
-                <span className="text-[11px] font-medium text-[#C8943A] leading-tight truncate">
+                <span className="text-xs font-medium text-[#C8943A] leading-tight truncate">
                   {tokoName || 'Culinary Studio'}
                 </span>
               </div>
@@ -372,7 +372,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
           {/* Navigation */}
           <nav className="p-3 space-y-1.5">
             {!collapsed && (
-              <p className="px-3.5 pt-2 pb-1 text-[10px] font-bold uppercase tracking-[0.16em] text-[#88A99B]">
+              <p className="px-3.5 pt-2 pb-1 text-xs font-bold uppercase tracking-[0.16em] text-[#88A99B]">
                 Menu Portal
               </p>
             )}
@@ -481,13 +481,13 @@ export default function AppLayout({ children, title, breadcrumb }) {
             </button>
 
             <div className="hidden sm:flex items-center gap-2.5 min-w-0">
-              <span className="text-sm font-semibold text-[#1E1B18] truncate">
+              <span className="text-base font-semibold text-[#1E1B18] truncate">
                 {breadcrumb || title || 'Operasional Warung'}
               </span>
               {todayLabel && (
                 <>
                   <span className="text-[#D4CBB8]">•</span>
-                  <span className="text-xs font-medium text-[#8A8176] truncate">
+                  <span className="text-xs font-medium text-[#5C554C] truncate">
                     {todayLabel}
                   </span>
                 </>
@@ -514,14 +514,14 @@ export default function AppLayout({ children, title, breadcrumb }) {
                   {(user?.name ?? 'PT').substring(0, 2).toUpperCase()}
                 </div>
                 <div className="hidden md:block text-left">
-                  <p className="text-xs font-bold text-[#1E1B18] leading-tight">
+                  <p className="text-sm font-bold text-[#1E1B18] leading-tight">
                     {user?.name ?? 'Guest'}
                   </p>
-                  <p className="text-[11px] text-[#8A8176] capitalize leading-tight">
+                  <p className="text-xs text-[#5C554C] capitalize leading-tight">
                     {user?.role ?? '-'}
                   </p>
                 </div>
-                <ChevronDown className="w-3.5 h-3.5 text-[#8A8176]" />
+                <ChevronDown className="w-3.5 h-3.5 text-[#5C554C]" />
               </button>
 
               {userMenuOpen && (
@@ -536,7 +536,7 @@ export default function AppLayout({ children, title, breadcrumb }) {
                       <p className="text-xs font-bold text-[#1E1B18] truncate">
                         {user?.name}
                       </p>
-                      <p className="text-[11px] text-[#8A8176] truncate">
+                      <p className="text-xs text-[#5C554C] truncate">
                         {user?.email}
                       </p>
                     </div>

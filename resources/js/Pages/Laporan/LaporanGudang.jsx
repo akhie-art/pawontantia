@@ -36,7 +36,7 @@ export default function LaporanGudang({ rows, summary, listToko, isKasir, filter
         <tbody className="divide-y divide-[#E5DFD3]">
           {data.length === 0 ? (
             <tr>
-              <td colSpan={7} className="p-8 text-center text-[#8A8176]">
+              <td colSpan={7} className="p-8 text-center text-[#5C554C]">
                 Tidak ada data barang di gudang.
               </td>
             </tr>

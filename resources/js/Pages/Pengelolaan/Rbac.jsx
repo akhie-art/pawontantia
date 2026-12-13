@@ -114,7 +114,7 @@ export default function Rbac({
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {roles.length === 0 ? (
           <Card className="col-span-full p-10 text-center text-sm text-[#5C554C] border-[#E5DFD3]">
-            <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-[#8A8176]/60" />
+            <ShieldCheck className="w-8 h-8 mx-auto mb-2 text-[#5C554C]/60" />
             Belum ada konfigurasi hak akses role.
           </Card>
         ) : (
@@ -159,7 +159,7 @@ export default function Rbac({
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {item.menu_names.length === 0 ? (
-                      <span className="text-xs text-[#8A8176]">Tidak ada menu</span>
+                      <span className="text-xs text-[#5C554C]">Tidak ada menu</span>
                     ) : (
                       item.menu_names.map((m) => (
                         <Badge key={m} className="bg-[#E8F1ED] text-[#173D32]">
@@ -176,7 +176,7 @@ export default function Rbac({
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {item.action_names.length === 0 ? (
-                      <span className="text-xs text-[#8A8176]">Tidak ada aksi</span>
+                      <span className="text-xs text-[#5C554C]">Tidak ada aksi</span>
                     ) : (
                       item.action_names.map((a) => (
                         <Badge key={a} className="bg-[#DFD5EE] text-[#6B21A8]">

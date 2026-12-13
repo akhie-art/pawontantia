@@ -33,7 +33,7 @@ export default function LaporanFakturPenjualan({ fakturs = [], summary, listToko
         <tbody className="divide-y divide-[#E5DFD3]">
           {fakturs.length === 0 ? (
             <tr>
-              <td colSpan={7} className="p-8 text-center text-[#8A8176]">
+              <td colSpan={7} className="p-8 text-center text-[#5C554C]">
                 Tidak ada faktur pada periode ini.
               </td>
             </tr>
@@ -46,7 +46,7 @@ export default function LaporanFakturPenjualan({ fakturs = [], summary, listToko
                 <td className="p-4 text-right">{formatNumber(f.jumlah_item)}</td>
                 <td className="p-4 text-right font-bold text-[#1E1B18]">{formatRupiah(f.total_harga)}</td>
                 <td className="p-4 text-right font-semibold text-emerald-700">{formatRupiah(f.keuntungan)}</td>
-                <td className="p-4 text-xs text-[#8A8176]">{formatDateTime(f.created_at)}</td>
+                <td className="p-4 text-xs text-[#5C554C]">{formatDateTime(f.created_at)}</td>
               </tr>
             ))
           )}

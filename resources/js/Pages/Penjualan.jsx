@@ -250,7 +250,7 @@ export default function Penjualan({
             <tbody className="divide-y divide-[#E5DFD3] text-sm">
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="p-8 text-center text-[#8A8176]">
+                  <td colSpan={9} className="p-8 text-center text-[#5C554C]">
                     Tidak ada data penjualan ditemukan.
                   </td>
                 </tr>
@@ -283,7 +283,7 @@ export default function Penjualan({
                     <td className="p-4 text-right font-bold text-[#1E1B18]">
                       {formatRupiah(item.total_harga)}
                     </td>
-                    <td className="p-4 text-[#8A8176] text-xs">{formatDateTime(item.created_at)}</td>
+                    <td className="p-4 text-[#5C554C] text-xs">{formatDateTime(item.created_at)}</td>
                     <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
                       {can('print') && (
                         <button
@@ -428,11 +428,11 @@ export default function Penjualan({
 
           <div className="bg-[#F7F4EE] rounded-xl p-4 border border-[#E5DFD3] flex flex-wrap justify-between gap-4 text-sm">
             <div>
-              <p className="text-[#8A8176] text-xs">Total Belanja</p>
+              <p className="text-[#5C554C] text-xs">Total Belanja</p>
               <p className="text-lg font-extrabold text-[#173D32]">{formatRupiah(grandTotal)}</p>
             </div>
             <div className="text-right">
-              <p className="text-[#8A8176] text-xs">Kembalian</p>
+              <p className="text-[#5C554C] text-xs">Kembalian</p>
               <p className="text-lg font-extrabold text-emerald-700">{formatRupiah(kembalian)}</p>
             </div>
           </div>
@@ -482,7 +482,7 @@ export default function Penjualan({
             <div className="overflow-x-auto border-b border-dashed border-[#E5DFD3] pb-3">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="text-[11px] uppercase text-[#5C554C] border-b border-[#E5DFD3]">
+                  <tr className="text-xs uppercase text-[#5C554C] border-b border-[#E5DFD3]">
                     <th className="py-1.5 font-semibold">Menu</th>
                     <th className="py-1.5 font-semibold text-center">Qty</th>
                     <th className="py-1.5 font-semibold text-right">Harga</th>

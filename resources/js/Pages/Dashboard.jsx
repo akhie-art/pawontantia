@@ -130,7 +130,7 @@ export default function Dashboard({
       {/* Editorial Header + Period Controls */}
       <div className="flex flex-col xl:flex-row xl:items-end xl:justify-between gap-4">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#B85C38]">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#B85C38]">
             Pawon Tantia • Command Center
           </p>
           <h1
@@ -212,7 +212,7 @@ export default function Dashboard({
         {/* Featured Hero Revenue Card */}
         <div className="relative overflow-hidden rounded-2xl bg-[#173D32] text-white p-5 flex flex-col justify-between gap-4 shadow-md">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#C8943A]">
+            <span className="text-xs font-bold uppercase tracking-[0.12em] text-[#C8943A]">
               Total Omzet
             </span>
             <span className="w-9 h-9 rounded-xl bg-white/10 text-[#C8943A] flex items-center justify-center">
@@ -248,7 +248,7 @@ export default function Dashboard({
             <p className="text-2xl font-bold text-[#1E1B18] tabular-nums">
               {formatRupiah(stats?.totalUangKeluar)}
             </p>
-            <p className="text-xs text-[#8A8176] mt-1.5">
+            <p className="text-xs text-[#5C554C] mt-1.5">
               Biaya bahan &amp; operasional periode ini
             </p>
           </div>
@@ -272,7 +272,7 @@ export default function Dashboard({
             >
               {formatRupiah(labaBersih)}
             </p>
-            <p className="text-xs text-[#8A8176] mt-1.5">
+            <p className="text-xs text-[#5C554C] mt-1.5">
               Selisih omzet terhadap pengeluaran
             </p>
           </div>
@@ -292,7 +292,7 @@ export default function Dashboard({
             <p className="text-2xl font-bold text-[#1E1B18] tabular-nums">
               {formatNumber(stats?.totalMenu)} Menu
             </p>
-            <p className="text-xs text-[#8A8176] mt-1.5 tabular-nums">
+            <p className="text-xs text-[#5C554C] mt-1.5 tabular-nums">
               {formatNumber(stats?.totalPorsiTersedia)} total porsi siap saji
             </p>
           </div>
@@ -311,7 +311,7 @@ export default function Dashboard({
               >
                 Grafik Omzet Harian
               </h2>
-              <p className="text-xs text-[#8A8176] mt-0.5">
+              <p className="text-xs text-[#5C554C] mt-0.5">
                 Arahkan kursor pada batang untuk melihat nominal omzet
               </p>
             </div>
@@ -321,7 +321,7 @@ export default function Dashboard({
           </div>
 
           {labels.length === 0 ? (
-            <div className="py-16 text-center text-sm text-[#8A8176]">
+            <div className="py-16 text-center text-sm text-[#5C554C]">
               Belum ada data penjualan pada periode ini.
             </div>
           ) : (
@@ -334,7 +334,7 @@ export default function Dashboard({
                     key={idx}
                     className="flex-1 min-w-[42px] flex flex-col items-center h-full justify-end group"
                   >
-                    <div className="text-[10px] font-bold text-[#173D32] bg-[#FAF7F2] border border-[#E5DFD3] px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity mb-1.5 whitespace-nowrap tabular-nums">
+                    <div className="text-xs font-bold text-[#173D32] bg-[#FAF7F2] border border-[#E5DFD3] px-1.5 py-0.5 rounded-md opacity-0 group-hover:opacity-100 transition-opacity mb-1.5 whitespace-nowrap tabular-nums">
                       {formatRupiah(val)}
                     </div>
                     <div
@@ -342,7 +342,7 @@ export default function Dashboard({
                       style={{ height: `${val === 0 ? 5 : pct}%` }}
                       title={`${label}: ${formatRupiah(val)}`}
                     />
-                    <span className="mt-2.5 text-[11px] font-medium text-[#5C554C] whitespace-nowrap">
+                    <span className="mt-2.5 text-xs font-medium text-[#5C554C] whitespace-nowrap">
                       {label}
                     </span>
                   </div>
@@ -363,7 +363,7 @@ export default function Dashboard({
                   Kuota Porsi Tertinggi
                 </h2>
               </div>
-              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8F1ED] text-[#173D32]">
+              <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F1ED] text-[#173D32]">
                 Siap Saji
               </span>
             </div>
@@ -384,7 +384,7 @@ export default function Dashboard({
                   <p className="text-sm font-bold text-[#1E1B18] truncate">
                     {bestSeller.nama_barang}
                   </p>
-                  <p className="text-xs text-[#8A8176] truncate">
+                  <p className="text-xs text-[#5C554C] truncate">
                     {bestSeller.toko?.nama_toko ?? '-'}
                   </p>
                   <p className="text-base font-bold text-[#173D32] mt-1 tabular-nums">
@@ -393,7 +393,7 @@ export default function Dashboard({
                 </div>
               </div>
             ) : (
-              <p className="text-sm text-[#8A8176]">Belum ada data menu.</p>
+              <p className="text-sm text-[#5C554C]">Belum ada data menu.</p>
             )}
           </div>
 
@@ -429,7 +429,7 @@ export default function Dashboard({
                       <p className="font-semibold text-[#1E1B18] truncate">
                         {b.nama_barang}
                       </p>
-                      <p className="text-xs text-[#8A8176]">
+                      <p className="text-xs text-[#5C554C]">
                         {b.toko?.nama_toko ?? '-'}
                       </p>
                     </div>
@@ -467,14 +467,14 @@ export default function Dashboard({
         </div>
 
         {recentOrderRows.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E5DFD3] p-8 text-center text-sm text-[#8A8176]">
+          <div className="bg-white rounded-2xl border border-[#E5DFD3] p-8 text-center text-sm text-[#5C554C]">
             Belum ada pesanan warung tercatat.
           </div>
         ) : (
           <div className="bg-white rounded-2xl border border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="min-w-full divide-y divide-[#E5DFD3]">
-                <thead className="bg-[#F2EDE4] text-[11px] font-bold text-[#5C554C] uppercase tracking-wider">
+                <thead className="bg-[#F2EDE4] text-xs font-bold text-[#5C554C] uppercase tracking-wider">
                   <tr>
                     <th className="px-5 py-3.5 text-left">Kode Transaksi</th>
                     <th className="px-5 py-3.5 text-left">Pelanggan</th>
@@ -509,11 +509,11 @@ export default function Dashboard({
                       <td className="px-5 py-3.5 text-right font-bold text-[#173D32] tabular-nums whitespace-nowrap">
                         {formatRupiah(order.total_harga)}
                       </td>
-                      <td className="px-5 py-3.5 text-xs text-[#8A8176] whitespace-nowrap">
+                      <td className="px-5 py-3.5 text-xs text-[#5C554C] whitespace-nowrap">
                         {formatDateTime(order.created_at)}
                       </td>
                       <td className="px-5 py-3.5 text-center whitespace-nowrap">
-                        <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-[#E8F1ED] text-[#173D32]">
+                        <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#E8F1ED] text-[#173D32]">
                           Selesai
                         </span>
                       </td>

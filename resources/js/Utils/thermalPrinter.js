@@ -81,8 +81,7 @@ export function buildEscPosReceipt(receipt) {
   chunks.push(encodeText('================================\n'));
   chunks.push(new Uint8Array([ESC, 0x61, 0x01]));
   chunks.push(encodeText('Terima kasih telah memesan\n'));
-  chunks.push(encodeText('di Pawon Tantia\n'));
-  chunks.push(encodeText('@pawontantia.id\n\n\n\n'));
+  chunks.push(encodeText('di Pawon Tantia\n\n\n\n'));
   chunks.push(new Uint8Array([GS, 0x56, 0x42, 0x00]));
 
   return concatBytes(chunks);

@@ -23,8 +23,8 @@ export default function CurrencyInput({
         onChange={(e) => onValueChange(parseCurrencyInput(e.target.value))}
         placeholder={placeholder}
         className={cn(
-          'flex h-10 w-full rounded-xl border border-[#E5DFD3] bg-white py-2 pr-3.5 text-sm font-medium text-[#1E1B18] tabular-nums placeholder:text-[#8A8176] transition-colors focus:border-[#173D32] focus:outline-none focus:ring-2 focus:ring-[#173D32]/15 disabled:cursor-not-allowed disabled:bg-[#F7F4EE] disabled:opacity-60',
-          showPrefix ? 'pl-9' : 'pl-3.5',
+          'flex h-10 w-full rounded-xl border border-[#E5DFD3] bg-white py-2 pr-3.5 text-[15px] font-medium text-[#1E1B18] tabular-nums placeholder:text-[#736A60] transition-colors focus:border-[#173D32] focus:outline-none focus:ring-2 focus:ring-[#173D32]/15 disabled:cursor-not-allowed disabled:bg-[#F7F4EE] disabled:opacity-60',
+          showPrefix ? 'pl-10' : 'pl-3.5',
           className
         )}
         {...props}
