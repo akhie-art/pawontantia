@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+@source '../**/*.jsx';
+
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+  'Segoe UI Symbol', 'Noto Color Emoji';
+  --color-primary-solid: #00655A;
+  --color-primary-dark: #005249;
+
+  /* Rasa Nusantara Design System */
+  --color-deep-forest-green: #173D32;
+  --color-warm-cream: #F8F3E9;
+  --color-terracotta: #B85C38;
+  --color-golden-yellow: #D6A64F;
+  --color-dark-charcoal: #25251F;
+  --color-primary: #173D32;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #C2EBDB;
+  --color-on-primary-container: #002018;
+  --color-secondary: #9A4523;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FFDBCF;
+  --color-on-secondary-container: #380D00;
+  --color-tertiary: #7D5700;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #FFDEAA;
+  --color-on-tertiary-container: #271900;
+  --color-surface: #F8F3E9;
+  --color-surface-container-lowest: #FEFCF7;
+  --color-surface-container-low: #F4F1E7;
+  --color-surface-container: #ECE8DC;
+  --color-surface-container-high: #E5E2D9;
+  --color-on-surface: #25251F;
+  --color-on-surface-variant: #474740;
+  --color-outline: #78776F;
+  --color-outline-variant: #C9C6BD;
+
+  /* Tasty Station POS Tokens */
+  --color-ts-primary: #00655A;
+  --color-ts-primary-container: #158073;
+  --color-ts-primary-tint: #E7F3EF;
+  --color-ts-surface: #F6FAF8;
+  --color-ts-surface-low: #F0F4F2;
+  --color-ts-outline-variant: #D5DDD9;
+  --color-ts-on-surface: #181D1B;
+  --color-ts-on-surface-variant: #3E4946;
+
+  --font-display: 'Playfair', Georgia, serif;
+  --font-headline: 'Playfair', Georgia, serif;
+  --font-title: 'Poppins', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+  --font-label: 'Poppins', sans-serif;
+  --font-mono-code: 'Source Code Pro', monospace;
+}
+
+@layer base {
+  :root {
+    --primary-color: #00655A;
+    --primary-dark: #005249;
+    --soft-border: #D5DDD9;
+    --sidebar-hover-bg: #F6FAF8;
+  }
+
+  * {
+    font-family: 'Instrument Sans', 'Inter', sans-serif;
+  }
+
+  body {
+    background-color: #F6FAF8;
+    color: #181D1B;
+  }
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+@layer utilities {
+  .bg-primary-solid { background-color: #00655A !important; }
+  .bg-primary-hover:hover { background-color: #005249 !important; }
+  .text-primary-solid { color: #00655A !important; }
+
+  .card-clean { border: 1px solid var(--soft-border); background-color: #fff; box-shadow: none !important; }
+  .card-hover:hover { border-color: var(--primary-color) !important; }
+
+  .table-row { border-bottom: 1px solid var(--soft-border); }
+  .table-row:hover { background-color: var(--sidebar-hover-bg); }
+
+  .form-control:focus,
+  .form-input:focus,
+  .form-select:focus {
+    border-color: var(--primary-color) !important;
+    box-shadow: 0 0 0 3px rgba(0, 101, 90, 0.15) !important;
+    outline: none;
+  }
+}
