@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { createInertiaApp } from '@inertiajs/react';
 import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import AppLayout from './Layouts/AppLayout';
+import PwaInstallButton from './Components/PwaInstallButton';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Pawon Tantia';
 
@@ -18,7 +19,12 @@ createInertiaApp({
     return page;
   },
   setup({ el, App, props }) {
-    createRoot(el).render(<App {...props} />);
+    createRoot(el).render(
+      <>
+        <App {...props} />
+        <PwaInstallButton />
+      </>
+    );
   },
   progress: {
     color: '#173D32',
