@@ -482,7 +482,7 @@ export default function Kasir({
           <form
             onSubmit={handleSearchSubmit}
             role="search"
-            className="flex md:hidden items-center h-10 bg-white border border-[#E5DFD3] rounded-xl px-3.5 focus-within:border-[#173D32]"
+            className="flex md:hidden items-center h-11 shrink-0 bg-white border border-[#E5DFD3] rounded-xl px-3.5 focus-within:border-[#173D32]"
           >
             <Search className="w-4 h-4 text-[#5C554C] mr-2.5 shrink-0" />
             <input
@@ -505,7 +505,7 @@ export default function Kasir({
 
           {/* Flash Notifications */}
           {(flash?.success || flash?.error) && (
-            <div className="space-y-2">
+            <div className="space-y-2 shrink-0">
               {flash?.success && (
                 <div className="px-4 py-3 rounded-xl bg-[#E8F1ED] border border-[#173D32]/20 text-[#173D32] text-xs font-semibold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -522,7 +522,7 @@ export default function Kasir({
           )}
 
           {/* Minimalist Horizontal Category Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+          <div className="flex items-center gap-2 overflow-x-auto py-0.5 shrink-0 no-scrollbar">
             {categories.map((cat) => {
               const isSelected = activeFilter === cat.id;
               return (
