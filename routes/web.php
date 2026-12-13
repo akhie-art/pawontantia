@@ -108,7 +108,7 @@ Route::get('/', function () {
         ->orderBy('id', 'desc')
         ->limit(12)
         ->get()
-        ->map(fn ($b) => [
+        ->map(fn($b) => [
             'id' => $b->id,
             'name' => $b->nama_barang,
             'price' => (int) $b->harga_jual,
@@ -121,7 +121,7 @@ Route::get('/', function () {
 
     $categories = Kategori::orderBy('nama_kategori')
         ->get(['id', 'nama_kategori'])
-        ->map(fn ($k) => [
+        ->map(fn($k) => [
             'id' => (string) $k->id,
             'name' => $k->nama_kategori,
         ]);
@@ -136,3 +136,4 @@ Route::get('/', function () {
 })->name('landing');
 
 Route::post('/pesanan-publik', [PesananController::class, 'storePublic'])->name('pesanan.store-public');
+//halo
