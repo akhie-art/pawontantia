@@ -16,7 +16,7 @@ jobs:
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.3'
+          php-version: '8.2'
           extensions: mbstring, xml, ctype, json, pdo, pdo_sqlite, sqlite3, fileinfo
 
       - name: Setup Node.js
@@ -40,24 +40,56 @@ jobs:
           touch database/database.sqlite
           php artisan test
 
+      - name: Upload built Vite assets
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-build
+          path: public/build
+          retention-days: 1
+
   deploy:
     needs: test-and-build
     runs-on: ubuntu-latest
 
     steps:
-      - name: Deploy via SSH
+      - name: Download built Vite assets
+        uses: actions/download-artifact@v4
+        with:
+          name: public-build
+          path: public/build
+
+      - name: Pull code and install PHP dependencies via SSH
         uses: appleboy/ssh-action@v1.2.0
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
-          port: ${{ secrets.SSH_PORT || 22 }}
+          port: ${{ secrets.SSH_PORT || 4422 }}
           script: |
             cd ${{ secrets.DEPLOY_PATH }}
             git pull origin main
             composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
-            npm ci
-            npm run build
+
+      - name: Upload Vite build to server via SCP
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 4422 }}
+          source: "public/build/*"
+          target: "${{ secrets.DEPLOY_PATH }}"
+          overwrite: true
+
+      - name: Run migrations and optimize cache via SSH
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          port: ${{ secrets.SSH_PORT || 4422 }}
+          script: |
+            cd ${{ secrets.DEPLOY_PATH }}
             php artisan migrate --force
             php artisan optimize:clear
             php artisan optimize
