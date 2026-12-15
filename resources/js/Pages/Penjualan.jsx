@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Head, router, useForm } from '@inertiajs/react';
+import { Head, router, useForm, usePage } from '@inertiajs/react';
+import { Loader2, Printer } from 'lucide-react';
 import PageHeader from '../Components/PageHeader';
 import CurrencyInput from '../Components/CurrencyInput';
 import Modal from '../Components/Modal';
@@ -8,15 +9,26 @@ import Pagination from '../Components/Pagination';
 import CustomSelect from '../Components/ui/select';
 import { usePermission } from '../Utils/usePermission';
 import { formatDateTime, formatNumber, formatRupiah } from '../Utils/format';
+import {
+  connectBluetoothPrinter,
+  getSavedBluetoothPrinter,
+  reconnectSavedBluetoothPrinter,
+  writeEscPosToBluetooth,
+} from '../Utils/thermalPrinter';
 
 export default function Penjualan({
   penjualans,
+  notaGroups = {},
   listToko = [],
   listBarang = [],
   isKasir,
   filters,
 }) {
+  const { auth } = usePage().props;
   const { can } = usePermission();
+  const [blePrinter, setBlePrinter] = useState(null);
+  const [printingThermal, setPrintingThermal] = useState(false);
+  const [thermalStatus, setThermalStatus] = useState(null);
   const [search, setSearch] = useState(filters.search ?? '');
   const [perPage, setPerPage] = useState(filters.perPage ?? 10);
   const [tokoId, setTokoId] = useState(filters.toko_id ?? '');
@@ -132,6 +144,88 @@ export default function Penjualan({
   };
 
   const allSelected = rows.length > 0 && rows.every((r) => selectedIds.includes(r.id));
+
+  const notaRows = useMemo(() => {
+    if (!notaItem) return [];
+    const grouped = notaGroups?.[notaItem.kode_transaksi];
+    if (Array.isArray(grouped) && grouped.length > 0) return grouped;
+    const sameCode = rows.filter((r) => r.kode_transaksi === notaItem.kode_transaksi);
+    return sameCode.length > 0 ? sameCode : [notaItem];
+  }, [notaItem, notaGroups, rows]);
+
+  const notaDiskon = useMemo(
+    () => notaRows.reduce((sum, r) => sum + Number(r.diskon ?? 0), 0),
+    [notaRows]
+  );
+
+  const notaSubtotal = useMemo(
+    () =>
+      notaRows.reduce(
+        (sum, r) => sum + Number(r.harga_barang ?? 0) * Number(r.jumlah_barang ?? 0),
+        0
+      ),
+    [notaRows]
+  );
+
+  const notaGrandTotal = useMemo(
+    () => notaRows.reduce((sum, r) => sum + Number(r.total_harga ?? 0), 0),
+    [notaRows]
+  );
+
+  const handlePrintThermal = async () => {
+    if (!notaItem || printingThermal) return;
+    setPrintingThermal(true);
+    setThermalStatus(null);
+
+    const receiptPayload = {
+      kode_transaksi: notaItem.kode_transaksi,
+      toko_nama: notaItem.toko?.nama_toko ?? 'Warung Pawon Tantia',
+      toko_alamat: notaItem.toko?.alamat_toko ?? '',
+      toko_nomor: notaItem.toko?.nomor_toko ?? '',
+      kasir_nama: auth?.user?.name ?? 'Kasir',
+      nama_pelanggan: notaItem.nama_pelanggan ?? 'Umum',
+      metode_pembayaran: notaItem.metode_pembayaran ?? 'Tunai',
+      created_at: formatDateTime(notaItem.created_at),
+      items: notaRows.map((row) => ({
+        nama_barang: row.barang?.nama_barang ?? '-',
+        qty: Number(row.jumlah_barang ?? 0),
+        harga: Number(row.harga_barang ?? 0),
+        subtotal: Number(row.harga_barang ?? 0) * Number(row.jumlah_barang ?? 0),
+      })),
+      subtotal: notaSubtotal,
+      diskon: notaDiskon,
+      grand_total: notaGrandTotal,
+      uang_customer: Number(notaItem.uang_customer ?? 0),
+      kembalian: Number(notaItem.kembalian_diberikan ?? 0),
+    };
+
+    try {
+      let activeConn = blePrinter;
+      if (!activeConn?.characteristic) {
+        const saved = getSavedBluetoothPrinter();
+        if (saved?.id) {
+          activeConn = await reconnectSavedBluetoothPrinter(saved);
+        }
+        if (!activeConn?.characteristic) {
+          activeConn = await connectBluetoothPrinter(saved?.name);
+        }
+        if (activeConn) setBlePrinter(activeConn);
+      }
+
+      await writeEscPosToBluetooth(activeConn, receiptPayload);
+      setThermalStatus({
+        ok: true,
+        text: 'Struk berhasil dicetak ke printer thermal.',
+      });
+    } catch (err) {
+      setThermalStatus({
+        ok: false,
+        text: err?.message || 'Gagal mencetak ke printer thermal.',
+      });
+    } finally {
+      setPrintingThermal(false);
+    }
+  };
 
   return (
     <div className="p-5 sm:p-7 max-w-[1440px] mx-auto">
@@ -487,7 +581,10 @@ export default function Penjualan({
       {/* Modal Nota */}
       <Modal
         open={Boolean(notaItem)}
-        onClose={() => setNotaItem(null)}
+        onClose={() => {
+          setNotaItem(null);
+          setThermalStatus(null);
+        }}
         title="Nota Penjualan Warung"
         maxWidth="max-w-md"
         variant="center"
@@ -519,29 +616,102 @@ export default function Penjualan({
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td className="py-2 pr-2 font-medium text-[#1E1B18]">
-                      {notaItem.barang?.nama_barang ?? '-'}
-                    </td>
-                    <td className="py-2 px-1 text-center tabular-nums">
-                      {notaItem.jumlah_barang}
-                    </td>
-                    <td className="py-2 px-1 text-right tabular-nums text-[#5C554C]">
-                      {formatRupiah(notaItem.harga_barang)}
-                    </td>
-                    <td className="py-2 pl-1 text-right font-semibold tabular-nums text-[#1E1B18]">
-                      {formatRupiah(notaItem.total_harga)}
-                    </td>
-                  </tr>
+                  {notaRows.map((row) => {
+                    const lineSubtotal =
+                      Number(row.harga_barang ?? 0) * Number(row.jumlah_barang ?? 0);
+                    const handlePrintThermal = async () => {
+    if (!notaItem || printingThermal) return;
+    setPrintingThermal(true);
+    setThermalStatus(null);
+
+    const receiptPayload = {
+      kode_transaksi: notaItem.kode_transaksi,
+      toko_nama: notaItem.toko?.nama_toko ?? 'Warung Pawon Tantia',
+      toko_alamat: notaItem.toko?.alamat_toko ?? '',
+      toko_nomor: notaItem.toko?.nomor_toko ?? '',
+      kasir_nama: auth?.user?.name ?? 'Kasir',
+      nama_pelanggan: notaItem.nama_pelanggan ?? 'Umum',
+      metode_pembayaran: notaItem.metode_pembayaran ?? 'Tunai',
+      created_at: formatDateTime(notaItem.created_at),
+      items: notaRows.map((row) => ({
+        nama_barang: row.barang?.nama_barang ?? '-',
+        qty: Number(row.jumlah_barang ?? 0),
+        harga: Number(row.harga_barang ?? 0),
+        subtotal: Number(row.harga_barang ?? 0) * Number(row.jumlah_barang ?? 0),
+      })),
+      subtotal: notaSubtotal,
+      diskon: notaDiskon,
+      grand_total: notaGrandTotal,
+      uang_customer: Number(notaItem.uang_customer ?? 0),
+      kembalian: Number(notaItem.kembalian_diberikan ?? 0),
+    };
+
+    try {
+      let activeConn = blePrinter;
+      if (!activeConn?.characteristic) {
+        const saved = getSavedBluetoothPrinter();
+        if (saved?.id) {
+          activeConn = await reconnectSavedBluetoothPrinter(saved);
+        }
+        if (!activeConn?.characteristic) {
+          activeConn = await connectBluetoothPrinter(saved?.name);
+        }
+        if (activeConn) setBlePrinter(activeConn);
+      }
+
+      await writeEscPosToBluetooth(activeConn, receiptPayload);
+      setThermalStatus({
+        ok: true,
+        text: 'Struk berhasil dicetak ke printer thermal.',
+      });
+    } catch (err) {
+      setThermalStatus({
+        ok: false,
+        text: err?.message || 'Gagal mencetak ke printer thermal.',
+      });
+    } finally {
+      setPrintingThermal(false);
+    }
+  };
+
+  return (
+                      <tr key={row.id} className="border-b border-[#E5DFD3]/50 last:border-b-0">
+                        <td className="py-2 pr-2 font-medium text-[#1E1B18]">
+                          {row.barang?.nama_barang ?? '-'}
+                        </td>
+                        <td className="py-2 px-1 text-center tabular-nums">
+                          {formatNumber(row.jumlah_barang)}
+                        </td>
+                        <td className="py-2 px-1 text-right tabular-nums text-[#5C554C]">
+                          {formatRupiah(row.harga_barang)}
+                        </td>
+                        <td className="py-2 pl-1 text-right font-semibold tabular-nums text-[#1E1B18]">
+                          {formatRupiah(lineSubtotal)}
+                        </td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>
 
             <div className="space-y-1.5">
+              {notaDiskon > 0 && (
+                <>
+                  <div className="flex justify-between text-[#5C554C]">
+                    <span>Subtotal</span>
+                    <span className="tabular-nums">{formatRupiah(notaSubtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-[#B85C38]">
+                    <span>Diskon</span>
+                    <span className="tabular-nums">-{formatRupiah(notaDiskon)}</span>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between font-bold text-sm text-[#1E1B18]">
                 <span>TOTAL</span>
                 <span className="tabular-nums text-[#173D32]">
-                  {formatRupiah(notaItem.total_harga)}
+                  {formatRupiah(notaGrandTotal)}
                 </span>
               </div>
               <div className="flex justify-between text-[#5C554C]">
@@ -553,12 +723,29 @@ export default function Penjualan({
                 <span className="tabular-nums">{formatRupiah(notaItem.kembalian_diberikan)}</span>
               </div>
             </div>
+            {thermalStatus && (
+              <div
+                className={`px-3 py-2 rounded-xl text-xs font-semibold ${
+                  thermalStatus.ok
+                    ? 'bg-[#E8F1ED] text-[#173D32] border border-[#173D32]/20'
+                    : 'bg-[#FEE2E2] text-[#B91C1C] border border-[#B91C1C]/20'
+                }`}
+              >
+                {thermalStatus.text}
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => window.print()}
-              className="w-full py-2.5 text-sm font-sans font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] rounded-xl cursor-pointer print:hidden"
+              onClick={handlePrintThermal}
+              disabled={printingThermal}
+              className="w-full py-2.5 inline-flex items-center justify-center gap-2 text-sm font-sans font-semibold text-white bg-[#173D32] hover:bg-[#1F5143] disabled:opacity-60 rounded-xl cursor-pointer transition-colors"
             >
-              <i className="bi bi-printer mr-2"></i>Cetak Nota
+              {printingThermal ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Printer className="w-4 h-4" />
+              )}
+              <span>{printingThermal ? 'Mencetak Struk...' : 'Cetak Thermal'}</span>
             </button>
           </div>
         )}

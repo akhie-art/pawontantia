@@ -53,6 +53,20 @@ class PenjualanController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
+        $kodeList = $penjualans->getCollection()
+            ->pluck('kode_transaksi')
+            ->filter()
+            ->unique()
+            ->values();
+
+        $notaGroups = $kodeList->isNotEmpty()
+            ? Penjualan::with(['barang', 'toko'])
+                ->whereIn('kode_transaksi', $kodeList)
+                ->orderBy('id', 'asc')
+                ->get()
+                ->groupBy('kode_transaksi')
+            : collect();
+
         $barangQuery = Barang::with('toko')->where('stok_barang', '>', 0);
         if ($isKasir) {
             $barangQuery->where('toko_id', $user->toko_id);
@@ -60,6 +74,7 @@ class PenjualanController extends Controller
 
         return Inertia::render('Penjualan', [
             'penjualans' => $penjualans,
+            'notaGroups' => $notaGroups,
             'listToko' => $isKasir
                 ? Toko::where('id', $user->toko_id)->get(['id', 'nama_toko', 'alamat_toko', 'nomor_toko'])
                 : Toko::orderBy('nama_toko')->get(['id', 'nama_toko', 'alamat_toko', 'nomor_toko']),
