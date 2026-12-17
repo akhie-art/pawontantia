@@ -476,7 +476,7 @@ export default function Kasir({
       const pad = (n) => String(n).padStart(2, '0');
       const dateCode = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
       const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
-      const kodeTransaksi = `OFF-${dateCode}-${rand}`;
+      const kodeTransaksi = `TRX-${dateCode}-${rand}`;
       const clientTxId = generateClientTxId();
       const uangNum = Number(uangCustomerVal || 0);
       const kembalianVal = Math.max(0, uangNum - grandTotalVal);

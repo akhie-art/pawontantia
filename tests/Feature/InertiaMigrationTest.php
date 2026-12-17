@@ -290,7 +290,7 @@ class InertiaMigrationTest extends TestCase
             'transactions' => [
                 [
                     'client_tx_id' => 'off-uuid-001',
-                    'kode_transaksi' => 'OFF-20261217-ABC12',
+                    'kode_transaksi' => 'TRX-20261217-ABC12',
                     'nama_pelanggan' => 'Ibu Sari',
                     'uang_customer' => 25000,
                     'diskon' => 0,
@@ -309,7 +309,7 @@ class InertiaMigrationTest extends TestCase
         $this->assertEquals(13, (int) $menu->fresh()->stok_barang);
         $this->assertDatabaseHas('penjualans', [
             'client_tx_id' => 'off-uuid-001',
-            'kode_transaksi' => 'OFF-20261217-ABC12',
+            'kode_transaksi' => 'TRX-20261217-ABC12',
             'total_harga' => '20000',
         ]);
 
