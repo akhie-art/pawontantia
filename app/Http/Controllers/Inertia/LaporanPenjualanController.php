@@ -106,7 +106,9 @@ class LaporanPenjualanController extends Controller
                 return (object) [
                     'nama_barang' => $first->barang?->nama_barang ?? 'Menu Dihapus',
                     'nama_toko' => $first->toko?->nama_toko ?? '-',
+                    'harga_jual' => (int) ($first->harga_barang ?? $first->barang?->harga_jual ?? 0),
                     'total_qty_terjual' => $qty,
+                    'tanggal_waktu' => $first->created_at?->format('d-m-Y H.i') ?? '-',
                     'total_modal_terjual' => $hargaBeli * $qty,
                     'total_harga_jual' => $group->sum(fn ($x) => (int) $x->total_harga),
                 ];

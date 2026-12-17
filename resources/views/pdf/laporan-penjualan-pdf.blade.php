@@ -351,40 +351,36 @@
         <thead>
             <tr>
                 <th width="5%">NO.</th>
-                {{-- Kolom Tgl. Transaksi dihilangkan karena data digabung --}}
-                <th width="25%">NAMA MENU</th>
+                <th width="17%">TANGGAL &amp; WAKTU</th>
+                <th width="23%">NAMA MENU</th>
                 <th width="15%">TOKO</th>
+                <th width="15%">HARGA JUAL</th>
                 <th width="10%">TOTAL QTY</th>
-                {{-- Kolom Hrg Satuan dihilangkan karena total_harga_jual sudah ada --}}
-                <th width="20%">TOTAL MODAL (COGS)</th>
-                <th width="20%">KEUNTUNGAN NET</th>
+                <th width="15%">SUB TOTAL</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($penjualanList as $index => $item)
                 <tr>
                     <td class="text-center font-medium">{{ $index + 1 }}</td>
+                    <td class="text-center">
+                        {{ $item->tanggal_waktu ?? '-' }}
+                    </td>
                     <td>{{ $item->nama_barang ?? 'Barang Dihapus' }}</td>
                     <td>{{ $item->nama_toko ?? '-' }}</td>
+                    <td class="text-right">
+                        Rp {{ number_format((float) ($item->harga_jual ?? 0), 0, ',', '.') }}
+                    </td>
                     <td class="text-center font-medium">
                         {{ number_format((float) $item->total_qty_terjual, 0, ',', '.') }}
                     </td>
-                    <td class="text-right">
-                        @php
-                            // Gunakan nilai agregasi dari component
-                            $modalCogs = floatval($item->total_modal_terjual ?? 0);
-                            $totalJual = floatval($item->total_harga_jual ?? 0);
-                            $pendapatanNet = $totalJual - $modalCogs;
-                        @endphp
-                        Rp {{ number_format($modalCogs, 0, ',', '.') }}
-                    </td>
-                    <td class="text-right @if ($pendapatanNet < 0) loss-color @endif">
-                        {{ formatRupiahNet($pendapatanNet) }}
+                    <td class="text-right font-medium">
+                        Rp {{ number_format((float) ($item->total_harga_jual ?? 0), 0, ',', '.') }}
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="empty-state">
+                    <td colspan="7" class="empty-state">
                         Tidak ada data rekapan penjualan per barang yang ditemukan untuk periode ini.
                     </td>
                 </tr>
@@ -396,27 +392,8 @@
     <div class="total-section-horizontal">
         <div class="total-item">
             <div class="total-item-clearfix">
-                <span>TOTAL BARANG TERJUAL:</span>
-                <strong>{{ number_format($totalBarangTerjual, 0, ',', '.') }} pcs</strong>
-            </div>
-        </div>
-        <div class="total-item">
-            <div class="total-item-clearfix">
-                <span>TOTAL MODAL TERJUAL:</span>
-                <strong>Rp {{ number_format($totalModalTerjual, 0, ',', '.') }}</strong>
-            </div>
-        </div>
-        <div class="total-item">
-            <div class="total-item-clearfix">
                 <span>TOTAL PENDAPATAN:</span>
                 <strong>Rp {{ number_format($totalPendapatan, 0, ',', '.') }}</strong>
-            </div>
-        </div>
-        {{-- MODIFIKASI: TAMBAH TOTAL KEUNTUNGAN/RUGI (NET) --}}
-        <div class="total-item @if ($totalKeuntungan < 0) loss-color @endif">
-            <div class="total-item-clearfix">
-                <span>TOTAL KEUNTUNGAN:</span>
-                <strong>{{ formatRupiahNet($totalKeuntungan) }}</strong>
             </div>
         </div>
     </div>
