@@ -295,7 +295,7 @@ class InertiaMigrationTest extends TestCase
                     'uang_customer' => 25000,
                     'diskon' => 0,
                     'metode_pembayaran' => 'Tunai',
-                    'client_created_at' => '2026-12-17T10:15:00+07:00',
+                    'client_created_at' => '2026-12-17T14:00:00.000Z',
                     'items' => [
                         ['barang_id' => $menu->id, 'jumlah_barang' => 2],
                     ],
@@ -311,6 +311,7 @@ class InertiaMigrationTest extends TestCase
             'client_tx_id' => 'off-uuid-001',
             'kode_transaksi' => 'TRX-20261217-ABC12',
             'total_harga' => '20000',
+            'created_at' => '2026-12-17 21:00:00',
         ]);
 
         // Re-sending same client_tx_id must be idempotent and not deduct stock twice

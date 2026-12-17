@@ -263,7 +263,7 @@ class KasirController extends Controller
                         ? $tx['kode_transaksi']
                         : 'TRX-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
                     $createdAt = !empty($tx['client_created_at'])
-                        ? \Carbon\Carbon::parse($tx['client_created_at'])
+                        ? \Carbon\Carbon::parse($tx['client_created_at'])->setTimezone(config('app.timezone'))
                         : now();
 
                     foreach ($resolvedItems as $idx => $item) {
