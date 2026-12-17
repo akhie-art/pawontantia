@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pawon-tantia-v3';
+const CACHE_NAME = 'pawon-tantia-v4';
 const PRECACHE_URLS = [
   '/manifest.webmanifest',
   '/offline.html',
@@ -61,10 +61,20 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Page navigations: Network-First with offline fallback
+  // Page navigations: Network-First, caching /kasir shell for offline POS
   if (request.mode === 'navigate') {
     event.respondWith(
-      fetch(request).catch(() => caches.match('/offline.html'))
+      fetch(request)
+        .then((response) => {
+          if (response && response.status === 200 && url.pathname.startsWith('/kasir')) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() =>
+          caches.match(request).then((cached) => cached || caches.match('/offline.html'))
+        )
     );
   }
 });

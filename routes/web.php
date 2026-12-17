@@ -30,6 +30,7 @@ Route::middleware(['auth'])->group(function () {
     // Kasir (POS)
     Route::get('/kasir', [KasirController::class, 'index'])->name('kasir.index');
     Route::post('/kasir', [KasirController::class, 'store'])->name('kasir.store');
+    Route::post('/kasir/sync-offline', [KasirController::class, 'syncOffline'])->name('kasir.sync-offline');
     Route::post('/kasir/print-thermal', [KasirController::class, 'printThermal'])->name('kasir.print-thermal');
 
     // Master Data: Toko / Cabang Dapur

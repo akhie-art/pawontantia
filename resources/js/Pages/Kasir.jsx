@@ -1,22 +1,26 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import axios from 'axios';
 import {
   AlertCircle,
   ArrowLeft,
   Banknote,
   Bluetooth,
   CheckCircle2,
+  CloudOff,
   Minus,
   Plus,
   Printer,
   QrCode,
   ReceiptText,
+  RefreshCw,
   Search,
   ShoppingBag,
   Tag,
   Trash2,
   User,
   UtensilsCrossed,
+  Wifi,
   X,
 } from 'lucide-react';
 import Modal from '@/Components/Modal';
@@ -24,6 +28,15 @@ import CurrencyInput from '@/Components/CurrencyInput';
 import CustomSelect from '@/Components/ui/select';
 import PortalAppearanceWidget from '@/Components/PortalAppearanceWidget';
 import { formatNumber, formatRupiah } from '@/Utils/format';
+import {
+  enqueueOfflineTransaction,
+  generateClientTxId,
+  getCatalogSnapshot,
+  getPendingTransactions,
+  markPendingErrors,
+  removePendingTransactions,
+  saveCatalogSnapshot,
+} from '@/Utils/offlinePos';
 import {
   clearSavedBluetoothPrinter,
   connectBluetoothPrinter,
@@ -62,7 +75,138 @@ export default function Kasir({
   const [printerStatus, setPrinterStatus] = useState(null);
   const [printingThermal, setPrintingThermal] = useState(false);
 
+  const [localBarangs, setLocalBarangs] = useState(listBarang);
+  const [isOnline, setIsOnline] = useState(() =>
+    typeof navigator !== 'undefined' ? navigator.onLine : true
+  );
+  const [pendingCount, setPendingCount] = useState(0);
+  const [syncingOffline, setSyncingOffline] = useState(false);
+  const [offlineNotice, setOfflineNotice] = useState(null);
+  const [submittingCheckout, setSubmittingCheckout] = useState(false);
+  const syncingRef = useRef(false);
+
   const isPrinterConnected = Boolean(blePrinter);
+
+  useEffect(() => {
+    if (Array.isArray(listBarang) && listBarang.length > 0) {
+      setLocalBarangs(listBarang);
+      saveCatalogSnapshot({
+        tokoId: activeTokoId,
+        barangs: listBarang,
+        kategoris: listKategori,
+        listToko,
+      });
+    } else if (activeTokoId) {
+      getCatalogSnapshot(activeTokoId).then((snap) => {
+        if (snap?.barangs?.length) {
+          setLocalBarangs(snap.barangs);
+        }
+      });
+    }
+  }, [listBarang, activeTokoId]);
+
+  const refreshPendingCount = useCallback(async () => {
+    const items = await getPendingTransactions();
+    setPendingCount(items.length);
+    return items;
+  }, []);
+
+  const syncPendingQueue = useCallback(async (force = false) => {
+    if (syncingRef.current) return;
+    if (!force && typeof navigator !== 'undefined' && !navigator.onLine) return;
+
+    const pending = await getPendingTransactions();
+    setPendingCount(pending.length);
+    if (pending.length === 0) return;
+
+    syncingRef.current = true;
+    setSyncingOffline(true);
+
+    let syncedTotal = 0;
+    let failedTotal = 0;
+
+    try {
+      const BATCH_SIZE = 15;
+      for (let i = 0; i < pending.length; i += BATCH_SIZE) {
+        const batch = pending.slice(i, i + BATCH_SIZE);
+        const res = await axios.post('/kasir/sync-offline', {
+          transactions: batch.map((b) => b.payload),
+        });
+        setIsOnline(true);
+        const results = res.data?.results ?? [];
+        const syncedIds = results
+          .filter((r) => r.status === 'synced')
+          .map((r) => r.client_tx_id);
+        const failed = results.filter((r) => r.status === 'failed');
+
+        if (syncedIds.length > 0) {
+          await removePendingTransactions(syncedIds);
+          syncedTotal += syncedIds.length;
+        }
+        if (failed.length > 0) {
+          await markPendingErrors(failed);
+          failedTotal += failed.length;
+        }
+      }
+
+      const remaining = await refreshPendingCount();
+      if (syncedTotal > 0) {
+        setOfflineNotice({
+          ok: failedTotal === 0,
+          text:
+            failedTotal === 0
+              ? `${syncedTotal} transaksi offline berhasil disinkronkan ke server.`
+              : `${syncedTotal} transaksi tersinkron, ${failedTotal} gagal (${remaining.length} tersisa).`,
+        });
+        router.reload({ only: ['listBarang'], preserveState: true });
+      }
+    } catch {
+      // Keep items in IndexedDB; will retry when online again
+    } finally {
+      syncingRef.current = false;
+      setSyncingOffline(false);
+    }
+  }, [refreshPendingCount]);
+
+  useEffect(() => {
+    refreshPendingCount().then((items) => {
+      if (items.length > 0 && navigator.onLine) {
+        syncPendingQueue();
+      }
+    });
+
+    const handleOnline = () => {
+      setIsOnline(true);
+      syncPendingQueue(true);
+    };
+    const handleOffline = () => {
+      setIsOnline(false);
+    };
+    const handleFocus = () => {
+      if (navigator.onLine) {
+        syncPendingQueue();
+      }
+    };
+
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    window.addEventListener('focus', handleFocus);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, [refreshPendingCount, syncPendingQueue]);
+
+  useEffect(() => {
+    if (pendingCount === 0) return;
+    const timer = setInterval(() => {
+      if (typeof navigator === 'undefined' || navigator.onLine) {
+        syncPendingQueue();
+      }
+    }, 5000);
+    return () => clearInterval(timer);
+  }, [pendingCount, syncPendingQueue]);
 
   useEffect(() => {
     if (savedPrinter?.id && !blePrinter) {
@@ -215,7 +359,7 @@ export default function Kasir({
 
   const filteredBarang = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return listBarang.filter((b) => {
+    return localBarangs.filter((b) => {
       const matchesSearch =
         !q ||
         String(b.nama_barang).toLowerCase().includes(q) ||
@@ -226,7 +370,7 @@ export default function Kasir({
       }
       return true;
     });
-  }, [listBarang, search, activeFilter]);
+  }, [localBarangs, search, activeFilter]);
 
   const totalQty = useMemo(
     () => cart.reduce((sum, item) => sum + item.qty, 0),
@@ -299,7 +443,7 @@ export default function Kasir({
     e.preventDefault();
     const q = search.trim().toLowerCase();
     if (!q) return;
-    const exactMatch = listBarang.find(
+    const exactMatch = localBarangs.find(
       (b) => String(b.kode_barang).toLowerCase() === q
     );
     if (exactMatch) {
@@ -311,46 +455,198 @@ export default function Kasir({
     }
   };
 
-  const handleCheckout = (e) => {
-    e.preventDefault();
-    if (cart.length === 0) return;
-
-    form.transform((data) => ({
-      ...data,
-      metode_pembayaran: payMethod,
-      uang_customer:
-        payMethod === 'Tunai' ? data.uang_customer : String(grandTotal),
-      items: cart.map((c) => ({
-        barang_id: c.id,
-        jumlah_barang: c.qty,
-      })),
-    }));
-
-    form.post('/kasir', {
-      preserveScroll: true,
-      onSuccess: () => {
-        setCart([]);
-        form.setData({
-          toko_id: activeTokoId,
-          nama_pelanggan: 'Umum',
-          diskon: '0',
-          uang_customer: '',
-          items: [],
-        });
-      },
-    });
-  };
-
   const activeToko = listToko.find(
     (t) => String(t.id) === String(activeTokoId)
   );
 
+  const saveOfflineOrder = useCallback(
+    async (snapshot) => {
+      const {
+        cartItems,
+        namaPelanggan,
+        diskonVal,
+        uangCustomerVal,
+        payMethodVal,
+        tokoIdVal,
+        subtotalVal,
+        grandTotalVal,
+      } = snapshot;
+
+      const now = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      const dateCode = `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}`;
+      const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
+      const kodeTransaksi = `OFF-${dateCode}-${rand}`;
+      const clientTxId = generateClientTxId();
+      const uangNum = Number(uangCustomerVal || 0);
+      const kembalianVal = Math.max(0, uangNum - grandTotalVal);
+
+      const receiptData = {
+        kode_transaksi: kodeTransaksi,
+        toko_nama: activeToko?.nama_toko ?? 'Warung Pawon Tantia',
+        toko_alamat: activeToko?.alamat_toko ?? '',
+        toko_nomor: activeToko?.nomor_toko ?? '',
+        kasir_nama: user?.name ?? 'Kasir',
+        metode_pembayaran: payMethodVal,
+        nama_pelanggan: namaPelanggan,
+        total_porsi: cartItems.reduce((s, c) => s + c.qty, 0),
+        subtotal: subtotalVal,
+        diskon: diskonVal,
+        grand_total: grandTotalVal,
+        uang_customer: uangNum,
+        kembalian: kembalianVal,
+        created_at: `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`,
+        offline: true,
+        items: cartItems.map((c) => ({
+          nama_barang: c.nama_barang,
+          qty: c.qty,
+          harga: c.harga_jual,
+          subtotal: c.harga_jual * c.qty,
+        })),
+      };
+
+      const payload = {
+        client_tx_id: clientTxId,
+        kode_transaksi: kodeTransaksi,
+        toko_id: tokoIdVal,
+        nama_pelanggan: namaPelanggan,
+        uang_customer: String(uangNum),
+        diskon: String(diskonVal),
+        metode_pembayaran: payMethodVal,
+        client_created_at: now.toISOString(),
+        items: cartItems.map((c) => ({
+          barang_id: c.id,
+          jumlah_barang: c.qty,
+        })),
+      };
+
+      await enqueueOfflineTransaction({
+        client_tx_id: clientTxId,
+        payload,
+        receipt: receiptData,
+        created_at: now.toISOString(),
+      });
+
+      setLocalBarangs((prev) => {
+        const updated = prev.map((b) => {
+          const sold = cartItems.find((c) => c.id === b.id);
+          if (!sold) return b;
+          return {
+            ...b,
+            stok_barang: Math.max(0, Number(b.stok_barang) - sold.qty),
+          };
+        });
+        saveCatalogSnapshot({
+          tokoId: tokoIdVal,
+          barangs: updated,
+          kategoris: listKategori,
+          listToko,
+        });
+        return updated;
+      });
+
+      await refreshPendingCount();
+      setCart([]);
+      form.setData({
+        toko_id: tokoIdVal,
+        nama_pelanggan: 'Umum',
+        diskon: '0',
+        uang_customer: '',
+        items: [],
+      });
+      setReceipt(receiptData);
+      if (autoPrint && isPrinterConnected) {
+        handlePrintThermal(receiptData);
+      }
+      setOfflineNotice({
+        ok: true,
+        text: `Transaksi ${kodeTransaksi} disimpan offline. Akan otomatis masuk ke server saat internet aktif.`,
+      });
+    },
+    [activeToko, user, listKategori, listToko, refreshPendingCount, autoPrint, isPrinterConnected]
+  );
+
+  const handleCheckout = async (e) => {
+    e.preventDefault();
+    if (cart.length === 0 || submittingCheckout) return;
+
+    const checkoutSnapshot = {
+      cartItems: [...cart],
+      namaPelanggan: form.data.nama_pelanggan || 'Umum',
+      diskonVal: diskonNum,
+      uangCustomerVal:
+        payMethod === 'Tunai' ? form.data.uang_customer : String(grandTotal),
+      payMethodVal: payMethod,
+      tokoIdVal: activeTokoId,
+      subtotalVal: subtotal,
+      grandTotalVal: grandTotal,
+    };
+
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setIsOnline(false);
+      await saveOfflineOrder(checkoutSnapshot);
+      return;
+    }
+
+    setSubmittingCheckout(true);
+    setOfflineNotice(null);
+
+    try {
+      const response = await axios.post(
+        '/kasir',
+        {
+          toko_id: activeTokoId,
+          nama_pelanggan: checkoutSnapshot.namaPelanggan,
+          diskon: String(diskonNum),
+          uang_customer: String(checkoutSnapshot.uangCustomerVal || 0),
+          metode_pembayaran: payMethod,
+          items: cart.map((c) => ({
+            barang_id: c.id,
+            jumlah_barang: c.qty,
+          })),
+        },
+        { headers: { Accept: 'application/json' } }
+      );
+
+      const serverReceipt = response.data?.receipt;
+      setIsOnline(true);
+      setCart([]);
+      form.setData({
+        toko_id: activeTokoId,
+        nama_pelanggan: 'Umum',
+        diskon: '0',
+        uang_customer: '',
+        items: [],
+      });
+      if (serverReceipt) {
+        setReceipt(serverReceipt);
+        if (autoPrint && isPrinterConnected) {
+          handlePrintThermal(serverReceipt);
+        }
+      }
+      router.reload({ only: ['listBarang', 'flash'], preserveState: true });
+    } catch (err) {
+      if (!err.response) {
+        setIsOnline(false);
+        await saveOfflineOrder(checkoutSnapshot);
+      } else {
+        const msg =
+          err.response?.data?.message ||
+          Object.values(err.response?.data?.errors ?? {})?.[0]?.[0] ||
+          'Gagal menyimpan transaksi.';
+        setOfflineNotice({ ok: false, text: msg });
+      }
+    } finally {
+      setSubmittingCheckout(false);
+    }
+  };
+
   const categories = [
-    { id: 'all', name: 'Semua', count: listBarang.length },
+    { id: 'all', name: 'Semua', count: localBarangs.length },
     ...listKategori.map((k) => ({
       id: String(k.id),
       name: k.nama_kategori,
-      count: listBarang.filter((b) => String(b.kategori_id) === String(k.id)).length,
+      count: localBarangs.filter((b) => String(b.kategori_id) === String(k.id)).length,
     })),
   ];
 
@@ -433,6 +729,42 @@ export default function Kasir({
             />
           )}
 
+          {/* Network & Offline Queue Status */}
+          <span
+            className={`inline-flex items-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl border text-xs font-semibold ${
+              isOnline
+                ? 'bg-[#E8F1ED] border-[#173D32]/20 text-[#173D32]'
+                : 'bg-[#FAEDE7] border-[#B85C38]/30 text-[#B85C38]'
+            }`}
+            title={isOnline ? 'Terhubung ke internet' : 'Mode offline aktif'}
+          >
+            {isOnline ? (
+              <Wifi className="w-3.5 h-3.5 shrink-0" />
+            ) : (
+              <CloudOff className="w-3.5 h-3.5 shrink-0" />
+            )}
+            <span className="hidden md:inline">
+              {isOnline ? 'Online' : 'Offline'}
+            </span>
+          </span>
+
+          {pendingCount > 0 && (
+            <button
+              type="button"
+              onClick={() => syncPendingQueue(true)}
+              disabled={syncingOffline}
+              title="Sinkronkan transaksi offline ke server"
+              className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl bg-[#FDF6E7] border border-[#C8943A]/50 text-[#9A6B16] hover:bg-[#F9ECCB] disabled:opacity-60 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <RefreshCw
+                className={`w-3.5 h-3.5 shrink-0 ${syncingOffline ? 'animate-spin' : ''}`}
+              />
+              <span>
+                {syncingOffline ? 'Sync...' : `Antrean: ${pendingCount}`}
+              </span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setPrinterModalOpen(true)}
@@ -506,9 +838,31 @@ export default function Kasir({
             )}
           </form>
 
-          {/* Flash Notifications */}
-          {(flash?.success || flash?.error) && (
+          {/* Flash & Offline Notifications */}
+          {(flash?.success || flash?.error || offlineNotice) && (
             <div className="space-y-2 shrink-0">
+              {offlineNotice && (
+                <div
+                  className={`px-4 py-3 rounded-xl border text-xs font-semibold flex items-center justify-between gap-2 ${
+                    offlineNotice.ok
+                      ? 'bg-[#FDF6E7] border-[#C8943A]/40 text-[#9A6B16]'
+                      : 'bg-[#FEE2E2] border-[#B91C1C]/20 text-[#B91C1C]'
+                  }`}
+                >
+                  <span className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{offlineNotice.text}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setOfflineNotice(null)}
+                    className="p-0.5 hover:opacity-70 cursor-pointer"
+                    aria-label="Tutup pemberitahuan"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
               {flash?.success && (
                 <div className="px-4 py-3 rounded-xl bg-[#E8F1ED] border border-[#173D32]/20 text-[#173D32] text-xs font-semibold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -918,14 +1272,14 @@ export default function Kasir({
               type="submit"
               disabled={
                 cart.length === 0 ||
-                form.processing ||
+                submittingCheckout ||
                 (payMethod === 'Tunai' && uangBayar < grandTotal)
               }
               className="w-full h-12 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-[#173D32] hover:bg-[#1F5143] text-white text-sm font-semibold tabular-nums shadow-sm transition-all disabled:opacity-45 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
             >
               <ReceiptText className="w-4 h-4" />
               <span>
-                {form.processing
+                {submittingCheckout
                   ? 'Memproses...'
                   : `Bayar Sekarang • ${formatRupiah(grandTotal)}`}
               </span>

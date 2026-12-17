@@ -261,4 +261,65 @@ class InertiaMigrationTest extends TestCase
             $this->actingAs($owner)->get($url)->assertOk();
         }
     }
+
+    public function test_kasir_offline_sync_creates_transactions_and_prevents_duplicates(): void
+    {
+        $toko = Toko::create([
+            'nama_toko' => 'Dapur Offline',
+            'alamat_toko' => 'Jl. Keliling Wirosari',
+            'nomor_toko' => '088290085663',
+        ]);
+        $kasir = User::create([
+            'name' => 'Kasir Offline',
+            'email' => 'kasir-offline@example.com',
+            'password' => bcrypt('password'),
+            'role' => 'kasir',
+            'toko_id' => $toko->id,
+        ]);
+
+        $menu = Barang::create([
+            'toko_id' => $toko->id,
+            'kode_barang' => 'OFF01',
+            'nama_barang' => 'Nasi Soto',
+            'harga_beli' => '5000',
+            'harga_jual' => '10000',
+            'stok_barang' => '15',
+        ]);
+
+        $payload = [
+            'transactions' => [
+                [
+                    'client_tx_id' => 'off-uuid-001',
+                    'kode_transaksi' => 'OFF-20261217-ABC12',
+                    'nama_pelanggan' => 'Ibu Sari',
+                    'uang_customer' => 25000,
+                    'diskon' => 0,
+                    'metode_pembayaran' => 'Tunai',
+                    'client_created_at' => '2026-12-17T10:15:00+07:00',
+                    'items' => [
+                        ['barang_id' => $menu->id, 'jumlah_barang' => 2],
+                    ],
+                ],
+            ],
+        ];
+
+        $res1 = $this->actingAs($kasir)->postJson('/kasir/sync-offline', $payload);
+        $res1->assertOk()->assertJsonPath('results.0.status', 'synced');
+
+        $this->assertEquals(13, (int) $menu->fresh()->stok_barang);
+        $this->assertDatabaseHas('penjualans', [
+            'client_tx_id' => 'off-uuid-001',
+            'kode_transaksi' => 'OFF-20261217-ABC12',
+            'total_harga' => '20000',
+        ]);
+
+        // Re-sending same client_tx_id must be idempotent and not deduct stock twice
+        $res2 = $this->actingAs($kasir)->postJson('/kasir/sync-offline', $payload);
+        $res2->assertOk()
+            ->assertJsonPath('results.0.status', 'synced')
+            ->assertJsonPath('results.0.duplicate', true);
+
+        $this->assertEquals(13, (int) $menu->fresh()->stok_barang);
+        $this->assertEquals(1, \App\Models\Penjualan::where('client_tx_id', 'off-uuid-001')->count());
+    }
 }

@@ -179,13 +179,136 @@ class KasirController extends Controller
                 ];
             });
         } catch (\RuntimeException $e) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $e->getMessage()], 422);
+            }
             return redirect()->back()->with('error', $e->getMessage());
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => "Transaksi {$receipt['kode_transaksi']} berhasil disimpan.",
+                'receipt' => $receipt,
+            ]);
         }
 
         return redirect()
             ->route('kasir.index', ['toko_id' => $tokoId])
             ->with('success', "Transaksi {$receipt['kode_transaksi']} berhasil disimpan.")
             ->with('receipt', $receipt);
+    }
+
+    public function syncOffline(Request $request)
+    {
+        $user = Auth::user();
+        $isKasir = strtolower($user->role ?? '') === 'kasir' && $user->toko_id;
+
+        $validated = $request->validate([
+            'transactions' => 'required|array|min:1|max:25',
+            'transactions.*.client_tx_id' => 'required|string|max:80',
+            'transactions.*.kode_transaksi' => 'nullable|string|max:80',
+            'transactions.*.toko_id' => $isKasir ? 'nullable' : 'required|exists:tokos,id',
+            'transactions.*.nama_pelanggan' => 'required|string|max:255',
+            'transactions.*.uang_customer' => 'required|numeric|min:0',
+            'transactions.*.diskon' => 'nullable|numeric|min:0',
+            'transactions.*.metode_pembayaran' => 'nullable|string|in:Tunai,QRIS',
+            'transactions.*.client_created_at' => 'nullable|date',
+            'transactions.*.items' => 'required|array|min:1',
+            'transactions.*.items.*.barang_id' => 'required|exists:barangs,id',
+            'transactions.*.items.*.jumlah_barang' => 'required|integer|min:1',
+        ]);
+
+        $results = [];
+
+        foreach ($validated['transactions'] as $tx) {
+            $clientTxId = $tx['client_tx_id'];
+
+            $existingKode = Penjualan::where('client_tx_id', $clientTxId)->value('kode_transaksi');
+            if ($existingKode) {
+                $results[] = [
+                    'client_tx_id' => $clientTxId,
+                    'status' => 'synced',
+                    'kode_transaksi' => $existingKode,
+                    'duplicate' => true,
+                ];
+                continue;
+            }
+
+            try {
+                $kodeTransaksi = DB::transaction(function () use ($tx, $isKasir, $user, $clientTxId) {
+                    $tokoId = (int) ($isKasir ? $user->toko_id : $tx['toko_id']);
+                    $diskon = (int) ($tx['diskon'] ?? 0);
+                    $uangCustomer = (int) $tx['uang_customer'];
+                    $subtotalAll = 0;
+                    $resolvedItems = [];
+
+                    foreach ($tx['items'] as $row) {
+                        $barang = Barang::lockForUpdate()->findOrFail($row['barang_id']);
+                        $qty = (int) $row['jumlah_barang'];
+                        $harga = (int) $barang->harga_jual;
+                        $lineTotal = $harga * $qty;
+                        $subtotalAll += $lineTotal;
+
+                        $resolvedItems[] = [
+                            'barang' => $barang,
+                            'qty' => $qty,
+                            'harga' => $harga,
+                            'lineTotal' => $lineTotal,
+                        ];
+                    }
+
+                    $grandTotal = max(0, $subtotalAll - $diskon);
+                    $kembalian = max(0, $uangCustomer - $grandTotal);
+                    $kode = !empty($tx['kode_transaksi'])
+                        ? $tx['kode_transaksi']
+                        : 'TRX-' . now()->format('Ymd') . '-' . strtoupper(Str::random(5));
+                    $createdAt = !empty($tx['client_created_at'])
+                        ? \Carbon\Carbon::parse($tx['client_created_at'])
+                        : now();
+
+                    foreach ($resolvedItems as $idx => $item) {
+                        $penjualan = new Penjualan([
+                            'toko_id' => $tokoId,
+                            'barang_id' => $item['barang']->id,
+                            'kode_transaksi' => $kode,
+                            'client_tx_id' => $clientTxId,
+                            'nama_pelanggan' => $tx['nama_pelanggan'],
+                            'harga_barang' => (string) $item['harga'],
+                            'jumlah_barang' => (string) $item['qty'],
+                            'uang_customer' => (string) $uangCustomer,
+                            'kembalian_diberikan' => (string) $kembalian,
+                            'diskon' => $idx === 0 ? (string) $diskon : '0',
+                            'metode_pembayaran' => $tx['metode_pembayaran'] ?? 'Tunai',
+                            'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon) : $item['lineTotal']),
+                        ]);
+                        $penjualan->created_at = $createdAt;
+                        $penjualan->updated_at = $createdAt;
+                        $penjualan->save();
+
+                        $item['barang']->stok_barang = max(0, (int) $item['barang']->stok_barang - $item['qty']);
+                        $item['barang']->save();
+                    }
+
+                    return $kode;
+                });
+
+                $results[] = [
+                    'client_tx_id' => $clientTxId,
+                    'status' => 'synced',
+                    'kode_transaksi' => $kodeTransaksi,
+                ];
+            } catch (\Throwable $e) {
+                $results[] = [
+                    'client_tx_id' => $clientTxId,
+                    'status' => 'failed',
+                    'message' => $e->getMessage(),
+                ];
+            }
+        }
+
+        return response()->json([
+            'results' => $results,
+        ]);
     }
 
     public function printThermal(Request $request)
