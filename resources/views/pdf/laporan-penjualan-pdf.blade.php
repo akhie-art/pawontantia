@@ -331,7 +331,10 @@
 
             {{-- Judul Laporan (Kiri) --}}
             <div class="report-title-center">
-                <h4>LAPORAN REKAP PENJUALAN PER BARANG</h4>
+                <h4>LAPORAN REKAP PENJUALAN MENU</h4>
+                <p style="margin: 3px 0 0 0; font-size: 9.5px; color: #444;">
+                    <strong>Rentang Waktu Transaksi</strong> : {{ $rentangWaktuTransaksi ?? '-' }}
+                </p>
             </div>
 
             {{-- Info Tanggal/Jam/Halaman (Kanan) --}}
@@ -351,21 +354,17 @@
         <thead>
             <tr>
                 <th width="5%">NO.</th>
-                <th width="17%">TANGGAL &amp; WAKTU</th>
-                <th width="23%">NAMA MENU</th>
-                <th width="15%">TOKO</th>
+                <th width="30%">NAMA MENU</th>
+                <th width="20%">TOKO</th>
                 <th width="15%">HARGA JUAL</th>
-                <th width="10%">TOTAL QTY</th>
-                <th width="15%">SUB TOTAL</th>
+                <th width="12%">TOTAL QTY</th>
+                <th width="18%">SUB TOTAL</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($penjualanList as $index => $item)
                 <tr>
                     <td class="text-center font-medium">{{ $index + 1 }}</td>
-                    <td class="text-center">
-                        {{ $item->tanggal_waktu ?? '-' }}
-                    </td>
                     <td>{{ $item->nama_barang ?? 'Barang Dihapus' }}</td>
                     <td>{{ $item->nama_toko ?? '-' }}</td>
                     <td class="text-right">
@@ -380,7 +379,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="7" class="empty-state">
+                    <td colspan="6" class="empty-state">
                         Tidak ada data rekapan penjualan per barang yang ditemukan untuk periode ini.
                     </td>
                 </tr>

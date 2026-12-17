@@ -267,18 +267,32 @@ export default function CustomDatePicker({
               })}
             </div>
 
-            {/* Footer Hari Ini */}
-            <div className="mt-3 pt-2.5 border-t border-[#E5DFD3] flex items-center justify-between">
-              <button
-                type="button"
-                onClick={() => {
-                  onChange?.(todayIso);
-                  setOpen(false);
-                }}
-                className="text-xs font-semibold text-[#173D32] hover:underline cursor-pointer"
-              >
-                Hari Ini
-              </button>
+            {/* Footer Hari Ini & Hapus */}
+            <div className="mt-3 pt-2.5 border-t border-[#E5DFD3] flex items-center justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChange?.(todayIso);
+                    setOpen(false);
+                  }}
+                  className="text-xs font-semibold text-[#173D32] hover:underline cursor-pointer"
+                >
+                  Hari Ini
+                </button>
+                {value && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChange?.('');
+                      setOpen(false);
+                    }}
+                    className="text-xs font-semibold text-[#B85C38] hover:underline cursor-pointer"
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
               <button
                 type="button"
                 onClick={() => setOpen(false)}

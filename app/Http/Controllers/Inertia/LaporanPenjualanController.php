@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\Inertia\Concerns\ReportHelpers;
 use App\Models\Penjualan;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -115,10 +116,29 @@ class LaporanPenjualanController extends Controller
             })
             ->values();
 
+        $sortedByTime = $rawList->sortBy('created_at')->values();
+        $firstTx = $sortedByTime->first();
+        $lastTx = $sortedByTime->last();
+
+        if ($firstTx?->created_at && $lastTx?->created_at) {
+            $firstAt = $firstTx->created_at;
+            $lastAt = $lastTx->created_at;
+            if ($firstAt->isSameDay($lastAt)) {
+                $rentangWaktuTransaksi = $firstAt->format('d-m-Y') . ' • ' . $firstAt->format('H.i') . ' s/d ' . $lastAt->format('H.i') . ' WIB';
+            } else {
+                $rentangWaktuTransaksi = $firstAt->format('d-m-Y') . ' s/d ' . $lastAt->format('d-m-Y') . ' • ' . $firstAt->format('H.i') . ' s/d ' . $lastAt->format('H.i') . ' WIB';
+            }
+        } else {
+            $fromLabel = $ctx['dateFrom'] ? Carbon::parse($ctx['dateFrom'])->format('d-m-Y') : '-';
+            $toLabel = $ctx['dateTo'] ? Carbon::parse($ctx['dateTo'])->format('d-m-Y') : '-';
+            $rentangWaktuTransaksi = "{$fromLabel} s/d {$toLabel}";
+        }
+
         $pdf = Pdf::loadView('pdf.laporan-penjualan-pdf', [
             'penjualanList' => $penjualanList,
             'dateFrom' => $ctx['dateFrom'],
             'dateTo' => $ctx['dateTo'],
+            'rentangWaktuTransaksi' => $rentangWaktuTransaksi,
             'tokoId' => $ctx['tokoId'],
             'selectedTokoDetail' => $ctx['selectedTokoDetail'],
             'totalPendapatan' => $totalPendapatan,

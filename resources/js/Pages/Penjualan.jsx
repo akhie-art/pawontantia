@@ -7,6 +7,7 @@ import Modal from '../Components/Modal';
 import ConfirmModal from '../Components/ConfirmModal';
 import Pagination from '../Components/Pagination';
 import CustomSelect from '../Components/ui/select';
+import CustomDatePicker from '../Components/ui/date-picker';
 import { usePermission } from '../Utils/usePermission';
 import { formatDateTime, formatNumber, formatRupiah } from '../Utils/format';
 import {
@@ -298,24 +299,26 @@ export default function Penjualan({
             />
           )}
 
-          <input
-            type="date"
+          <CustomDatePicker
+            ariaLabel="Tanggal awal"
+            placeholder="Dari tanggal"
             value={tanggalAwal}
-            onChange={(e) => {
-              setTanggalAwal(e.target.value);
-              applyFilters({ tanggal_awal: e.target.value });
+            onChange={(val) => {
+              setTanggalAwal(val);
+              applyFilters({ tanggal_awal: val });
             }}
-            className="px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm"
+            triggerClassName="h-10"
           />
 
-          <input
-            type="date"
+          <CustomDatePicker
+            ariaLabel="Tanggal akhir"
+            placeholder="Sampai tanggal"
             value={tanggalAkhir}
-            onChange={(e) => {
-              setTanggalAkhir(e.target.value);
-              applyFilters({ tanggal_akhir: e.target.value });
+            onChange={(val) => {
+              setTanggalAkhir(val);
+              applyFilters({ tanggal_akhir: val });
             }}
-            className="px-3 py-2 border border-[#E5DFD3] rounded-xl text-sm"
+            triggerClassName="h-10"
           />
         </div>
 
