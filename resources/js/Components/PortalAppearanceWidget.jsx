@@ -56,7 +56,7 @@ function readSavedPrefs() {
   }
 }
 
-export default function PortalAppearanceWidget({ positionClass = 'bottom-5 right-5' }) {
+export default function PortalAppearanceWidget({ buttonClassName = '' }) {
   const [open, setOpen] = useState(false);
   const [prefs, setPrefs] = useState(readSavedPrefs);
   const panelRef = useRef(null);
@@ -103,15 +103,24 @@ export default function PortalAppearanceWidget({ positionClass = 'bottom-5 right
   const isDefault = prefs.font === DEFAULT_PREFS.font && prefs.theme === DEFAULT_PREFS.theme;
 
   return (
-    <div
-      ref={panelRef}
-      className={`fixed ${positionClass} z-40 print:hidden flex flex-col items-end gap-2.5`}
-    >
+    <div ref={panelRef} className="relative print:hidden">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-label="Ubah warna dan ukuran huruf portal"
+        aria-expanded={open}
+        title="Tampilan & Ukuran Huruf"
+        className={`inline-flex items-center gap-2 h-9 sm:h-10 px-2.5 sm:px-3 rounded-xl border border-[#E5DFD3] bg-white hover:bg-[#F2EDE4] hover:border-[#173D32]/30 text-[#1E1B18] transition-colors cursor-pointer ${buttonClassName}`}
+      >
+        <Palette className="w-4 h-4 text-[#B85C38] shrink-0" />
+        <span className="hidden sm:inline text-xs font-semibold">Tampilan</span>
+      </button>
+
       {open && (
         <div
           role="dialog"
           aria-label="Pengaturan Tampilan Portal"
-          className="w-[310px] sm:w-[340px] rounded-2xl border border-[#E5DFD3] bg-white p-4 shadow-2xl space-y-4"
+          className="absolute right-0 mt-2 w-[300px] sm:w-[330px] max-w-[calc(100vw-2rem)] rounded-2xl border border-[#E5DFD3] bg-white p-4 shadow-2xl space-y-4 z-50"
         >
           <div className="flex items-center justify-between pb-2.5 border-b border-[#E5DFD3]">
             <div className="flex items-center gap-2">
@@ -223,17 +232,6 @@ export default function PortalAppearanceWidget({ positionClass = 'bottom-5 right
           </div>
         </div>
       )}
-
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-label="Ubah warna dan ukuran huruf portal"
-        aria-expanded={open}
-        className="inline-flex items-center gap-2 h-12 px-4 rounded-full bg-[#173D32] hover:bg-[#1F5143] text-white shadow-lg border border-white/15 transition-all cursor-pointer active:scale-95"
-      >
-        <Palette className="w-4 h-4 text-[#D6A64F]" />
-        <span className="text-xs font-semibold tracking-wide">Tampilan</span>
-      </button>
     </div>
   );
 }

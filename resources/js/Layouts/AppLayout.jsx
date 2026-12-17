@@ -501,14 +501,16 @@ export default function AppLayout({ children, title, breadcrumb }) {
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/kasir"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#B85C38] hover:bg-[#9E4C2C] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
+              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl bg-[#B85C38] hover:bg-[#9E4C2C] text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors"
             >
               <ShoppingBag className="w-4 h-4" />
               <span>Buka Kasir POS</span>
             </Link>
+
+            <PortalAppearanceWidget />
 
             <div className="relative">
               <button
@@ -564,7 +566,6 @@ export default function AppLayout({ children, title, breadcrumb }) {
       </div>
 
       <FlashToasts />
-      <PortalAppearanceWidget />
     </div>
   );
 }

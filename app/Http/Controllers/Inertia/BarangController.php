@@ -20,7 +20,7 @@ class BarangController extends Controller
 
         $search = $request->input('search', '');
         $perPage = (int) $request->input('perPage', 10);
-        $sortBy = in_array($request->input('sortBy'), ['id', 'kode_barang', 'nama_barang', 'harga_beli', 'harga_jual', 'stok_barang', 'created_at'], true)
+        $sortBy = in_array($request->input('sortBy'), ['id', 'kode_barang', 'nama_barang', 'harga_jual', 'stok_barang', 'created_at'], true)
             ? $request->input('sortBy')
             : 'id';
         $sortDir = $request->input('sortDir') === 'asc' ? 'asc' : 'desc';
@@ -70,7 +70,7 @@ class BarangController extends Controller
             'nama_barang' => 'required|string|max:255',
             'kategori_id' => 'nullable|exists:kategoris,id',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'harga_beli' => 'required|numeric|min:0',
+            'harga_beli' => 'nullable|numeric|min:0',
             'harga_jual' => 'required|numeric|min:0',
             'stok_barang' => 'required|integer|min:0',
             'toko_id' => $isKasir ? 'nullable' : 'required|exists:tokos,id',
@@ -80,7 +80,6 @@ class BarangController extends Controller
             'gambar.image' => 'File harus berupa gambar.',
             'gambar.mimes' => 'Format gambar harus JPG, PNG, atau WebP.',
             'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
-            'harga_beli.required' => 'Harga Modal wajib diisi.',
             'harga_jual.required' => 'Harga Jual wajib diisi.',
             'stok_barang.required' => 'Kuota Porsi wajib diisi.',
             'toko_id.required' => 'Cabang / Dapur wajib dipilih.',
@@ -103,6 +102,8 @@ class BarangController extends Controller
             unset($validated['gambar']);
         }
 
+        $validated['harga_beli'] = (string) ($validated['harga_beli'] ?? 0);
+
         Barang::create($validated);
 
         return redirect()->back()->with('success', 'Menu warung berhasil disimpan.');
@@ -118,7 +119,7 @@ class BarangController extends Controller
             'nama_barang' => 'required|string|max:255',
             'kategori_id' => 'nullable|exists:kategoris,id',
             'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'harga_beli' => 'required|numeric|min:0',
+            'harga_beli' => 'nullable|numeric|min:0',
             'harga_jual' => 'required|numeric|min:0',
             'stok_barang' => 'required|integer|min:0',
             'toko_id' => $isKasir ? 'nullable' : 'required|exists:tokos,id',
@@ -128,7 +129,6 @@ class BarangController extends Controller
             'gambar.image' => 'File harus berupa gambar.',
             'gambar.mimes' => 'Format gambar harus JPG, PNG, atau WebP.',
             'gambar.max' => 'Ukuran gambar maksimal 2 MB.',
-            'harga_beli.required' => 'Harga Modal wajib diisi.',
             'harga_jual.required' => 'Harga Jual wajib diisi.',
             'stok_barang.required' => 'Kuota Porsi wajib diisi.',
             'toko_id.required' => 'Cabang / Dapur wajib dipilih.',
@@ -149,6 +149,10 @@ class BarangController extends Controller
             $validated['gambar'] = $request->file('gambar')->store('menu', 'public');
         } else {
             unset($validated['gambar']);
+        }
+
+        if (!array_key_exists('harga_beli', $validated) || $validated['harga_beli'] === null) {
+            unset($validated['harga_beli']);
         }
 
         $barang->update($validated);

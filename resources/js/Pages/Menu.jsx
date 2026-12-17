@@ -42,7 +42,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
     nama_barang: '',
     kategori_id: '',
     gambar: null,
-    harga_beli: '',
     harga_jual: '',
     stok_barang: '',
     toko_id: isKasir && listToko[0] ? String(listToko[0].id) : '',
@@ -76,7 +75,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
       nama_barang: '',
       kategori_id: '',
       gambar: null,
-      harga_beli: '',
       harga_jual: '',
       stok_barang: '',
       toko_id: isKasir && listToko[0] ? String(listToko[0].id) : '',
@@ -92,7 +90,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
       nama_barang: item.nama_barang ?? '',
       kategori_id: item.kategori_id ? String(item.kategori_id) : '',
       gambar: null,
-      harga_beli: String(item.harga_beli ?? ''),
       harga_jual: String(item.harga_jual ?? ''),
       stok_barang: String(item.stok_barang ?? ''),
       toko_id: String(item.toko_id ?? ''),
@@ -162,7 +159,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
       <PageHeader
         eyebrow="Katalog Hidangan"
         title="Daftar Menu Warung"
-        subtitle="Kelola foto hidangan, kategori, harga modal, harga jual, dan kuota porsi per dapur"
+        subtitle="Kelola foto hidangan, kategori, harga jual, dan kuota porsi per dapur"
         actions={
           <div className="w-full sm:w-auto flex flex-wrap items-center justify-between sm:justify-end gap-2">
             <div className="inline-flex items-center p-1 rounded-xl bg-[#F2EDE4] border border-[#E5DFD3]">
@@ -284,9 +281,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
             </Card>
           ) : (
             <div className="grid grid-cols-3 gap-2.5 sm:gap-5">
-              {rows.map((item) => {
-                const margin = Number(item.harga_jual ?? 0) - Number(item.harga_beli ?? 0);
-                return (
+              {rows.map((item) => (
                   <div
                     key={item.id}
                     className="group rounded-xl sm:rounded-2xl bg-white border border-[#E5DFD3] shadow-[0_1px_2px_rgba(30,27,24,0.04)] hover:border-[#173D32]/40 overflow-hidden flex flex-col transition-all"
@@ -347,14 +342,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                               {formatRupiah(item.harga_jual)}
                             </p>
                           </div>
-                          <div className="hidden sm:block text-right">
-                            <p className="text-xs uppercase tracking-wider text-[#5C554C] font-semibold">
-                              Margin
-                            </p>
-                            <p className="text-xs font-bold text-[#B85C38] tabular-nums">
-                              +{formatRupiah(margin)}
-                            </p>
-                          </div>
                         </div>
 
                         <div className="flex items-center gap-1 sm:gap-1.5">
@@ -397,8 +384,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                       </div>
                     </div>
                   </div>
-                );
-              })}
+              ))}
             </div>
           )}
 
@@ -431,12 +417,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                   </th>
                   <th className="p-4 text-left">Cabang / Dapur</th>
                   <th
-                    onClick={() => toggleSort('harga_beli')}
-                    className="p-4 text-right cursor-pointer hover:text-[#173D32]"
-                  >
-                    Harga Modal
-                  </th>
-                  <th
                     onClick={() => toggleSort('harga_jual')}
                     className="p-4 text-right cursor-pointer hover:text-[#173D32]"
                   >
@@ -454,7 +434,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               <tbody className="divide-y divide-[#E5DFD3] text-sm">
                 {rows.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="p-10 text-center text-[#5C554C]">
+                    <td colSpan={6} className="p-10 text-center text-[#5C554C]">
                       <UtensilsCrossed className="w-8 h-8 mx-auto mb-2 text-[#5C554C]/50" />
                       Belum ada menu warung terdaftar.
                     </td>
@@ -498,7 +478,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
                         </div>
                       </td>
                       <td className="p-4 text-[#5C554C]">{item.toko?.nama_toko ?? '-'}</td>
-                      <td className="p-4 text-right text-[#5C554C] tabular-nums">{formatRupiah(item.harga_beli)}</td>
                       <td className="p-4 text-right font-bold text-[#173D32] tabular-nums">
                         {formatRupiah(item.harga_jual)}
                       </td>
@@ -634,21 +613,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
             )}
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
-                Harga Modal
-              </label>
-              <CurrencyInput
-                value={form.data.harga_beli}
-                onValueChange={(val) => form.setData('harga_beli', val)}
-                required
-              />
-              {form.errors.harga_beli && (
-                <p className="mt-1 text-xs text-[#B91C1C]">{form.errors.harga_beli}</p>
-              )}
-            </div>
-
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-[#5C554C] mb-1.5">
                 Harga Jual
@@ -720,10 +685,6 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               <div>
                 <p className="text-[#5C554C] text-xs">Cabang / Dapur</p>
                 <p className="font-bold text-[#1E1B18] mt-0.5">{viewItem.toko?.nama_toko ?? '-'}</p>
-              </div>
-              <div>
-                <p className="text-[#5C554C] text-xs">Harga Modal</p>
-                <p className="font-semibold text-[#5C554C] mt-0.5 tabular-nums">{formatRupiah(viewItem.harga_beli)}</p>
               </div>
               <div>
                 <p className="text-[#5C554C] text-xs">Harga Jual</p>

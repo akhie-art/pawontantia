@@ -310,7 +310,7 @@
         }
 
         $printTime = $carbonClass::now();
-        $printTimeDisplay = $printTime->format('d-m-Y h:i:s A');
+        $printTimeDisplay = $printTime->format('d-m-Y H.i');
         $tanggalFormatted = $printTime->format('d-m-Y');
         $jamFormatted = $printTime->format('H:i:s');
 

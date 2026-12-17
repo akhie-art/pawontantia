@@ -307,7 +307,7 @@
 
         $printTimeFormatted = $carbonClass::now()->format('d-m-Y H:i:s');
         // Menggunakan format 12 jam (h:i:s A) untuk meniru AM/PM di screenshot.
-        $printTimeDisplay = $carbonClass::now()->format('d-m-Y h:i:s A');
+        $printTimeDisplay = $carbonClass::now()->format('d-m-Y H.i');
 
         $tanggalFormatted = $carbonClass::parse($printTime)->format('d-m-Y');
         $jamFormatted = $carbonClass::parse($printTime)->format('H:i:s');

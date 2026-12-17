@@ -464,6 +464,8 @@ export default function Kasir({
             />
           </button>
 
+          <PortalAppearanceWidget buttonClassName="h-9" />
+
           <div className="hidden xl:flex items-center gap-2 pl-2 border-l border-[#E5DFD3]">
             <div className="w-8 h-8 rounded-lg bg-[#173D32] text-[#F7F4EE] flex items-center justify-center text-xs font-bold">
               {(user?.name ?? 'KS').substring(0, 2).toUpperCase()}
@@ -1191,7 +1193,6 @@ export default function Kasir({
           </div>
         </div>
       </Modal>
-      <PortalAppearanceWidget positionClass="bottom-20 left-5 lg:bottom-5 lg:left-5 lg:right-auto items-start" />
     </div>
   );
 }
