@@ -40,7 +40,10 @@ export default function LaporanPenjualan({ rows, summary, listToko, isKasir, fil
     setSendingWa(true);
 
     const waUrl = `https://wa.me/6287833206312?text=${encodeURIComponent(waMessage)}`;
-    const fileName = `laporan-penjualan-${filters?.date_from || 'terbaru'}.pdf`;
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const stamp = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}_${pad(now.getHours())}.${pad(now.getMinutes())}`;
+    const fileName = `laporan-penjualan-${stamp}.pdf`;
 
     try {
       const response = await fetch(buildPdfUrl(), { credentials: 'same-origin' });
