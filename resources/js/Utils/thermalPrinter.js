@@ -72,6 +72,9 @@ export function buildEscPosReceipt(receipt) {
   if (Number(receipt.diskon) > 0) {
     chunks.push(padLine('Diskon', `-${formatRupiah(receipt.diskon)}`));
   }
+  if (Number(receipt.ongkir) > 0) {
+    chunks.push(padLine('Ongkir', `+${formatRupiah(receipt.ongkir)}`));
+  }
   chunks.push(new Uint8Array([ESC, 0x45, 0x01]));
   chunks.push(padLine('TOTAL BAYAR', formatRupiah(receipt.grand_total)));
   chunks.push(new Uint8Array([ESC, 0x45, 0x00]));

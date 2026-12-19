@@ -18,6 +18,7 @@ import {
   ShoppingBag,
   Tag,
   Trash2,
+  Truck,
   User,
   UtensilsCrossed,
   Wifi,
@@ -222,6 +223,7 @@ export default function Kasir({
     toko_id: activeTokoId,
     nama_pelanggan: 'Umum',
     diskon: '0',
+    ongkir: '0',
     uang_customer: '',
     items: [],
   });
@@ -383,7 +385,8 @@ export default function Kasir({
   );
 
   const diskonNum = Math.max(0, Number(form.data.diskon || 0));
-  const grandTotal = Math.max(0, subtotal - diskonNum);
+  const ongkirNum = Math.max(0, Number(form.data.ongkir || 0));
+  const grandTotal = Math.max(0, subtotal - diskonNum + ongkirNum);
 
   useEffect(() => {
     if (payMethod !== 'Tunai' && grandTotal > 0) {
@@ -465,6 +468,7 @@ export default function Kasir({
         cartItems,
         namaPelanggan,
         diskonVal,
+        ongkirVal,
         uangCustomerVal,
         payMethodVal,
         tokoIdVal,
@@ -492,6 +496,7 @@ export default function Kasir({
         total_porsi: cartItems.reduce((s, c) => s + c.qty, 0),
         subtotal: subtotalVal,
         diskon: diskonVal,
+        ongkir: ongkirVal,
         grand_total: grandTotalVal,
         uang_customer: uangNum,
         kembalian: kembalianVal,
@@ -512,6 +517,7 @@ export default function Kasir({
         nama_pelanggan: namaPelanggan,
         uang_customer: String(uangNum),
         diskon: String(diskonVal),
+        ongkir: String(ongkirVal),
         metode_pembayaran: payMethodVal,
         client_created_at: now.toISOString(),
         items: cartItems.map((c) => ({
@@ -551,6 +557,7 @@ export default function Kasir({
         toko_id: tokoIdVal,
         nama_pelanggan: 'Umum',
         diskon: '0',
+        ongkir: '0',
         uang_customer: '',
         items: [],
       });
@@ -574,6 +581,7 @@ export default function Kasir({
       cartItems: [...cart],
       namaPelanggan: form.data.nama_pelanggan || 'Umum',
       diskonVal: diskonNum,
+      ongkirVal: ongkirNum,
       uangCustomerVal:
         payMethod === 'Tunai' ? form.data.uang_customer : String(grandTotal),
       payMethodVal: payMethod,
@@ -598,6 +606,7 @@ export default function Kasir({
           toko_id: activeTokoId,
           nama_pelanggan: checkoutSnapshot.namaPelanggan,
           diskon: String(diskonNum),
+          ongkir: String(ongkirNum),
           uang_customer: String(checkoutSnapshot.uangCustomerVal || 0),
           metode_pembayaran: payMethod,
           items: cart.map((c) => ({
@@ -615,6 +624,7 @@ export default function Kasir({
         toko_id: activeTokoId,
         nama_pelanggan: 'Umum',
         diskon: '0',
+        ongkir: '0',
         uang_customer: '',
         items: [],
       });
@@ -1071,9 +1081,9 @@ export default function Kasir({
             )}
           </div>
 
-          {/* Compact Customer & Discount Row */}
+          {/* Compact Customer, Discount & Ongkir Row */}
           <div className="px-5 py-3 border-b border-[#E5DFD3] bg-[#FAF7F2] grid grid-cols-2 gap-2.5 shrink-0">
-            <div className="relative">
+            <div className="relative col-span-2">
               <User className="w-3.5 h-3.5 text-[#5C554C] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -1093,6 +1103,17 @@ export default function Kasir({
                 onValueChange={(val) => form.setData('diskon', val || '0')}
                 placeholder="Diskon (Rp)"
                 aria-label="Diskon Rupiah"
+                className="h-9 pl-8 pr-2.5 text-xs"
+              />
+            </div>
+            <div className="relative">
+              <Truck className="w-3.5 h-3.5 text-[#5C554C] absolute left-3 top-1/2 -translate-y-1/2 z-10" />
+              <CurrencyInput
+                showPrefix={false}
+                value={form.data.ongkir}
+                onValueChange={(val) => form.setData('ongkir', val || '0')}
+                placeholder="Ongkir (Rp)"
+                aria-label="Ongkos Kirim Rupiah"
                 className="h-9 pl-8 pr-2.5 text-xs"
               />
             </div>
@@ -1193,6 +1214,15 @@ export default function Kasir({
                   <span>Diskon</span>
                   <span className="font-semibold tabular-nums">
                     -{formatRupiah(diskonNum)}
+                  </span>
+                </div>
+              )}
+
+              {ongkirNum > 0 && (
+                <div className="flex items-center justify-between text-xs text-[#173D32]">
+                  <span>Ongkir</span>
+                  <span className="font-semibold tabular-nums">
+                    +{formatRupiah(ongkirNum)}
                   </span>
                 </div>
               )}
@@ -1384,6 +1414,14 @@ export default function Kasir({
                   <span>Diskon</span>
                   <span className="tabular-nums">
                     -{formatRupiah(receipt.diskon)}
+                  </span>
+                </div>
+              )}
+              {Number(receipt.ongkir) > 0 && (
+                <div className="flex justify-between text-[#173D32]">
+                  <span>Ongkir</span>
+                  <span className="tabular-nums">
+                    +{formatRupiah(receipt.ongkir)}
                   </span>
                 </div>
               )}

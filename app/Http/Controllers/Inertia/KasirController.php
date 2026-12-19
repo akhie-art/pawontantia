@@ -85,6 +85,7 @@ class KasirController extends Controller
             'nama_pelanggan' => 'required|string|max:255',
             'uang_customer' => 'required|numeric|min:0',
             'diskon' => 'nullable|numeric|min:0',
+            'ongkir' => 'nullable|numeric|min:0',
             'metode_pembayaran' => 'nullable|string|in:Tunai,QRIS',
             'items' => 'required|array|min:1',
             'items.*.barang_id' => 'required|exists:barangs,id',
@@ -98,11 +99,12 @@ class KasirController extends Controller
 
         $tokoId = (int) ($isKasir ? $user->toko_id : $validated['toko_id']);
         $diskon = (int) ($validated['diskon'] ?? 0);
+        $ongkir = (int) ($validated['ongkir'] ?? 0);
         $uangCustomer = (int) $validated['uang_customer'];
         $toko = Toko::find($tokoId);
 
         try {
-            $receipt = DB::transaction(function () use ($validated, $tokoId, $toko, $diskon, $uangCustomer) {
+            $receipt = DB::transaction(function () use ($validated, $tokoId, $toko, $diskon, $ongkir, $uangCustomer) {
                 $subtotalAll = 0;
                 $resolvedItems = [];
 
@@ -128,7 +130,7 @@ class KasirController extends Controller
                     ];
                 }
 
-                $grandTotal = max(0, $subtotalAll - $diskon);
+                $grandTotal = max(0, $subtotalAll - $diskon + $ongkir);
                 if ($uangCustomer < $grandTotal) {
                     throw new \RuntimeException('Uang pembayaran kurang dari total belanja.');
                 }
@@ -147,8 +149,9 @@ class KasirController extends Controller
                         'uang_customer' => (string) $uangCustomer,
                         'kembalian_diberikan' => (string) $kembalian,
                         'diskon' => $idx === 0 ? (string) $diskon : '0',
+                        'ongkir' => $idx === 0 ? (string) $ongkir : '0',
                         'metode_pembayaran' => $validated['metode_pembayaran'] ?? 'Tunai',
-                        'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon) : $item['lineTotal']),
+                        'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon + $ongkir) : $item['lineTotal']),
                     ]);
 
                     $item['barang']->stok_barang = (int) $item['barang']->stok_barang - $item['qty'];
@@ -166,6 +169,7 @@ class KasirController extends Controller
                     'total_porsi' => collect($resolvedItems)->sum('qty'),
                     'subtotal' => $subtotalAll,
                     'diskon' => $diskon,
+                    'ongkir' => $ongkir,
                     'grand_total' => $grandTotal,
                     'uang_customer' => $uangCustomer,
                     'kembalian' => $kembalian,
@@ -211,6 +215,7 @@ class KasirController extends Controller
             'transactions.*.nama_pelanggan' => 'required|string|max:255',
             'transactions.*.uang_customer' => 'required|numeric|min:0',
             'transactions.*.diskon' => 'nullable|numeric|min:0',
+            'transactions.*.ongkir' => 'nullable|numeric|min:0',
             'transactions.*.metode_pembayaran' => 'nullable|string|in:Tunai,QRIS',
             'transactions.*.client_created_at' => 'nullable|date',
             'transactions.*.items' => 'required|array|min:1',
@@ -238,6 +243,7 @@ class KasirController extends Controller
                 $kodeTransaksi = DB::transaction(function () use ($tx, $isKasir, $user, $clientTxId) {
                     $tokoId = (int) ($isKasir ? $user->toko_id : $tx['toko_id']);
                     $diskon = (int) ($tx['diskon'] ?? 0);
+                    $ongkir = (int) ($tx['ongkir'] ?? 0);
                     $uangCustomer = (int) $tx['uang_customer'];
                     $subtotalAll = 0;
                     $resolvedItems = [];
@@ -257,7 +263,7 @@ class KasirController extends Controller
                         ];
                     }
 
-                    $grandTotal = max(0, $subtotalAll - $diskon);
+                    $grandTotal = max(0, $subtotalAll - $diskon + $ongkir);
                     $kembalian = max(0, $uangCustomer - $grandTotal);
                     $kode = !empty($tx['kode_transaksi'])
                         ? $tx['kode_transaksi']
@@ -278,8 +284,9 @@ class KasirController extends Controller
                             'uang_customer' => (string) $uangCustomer,
                             'kembalian_diberikan' => (string) $kembalian,
                             'diskon' => $idx === 0 ? (string) $diskon : '0',
+                            'ongkir' => $idx === 0 ? (string) $ongkir : '0',
                             'metode_pembayaran' => $tx['metode_pembayaran'] ?? 'Tunai',
-                            'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon) : $item['lineTotal']),
+                            'total_harga' => (string) ($idx === 0 ? max(0, $item['lineTotal'] - $diskon + $ongkir) : $item['lineTotal']),
                         ]);
                         $penjualan->created_at = $createdAt;
                         $penjualan->updated_at = $createdAt;

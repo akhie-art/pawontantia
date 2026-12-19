@@ -159,6 +159,11 @@ export default function Penjualan({
     [notaRows]
   );
 
+  const notaOngkir = useMemo(
+    () => notaRows.reduce((sum, r) => sum + Number(r.ongkir ?? 0), 0),
+    [notaRows]
+  );
+
   const notaSubtotal = useMemo(
     () =>
       notaRows.reduce(
@@ -195,6 +200,7 @@ export default function Penjualan({
       })),
       subtotal: notaSubtotal,
       diskon: notaDiskon,
+      ongkir: notaOngkir,
       grand_total: notaGrandTotal,
       uang_customer: Number(notaItem.uang_customer ?? 0),
       kembalian: Number(notaItem.kembalian_diberikan ?? 0),
@@ -644,6 +650,7 @@ export default function Penjualan({
       })),
       subtotal: notaSubtotal,
       diskon: notaDiskon,
+      ongkir: notaOngkir,
       grand_total: notaGrandTotal,
       uang_customer: Number(notaItem.uang_customer ?? 0),
       kembalian: Number(notaItem.kembalian_diberikan ?? 0),
@@ -699,16 +706,24 @@ export default function Penjualan({
             </div>
 
             <div className="space-y-1.5">
-              {notaDiskon > 0 && (
+              {(notaDiskon > 0 || notaOngkir > 0) && (
                 <>
                   <div className="flex justify-between text-[#5C554C]">
                     <span>Subtotal</span>
                     <span className="tabular-nums">{formatRupiah(notaSubtotal)}</span>
                   </div>
-                  <div className="flex justify-between text-[#B85C38]">
-                    <span>Diskon</span>
-                    <span className="tabular-nums">-{formatRupiah(notaDiskon)}</span>
-                  </div>
+                  {notaDiskon > 0 && (
+                    <div className="flex justify-between text-[#B85C38]">
+                      <span>Diskon</span>
+                      <span className="tabular-nums">-{formatRupiah(notaDiskon)}</span>
+                    </div>
+                  )}
+                  {notaOngkir > 0 && (
+                    <div className="flex justify-between text-[#173D32]">
+                      <span>Ongkir</span>
+                      <span className="tabular-nums">+{formatRupiah(notaOngkir)}</span>
+                    </div>
+                  )}
                 </>
               )}
               <div className="flex justify-between font-bold text-sm text-[#1E1B18]">
