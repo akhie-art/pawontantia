@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Head, router, useForm } from '@inertiajs/react';
 import {
   Eye,
@@ -10,6 +10,7 @@ import {
   Table2,
   Trash2,
   UtensilsCrossed,
+  X,
 } from 'lucide-react';
 import PageHeader from '@/Components/PageHeader';
 import CurrencyInput from '@/Components/CurrencyInput';
@@ -48,6 +49,7 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
   });
 
   const rows = menus?.data ?? [];
+  const isFirstSearchRender = useRef(true);
 
   const applyFilters = (next = {}) => {
     router.get(
@@ -62,6 +64,17 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
       { preserveState: true, replace: true }
     );
   };
+
+  useEffect(() => {
+    if (isFirstSearchRender.current) {
+      isFirstSearchRender.current = false;
+      return;
+    }
+    const timer = setTimeout(() => {
+      applyFilters({ search });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   const toggleSort = (col) => {
     const nextDir = filters.sortBy === col && filters.sortDir === 'asc' ? 'desc' : 'asc';
@@ -223,12 +236,19 @@ export default function Menu({ menus, listKategori = [], listToko = [], isKasir,
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama menu..."
-              className="pl-9 h-9 text-xs"
+              className="pl-9 pr-8 h-9 text-xs"
             />
+            {search && (
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                aria-label="Bersihkan pencarian"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#5C554C] hover:text-[#1E1B18] cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
-          <Button type="submit" variant="secondary" size="sm" className="h-9 shrink-0">
-            Cari
-          </Button>
         </form>
 
         <div className="flex items-center justify-between sm:justify-end gap-2.5">
