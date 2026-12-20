@@ -442,6 +442,16 @@ export default function Kasir({
     );
   };
 
+  const setCartQtyDirect = (id, nextQty) => {
+    setCart((prev) =>
+      prev.map((c) => {
+        if (c.id !== id) return c;
+        const clamped = Math.min(c.stok_barang, Math.max(1, Number(nextQty) || 1));
+        return { ...c, qty: clamped };
+      })
+    );
+  };
+
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = search.trim().toLowerCase();
@@ -1027,12 +1037,22 @@ export default function Kasir({
                             >
                               <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span
-                              className="text-xs font-bold text-[#1E1B18] tabular-nums min-w-[20px] text-center"
+                            <input
+                              type="number"
+                              inputMode="numeric"
+                              min={1}
+                              max={maxStok}
+                              value={qty}
+                              onFocus={(e) => e.target.select()}
+                              onChange={(e) => {
+                                const raw = e.target.value;
+                                if (raw === '') return;
+                                setCartQtyDirect(barang.id, parseInt(raw, 10));
+                              }}
+                              aria-label={`Jumlah ${barang.nama_barang}`}
+                              className="w-9 bg-transparent text-xs font-bold text-[#1E1B18] tabular-nums text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               style={{ fontFamily: "'Spline Sans Mono', monospace" }}
-                            >
-                              {qty}
-                            </span>
+                            />
                             <button
                               type="button"
                               onClick={() => addToCart(barang)}
@@ -1159,12 +1179,22 @@ export default function Kasir({
                         >
                           <Minus className="w-3 h-3" />
                         </button>
-                        <span
-                          className="text-xs font-bold text-[#1E1B18] tabular-nums min-w-[16px] text-center"
+                        <input
+                          type="number"
+                          inputMode="numeric"
+                          min={1}
+                          max={item.stok_barang}
+                          value={item.qty}
+                          onFocus={(e) => e.target.select()}
+                          onChange={(e) => {
+                            const raw = e.target.value;
+                            if (raw === '') return;
+                            setCartQtyDirect(item.id, parseInt(raw, 10));
+                          }}
+                          aria-label={`Jumlah ${item.nama_barang}`}
+                          className="w-9 bg-transparent text-xs font-bold text-[#1E1B18] tabular-nums text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           style={{ fontFamily: "'Spline Sans Mono', monospace" }}
-                        >
-                          {item.qty}
-                        </span>
+                        />
                         <button
                           type="button"
                           onClick={() => updateCartQty(item.id, 1)}
