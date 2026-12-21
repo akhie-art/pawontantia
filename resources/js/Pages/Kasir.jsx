@@ -1001,12 +1001,12 @@ export default function Kasir({
                     </div>
 
                     {/* Content */}
-                    <div className="p-3.5 flex-1 flex flex-col justify-between gap-2.5">
+                    <div className="p-3 flex-1 flex flex-col justify-between gap-2">
                       <h3 className="text-sm sm:text-sm font-semibold text-[#1E1B18] leading-snug line-clamp-2">
                         {barang.nama_barang}
                       </h3>
 
-                      <div className="flex items-center justify-between gap-2 pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5 pt-1">
                         <span className="text-sm font-bold text-[#173D32] tabular-nums whitespace-nowrap">
                           {formatRupiah(barang.harga_jual)}
                         </span>
@@ -1020,22 +1020,22 @@ export default function Kasir({
                             }}
                             disabled={maxStok < 1}
                             aria-label={`Tambah ${barang.nama_barang}`}
-                            className="w-8 h-8 rounded-lg bg-[#F2EDE4] text-[#173D32] hover:bg-[#173D32] hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+                            className="w-7 h-7 rounded-lg bg-[#F2EDE4] text-[#173D32] hover:bg-[#173D32] hover:text-white flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40 shrink-0"
                           >
                             <Plus className="w-4 h-4" />
                           </button>
                         ) : (
                           <div
                             onClick={(e) => e.stopPropagation()}
-                            className="inline-flex items-center gap-1 bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-0.5"
+                            className="inline-flex items-center gap-0.5 bg-[#FAF7F2] border border-[#E5DFD3] rounded-lg p-0.5 shrink-0"
                           >
                             <button
                               type="button"
                               onClick={() => updateCartQty(barang.id, -1)}
                               aria-label={`Kurangi ${barang.nama_barang}`}
-                              className="w-7 h-7 rounded-md bg-white hover:bg-[#F2EDE4] text-[#1E1B18] flex items-center justify-center transition-colors cursor-pointer"
+                              className="w-6 h-6 rounded-md bg-white hover:bg-[#F2EDE4] text-[#1E1B18] flex items-center justify-center transition-colors cursor-pointer"
                             >
-                              <Minus className="w-3.5 h-3.5" />
+                              <Minus className="w-3 h-3" />
                             </button>
                             <input
                               type="number"
@@ -1043,14 +1043,13 @@ export default function Kasir({
                               min={1}
                               max={maxStok}
                               value={qty}
-                              onFocus={(e) => e.target.select()}
                               onChange={(e) => {
                                 const raw = e.target.value;
                                 if (raw === '') return;
                                 setCartQtyDirect(barang.id, parseInt(raw, 10));
                               }}
                               aria-label={`Jumlah ${barang.nama_barang}`}
-                              className="w-9 bg-transparent text-xs font-bold text-[#1E1B18] tabular-nums text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                              className="w-7 bg-transparent text-xs font-bold text-[#1E1B18] tabular-nums text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                               style={{ fontFamily: "'Spline Sans Mono', monospace" }}
                             />
                             <button
@@ -1058,9 +1057,9 @@ export default function Kasir({
                               onClick={() => addToCart(barang)}
                               disabled={qty >= maxStok}
                               aria-label={`Tambah ${barang.nama_barang}`}
-                              className="w-7 h-7 rounded-md bg-[#173D32] text-white hover:bg-[#1F5143] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
+                              className="w-6 h-6 rounded-md bg-[#173D32] text-white hover:bg-[#1F5143] flex items-center justify-center transition-colors cursor-pointer disabled:opacity-40"
                             >
-                              <Plus className="w-3.5 h-3.5" />
+                              <Plus className="w-3 h-3" />
                             </button>
                           </div>
                         )}
@@ -1185,14 +1184,13 @@ export default function Kasir({
                           min={1}
                           max={item.stok_barang}
                           value={item.qty}
-                          onFocus={(e) => e.target.select()}
                           onChange={(e) => {
                             const raw = e.target.value;
                             if (raw === '') return;
                             setCartQtyDirect(item.id, parseInt(raw, 10));
                           }}
                           aria-label={`Jumlah ${item.nama_barang}`}
-                          className="w-9 bg-transparent text-xs font-bold text-[#1E1B18] tabular-nums text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          className="w-8 bg-transparent text-xs font-bold text-[#1E1B18] tabular-nums text-center focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                           style={{ fontFamily: "'Spline Sans Mono', monospace" }}
                         />
                         <button
